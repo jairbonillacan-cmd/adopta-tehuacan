@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+dist-ssr/
+build/
+
+# Cloudflare Wrangler & Workers local state
+.wrangler/
+.dev.vars
+.dev.vars.*
+worker-configuration.d.ts
+
+# Environment & secrets (NEVER commit secrets)
+.env
+.env.*
+!.env.example
+
+# Supabase local
+supabase/.temp/
+
+# Logs & tests
+*.log
+coverage/
+playwright-report/
+test-results/
+
+# OS & editors
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
