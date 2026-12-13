@@ -125,13 +125,13 @@ export function TehuacanMap({ campaigns, organizations, resolvedScheme }: Tehuac
 
     const ringColor = resolvedScheme === 'dark' ? '#0a0a0b' : '#ffffff';
     const upcomingColor = resolvedScheme === 'dark' ? '#4ade80' : '#15803d';
-    const historyColor = resolvedScheme === 'dark' ? '#e07a47' : '#b8470f';
-    const healthColor = resolvedScheme === 'dark' ? '#e4e2e5' : '#141416';
+    const historyColor = resolvedScheme === 'dark' ? '#8f929b' : '#71717a';
+    const healthColor = resolvedScheme === 'dark' ? '#e4e2e5' : '#111113';
 
     const addPin = (lng: number, lat: number, color: string, label: string, onClick: () => void) => {
+      const safeLabel = label.trim() || 'Campaña o punto comunitario en Tehuacán';
       const el = document.createElement('button');
       el.type = 'button';
-      el.setAttribute('aria-label', label);
       el.style.width = '22px';
       el.style.height = '22px';
       el.style.borderRadius = '9999px';
@@ -142,6 +142,7 @@ export function TehuacanMap({ campaigns, organizations, resolvedScheme }: Tehuac
       el.addEventListener('click', onClick);
 
       const marker = new maplibregl.Marker({ element: el }).setLngLat([lng, lat]).addTo(map);
+      el.setAttribute('aria-label', safeLabel);
       markersRef.current.push(marker);
     };
 
@@ -231,7 +232,7 @@ export function TehuacanMap({ campaigns, organizations, resolvedScheme }: Tehuac
                 <span className="devand-dot devand-dot--success" aria-hidden="true" /> Próxima
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="devand-dot devand-dot--accent" aria-hidden="true" /> Histórica
+                <span className="devand-dot devand-dot--neutral" aria-hidden="true" /> Histórica
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-ink" aria-hidden="true" /> Salud / Acopio
@@ -247,7 +248,7 @@ export function TehuacanMap({ campaigns, organizations, resolvedScheme }: Tehuac
                   <span className="devand-chip text-[11px]">
                     <span
                       className={`devand-dot ${
-                        selectedCampaign.status === 'upcoming' ? 'devand-dot--success' : 'devand-dot--accent'
+                        selectedCampaign.status === 'upcoming' ? 'devand-dot--success' : 'devand-dot--neutral'
                       }`}
                       aria-hidden="true"
                     />
@@ -348,7 +349,7 @@ export function TehuacanMap({ campaigns, organizations, resolvedScheme }: Tehuac
                       ? 'devand-dot--success'
                       : loc.needsAttention
                         ? 'devand-dot--warning'
-                        : 'devand-dot--accent'
+                        : 'devand-dot--neutral'
                   }`}
                   aria-hidden="true"
                 />

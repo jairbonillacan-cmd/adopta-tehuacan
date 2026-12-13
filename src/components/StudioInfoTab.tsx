@@ -113,8 +113,8 @@ export function StudioInfoTab({
     ],
     adultSuperpowers:
       lifeStage !== 'young'
-        ? ['Personalidad definida y tranquila', isSterilized ? 'Ya esterilizado y sano' : 'Sano y listo para hogar']
-        : ['Sociable y cariñoso', 'Compromiso de esterilización'],
+        ? ['Tranquilo en casa y con rutinas claras', isSterilized ? 'Esterilizado y vacunado' : 'Sano y revisado']
+        : ['Sociable y juguetón', 'Compromiso de esterilización'],
     story: cleanStory,
     publicZone: cleanZone,
     photoUrl: photoPreview,
@@ -194,10 +194,10 @@ export function StudioInfoTab({
             <div className="devand-pane min-w-0 space-y-4 p-5">
               <div>
                 <h2 className="text-[17px] font-semibold text-ink">
-                  Estudio Express para administradoras
+                  Publicar y generar material
                 </h2>
                 <p className="mt-0.5 text-xs text-ink-muted">
-                  Una sola carga genera tarjeta PNG sin etiqueta de IA, textos con hashtags correctos y ficha en el catálogo.
+                  Una sola carga genera tarjeta PNG sin etiqueta de IA, textos con hashtags correctos y ficha en el catálogo
                 </p>
               </div>
 
@@ -424,7 +424,7 @@ export function StudioInfoTab({
 
           <section className="devand-pane p-5">
             <h2 className="text-[16px] font-semibold text-ink">
-              Cambiar estatus en 1 toque (adiós a “¿sigue disponible?”)
+              Estatus del catálogo
             </h2>
             <div className="mt-3 divide-y divide-line">
               {pets.map((p) => (

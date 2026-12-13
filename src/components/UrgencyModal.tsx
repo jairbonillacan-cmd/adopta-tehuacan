@@ -26,7 +26,7 @@ export function UrgencyModal({ open, onClose, organizations, onNavigateTab }: Ur
           <div className="flex items-center gap-2">
             <span className="devand-dot devand-dot--danger" aria-hidden="true" />
             <Stethoscope className="h-4 w-4 shrink-0 text-status-danger" strokeWidth={1.6} aria-hidden="true" />
-            <h2 className="text-sm font-semibold text-ink">1. Herido o atropellado ahora</h2>
+            <h3 className="text-sm font-semibold text-ink">1. Herido o atropellado ahora</h3>
           </div>
           <p className="text-xs leading-relaxed text-ink-secondary sm:text-sm">
             Acércate despacio de lado, envuélvelo con una cobija o suéter para evitar mordidas por dolor y trasládalo a una clínica con urgencias.
@@ -67,7 +67,7 @@ export function UrgencyModal({ open, onClose, organizations, onNavigateTab }: Ur
           <div className="flex items-center gap-2">
             <span className="devand-dot devand-dot--warning" aria-hidden="true" />
             <ShieldAlert className="h-4 w-4 shrink-0 text-status-warning" strokeWidth={1.6} aria-hidden="true" />
-            <h2 className="text-sm font-semibold text-ink">2. Maltrato, crueldad o abandono activo</h2>
+            <h3 className="text-sm font-semibold text-ink">2. Maltrato, crueldad o abandono activo</h3>
           </div>
           <ol className="list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-ink-secondary sm:text-sm">
             <li>
@@ -99,7 +99,7 @@ export function UrgencyModal({ open, onClose, organizations, onNavigateTab }: Ur
           <div className="flex items-center gap-2">
             <span className="devand-dot devand-dot--accent" aria-hidden="true" />
             <HeartHandshake className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.6} aria-hidden="true" />
-            <h2 className="text-sm font-semibold text-ink">3. Perrito o gatito sano en situación de calle</h2>
+            <h3 className="text-sm font-semibold text-ink">3. Perrito o gatito sano en situación de calle</h3>
           </div>
           <p className="text-xs leading-relaxed text-ink-secondary sm:text-sm">
             <span translate="no">@adoptaunamascotita_th</span> no cuenta con refugio físico propio, pero puedes pedir difusión ordenada, revisar refugios con cupo verde o sumar apoyo de alimento.

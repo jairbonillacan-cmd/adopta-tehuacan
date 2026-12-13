@@ -21,9 +21,9 @@ const SCHEME_OPTIONS: ReadonlyArray<{
   label: string;
   icon: typeof Monitor;
 }> = [
-  { id: 'system', label: 'Sistema', icon: Monitor },
   { id: 'light', label: 'Claro', icon: Sun },
   { id: 'dark', label: 'OLED', icon: Moon },
+  { id: 'system', label: 'Sistema', icon: Monitor },
 ];
 
 const NAV_OPTIONS: ReadonlyArray<{
@@ -120,11 +120,17 @@ export function AppearanceModal({
                   <span
                     aria-hidden="true"
                     style={{ backgroundColor: swatch }}
-                    className={`flex h-7 w-7 items-center justify-center rounded-full border border-black/15 transition-transform duration-150 ${
+                    className={`flex h-7 w-7 items-center justify-center rounded-full border border-line-strong transition-transform duration-150 ${
                       selected ? 'scale-105' : ''
                     }`}
                   >
-                    {selected && <span className="h-2 w-2 rounded-full bg-white shadow-xs" />}
+                    {selected && (
+                      <span
+                        className={`h-2 w-2 rounded-full shadow-xs ${
+                          opt.id === 'ink' && resolvedScheme === 'dark' ? 'bg-black' : 'bg-white'
+                        }`}
+                      />
+                    )}
                   </span>
                   <span className="text-[11px] font-medium">{opt.label}</span>
                 </button>

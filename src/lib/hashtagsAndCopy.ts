@@ -20,7 +20,7 @@ export function buildInstagramCopy(pet: Pick<Pet, 'name' | 'species' | 'sex' | '
   const headline = pet.isBondedPair ? 'BUSCAMOS UN HOGAR JUNTOS' : 'BUSCO UN HOGAR EN TEHUACÁN';
   const tags = buildLocalHashtags(pet.species, pet.lifeStage !== 'young').join(' ');
   const superpowerLine =
-    pet.adultSuperpowers.length > 0 ? `Lo mejor de mí: ${pet.adultSuperpowers.slice(0, 2).join(' · ')}.` : '';
+    pet.adultSuperpowers.length > 0 ? `Carácter: ${pet.adultSuperpowers.slice(0, 2).join(' · ')}.` : '';
   const sterilizedLine = pet.isSterilized ? 'Ya estoy esterilizado y listo para llegar a casa.' : 'Se entrega con compromiso de esterilización.';
 
   return [
@@ -71,7 +71,7 @@ export function buildFacebookGroupCopy(
 export function buildShortReelScript(pet: Pick<Pet, 'name' | 'species' | 'lifeStage' | 'adultSuperpowers' | 'publicZone'>): string[] {
   const hook =
     pet.lifeStage !== 'young'
-      ? `0–3 s (Gancho): Grabación a la altura de los ojos de ${pet.name} con luz natural de frente. Texto: "Lleva esperando hogar en Tehuacán y ya sabe portarse increíble en casa".`
+      ? `0–3 s (Gancho): Grabación a la altura de los ojos de ${pet.name} con luz natural de frente. Texto: "Busca hogar en Tehuacán y ya tiene rutinas de casa".`
       : `0–3 s (Gancho): Plano cercano jugando con luz natural. Texto: "${pet.name} busca una familia paciente en Tehuacán".`;
   const middle = `3–8 s (Prueba real): Muestra su rutina tranquila en patio o sala. Texto: "${pet.adultSuperpowers[0] ?? 'Cariñoso y listo para familia'}".`;
   const cta = `8–12 s (Envío DM): Texto final: "¿Conoces a alguien en ${pet.publicZone} o Tehuacán que necesite este compañero? Envíale este video".`;

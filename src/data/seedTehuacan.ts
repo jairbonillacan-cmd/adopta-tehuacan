@@ -100,12 +100,12 @@ export const SEED_PETS: Pet[] = [
     moderationStatus: 'approved',
     vibeTags: ['tranquilo', 'esterilizado', 'apto_ninos', 'paseador'],
     adultSuperpowers: [
-      'Ya está esterilizada y sana',
-      'Ya pasó la etapa destructora',
-      'Personalidad noble y definida',
+      'Esterilizada y con vacunas al día',
+      'Camina tranquila con correa',
+      'Acostumbrada a dormir dentro de casa',
     ],
     story:
-      'Canela lleva 42 días esperando familia en un hogar temporal. Camina sin jalar con correa, duerme tranquila toda la noche y le encanta echarse al sol en el patio. Busca una casa donde la quieran como parte de la familia.',
+      'Vive en hogar temporal en el centro. Camina sin jalar con correa, duerme toda la noche adentro y disfruta descansar al sol en el patio.',
     publicZone: 'Tehuacán Centro',
     photoUrl: '/pets/canela.jpg',
     listedAt: '2026-10-31T16:00:00Z',
@@ -130,12 +130,12 @@ export const SEED_PETS: Pet[] = [
     moderationStatus: 'approved',
     vibeTags: ['tranquilo', 'esterilizado', 'apto_depa', 'apto_mascotas'],
     adultSuperpowers: [
-      'Aprende rutinas desde el día uno',
-      'Sabe esperar tranquilo mientras trabajas',
-      'Bono de 1ª revisión médica incluida',
+      'Sabe quedarse solo en horario laboral',
+      'Silencioso en espacios interiores',
+      'Convive bien con otros perros',
     ],
     story:
-      'Por tener pelaje oscuro muchas personas pasan de largo su foto, pero en persona conquista a todos. Es sumamente obediente, silencioso en departamento y lleva 56 días listo para llegar a casa.',
+      'Obediente y tranquilo en departamento. Suele pasar desapercibido en fotos por su pelaje negro, pero en persona es muy sereno y fácil de pasear.',
     publicZone: 'San Lorenzo Teotipilco',
     photoUrl: '/pets/noche.jpg',
     listedAt: '2026-10-17T15:00:00Z',
@@ -160,12 +160,12 @@ export const SEED_PETS: Pet[] = [
     moderationStatus: 'approved',
     vibeTags: ['pareja_junta', 'esterilizado', 'apto_ninos', 'paseador'],
     adultSuperpowers: [
-      'Se hacen compañía entre sí cuando sales',
+      'Se acompañan entre sí cuando sales',
       'Ambos esterilizados y vacunados',
-      'Súper cariñosos y equilibrados',
+      'Acostumbrados a convivir con niños',
     ],
     story:
-      'Fueron rescatados juntos en la zona de La Purísima y no se separan ni para dormir. Adoptar una pareja unida facilita muchísimo la adaptación porque se dan seguridad mutuamente.',
+      'Fueron rescatados juntos en La Purísima y siempre duermen cerca. Al estar acompañados se adaptan rápido a una nueva rutina.',
     publicZone: 'La Purísima',
     photoUrl: '/pets/sol-y-milo.jpg',
     listedAt: '2026-11-05T18:00:00Z',
@@ -191,12 +191,12 @@ export const SEED_PETS: Pet[] = [
     moderationStatus: 'approved',
     vibeTags: ['tranquilo', 'esterilizado', 'apto_depa', 'apto_ninos'],
     adultSuperpowers: [
-      'Compañero de sillón 100% calmado',
-      'Ideal para adultos mayores o home office',
+      'Paseos cortos y siestas largas',
+      'Apto para departamento o casa tranquila',
       'Primera valoración médica sin costo',
     ],
     story:
-      'Don Tito es puro corazón tranquilo. No muerde muebles, no ladra por ruido en la calle y disfruta paseos breves de 15 minutos antes de tomar su siesta al sol.',
+      'Tranquilo dentro de casa, no reacciona al ruido de la calle y disfruta caminatas breves de 15 minutos antes de descansar al sol.',
     publicZone: 'Tehuacán Norte',
     photoUrl: '/pets/don-tito.jpg',
     listedAt: '2026-10-08T14:00:00Z',
@@ -221,12 +221,12 @@ export const SEED_PETS: Pet[] = [
     moderationStatus: 'approved',
     vibeTags: ['tranquilo', 'esterilizado', 'apto_depa'],
     adultSuperpowers: [
-      'Usa arenero a la perfección',
-      'Ya esterilizada, limpia y silenciosa',
-      'Compañera ideal para departamento',
+      'Usa arenero',
+      'Esterilizada y silenciosa',
+      'Acostumbrada a vivir en interior',
     ],
     story:
-      'Luna es una gatita de interior serena que ama mirar por la ventana y ronronear cerca cuando lees o trabajas. Está sana, esterilizada y lista para una familia paciente.',
+      'Gatita de interior tranquila. Pasa las tardes junto a la ventana y convive bien en espacios pequeños.',
     publicZone: 'Col. El Carmen',
     photoUrl: '/pets/luna.jpg',
     listedAt: '2026-11-12T17:00:00Z',
@@ -250,9 +250,9 @@ export const SEED_PETS: Pet[] = [
     status: 'available',
     moderationStatus: 'approved',
     vibeTags: ['apto_depa', 'apto_mascotas'],
-    adultSuperpowers: ['Juguetón y sociable', 'Usa arenero', 'Incluye compromiso de esterilización'],
+    adultSuperpowers: ['Juguetón y sociable', 'Usa arenero', 'Compromiso de esterilización'],
     story:
-      'Naranjito tiene mucha energía y curiosidad; busca un hogar con tiempo para jugar con él todos los días y compromiso de esterilizarlo al cumplir los 6 meses.',
+      'Tiene energía y curiosidad; busca un hogar con tiempo para jugar a diario y compromiso de esterilizarlo al cumplir 6 meses.',
     publicZone: 'El Riego',
     photoUrl: '/pets/naranjito.jpg',
     listedAt: '2026-12-06T12:00:00Z',
@@ -265,7 +265,7 @@ export const SEED_ADOPTED_STORIES: AdoptedStory[] = [
     petName: 'Rockita',
     adopterTag: '@familia_hdez_th',
     photoUrl: '/pets/canela.jpg',
-    quote: 'Al mes de adoptar a una perrita adulta entendimos que fue la mejor decisión: ya sabía portarse en casa desde el día uno.',
+    quote: 'Se adaptó a la casa en la primera semana y ya conocía los horarios de paseo.',
     zone: 'Tehuacán Centro',
     milestoneLabel: 'Seguimiento Mes 3 verificado',
   },
@@ -304,7 +304,7 @@ export const SEED_ORGANIZATIONS: Organization[] = [
   {
     id: 2,
     slug: 'refugio-demo-san-lorenzo',
-    name: 'Albergue Comunitario Zona Poniente (Ejemplo Demo)',
+    name: 'Albergue Comunitario Zona Poniente',
     orgType: 'shelter',
     verificationStatus: 'open_invite',
     publicZone: 'Zona San Lorenzo Teotipilco (dirección reservada)',
@@ -320,7 +320,7 @@ export const SEED_ORGANIZATIONS: Organization[] = [
   {
     id: 3,
     slug: 'hogar-patitas-norte-demo',
-    name: 'Red de Resguardo Felino Zona Norte (Ejemplo Demo)',
+    name: 'Red de Resguardo Felino Zona Norte',
     orgType: 'shelter',
     verificationStatus: 'open_invite',
     publicZone: 'Zona Tehuacán Norte (dirección reservada)',
@@ -336,7 +336,7 @@ export const SEED_ORGANIZATIONS: Organization[] = [
   {
     id: 4,
     slug: 'vet-aliada-centro-demo',
-    name: 'Clínica Veterinaria Aliada — Centro (Espacio Disponible)',
+    name: 'Clínica Veterinaria Aliada — Centro',
     orgType: 'vet_clinic',
     verificationStatus: 'open_invite',
     publicZone: 'Col. Centro, Tehuacán',
@@ -350,13 +350,13 @@ export const SEED_ORGANIZATIONS: Organization[] = [
     emergency24h: true,
     urgentNeeds: [],
     description:
-      'Modelo Quirófano Solidario: recibe Vales Directos consolidados ($150+ MXN), ofrece tarifa solidaria a rescatistas, urgencias 24 h y 1ª valoración sin costo al adoptar una mascota adulta.',
+      'Recibe vales directos consolidados ($150+ MXN), tarifa solidaria para rescatistas, urgencias 24 h y primera valoración sin costo al adoptar un adulto.',
     hours: 'Urgencias 24 h · Consulta general 9:00–20:00 h',
   },
   {
     id: 5,
     slug: 'vet-aliada-purisima-demo',
-    name: 'Consultorio Veterinario Aliado — La Purísima (Espacio Disponible)',
+    name: 'Consultorio Veterinario Aliado — La Purísima',
     orgType: 'vet_clinic',
     verificationStatus: 'open_invite',
     publicZone: 'Col. La Purísima, Tehuacán',
@@ -370,7 +370,7 @@ export const SEED_ORGANIZATIONS: Organization[] = [
     emergency24h: false,
     urgentNeeds: [],
     description:
-      'Modelo Escudo de Salud: aporta 4 vacunas o desparasitaciones mensuales en especie para hogares temporales y 1ª revisión gratuita a adoptantes de adultos.',
+      'Aporta 4 vacunas o desparasitaciones mensuales en especie para hogares temporales y primera revisión gratuita a adoptantes de adultos.',
     hours: 'Lunes a sábado 9:30–19:00 h',
   },
   {
@@ -430,7 +430,7 @@ export const SEED_ORGANIZATIONS: Organization[] = [
   {
     id: 9,
     slug: 'acopio-autoservicio-demo',
-    name: 'Punto de Acopio “Dona 1 kg al Pagar” (Espacio Tier 2)',
+    name: 'Punto de Acopio “Dona 1 kg al Pagar”',
     orgType: 'sponsor',
     verificationStatus: 'open_invite',
     publicZone: 'Col. Centro, Tehuacán',
@@ -449,7 +449,7 @@ export const SEED_ORGANIZATIONS: Organization[] = [
   {
     id: 10,
     slug: 'terraza-consumo-causa-demo',
-    name: 'Consumo con Causa y Domingo de Adultos (Espacio Tier 3)',
+    name: 'Consumo con Causa y Domingo de Adultos',
     orgType: 'sponsor',
     verificationStatus: 'open_invite',
     publicZone: 'Av. Independencia Poniente, Tehuacán',
@@ -468,7 +468,7 @@ export const SEED_ORGANIZATIONS: Organization[] = [
   {
     id: 11,
     slug: 'empresa-esr-tehuacan-demo',
-    name: 'Patrocinio Corporativo en Especie / Voluntariado (Espacio Tier 1)',
+    name: 'Patrocinio Corporativo en Especie y Voluntariado',
     orgType: 'sponsor',
     verificationStatus: 'open_invite',
     publicZone: 'Parque Industrial / San Nicolás Tetitzintla',

@@ -98,7 +98,7 @@ export function NetworkTab({
           <div className="max-w-2xl space-y-1.5">
             <span className="devand-chip text-[11px]">
               <Moon className="h-3.5 w-3.5 text-accent" strokeWidth={1.6} aria-hidden="true" />
-              <span>Respaldado por Maddie’s Fund</span>
+              <span>Estancia de 1 a 2 noches</span>
             </span>
             <h2 className="text-lg font-semibold tracking-[-0.02em] text-ink sm:text-[20px]">
               Hogar temporal o Pijamada con un adulto
@@ -145,7 +145,7 @@ export function NetworkTab({
             Refugios aliados con semáforo de cupo
           </h2>
           <p className="mt-0.5 text-xs text-ink-muted sm:text-[13px]">
-            Jamás publicamos direcciones exactas de refugios para evitar abandonos en puerta. Prueba cambiar el semáforo en demo.
+            Nunca publicamos direcciones exactas de refugios para evitar abandonos en puerta
           </p>
         </div>
 
@@ -232,7 +232,7 @@ export function NetworkTab({
             Infraestructura pública, asociaciones, veterinarias y universidades
           </h2>
           <p className="mt-0.5 text-xs text-ink-muted sm:text-[13px]">
-            Fichas marcadas como “Directorio público” informan recursos reales de Tehuacán sin atribuir convenios aún no formalizados.
+            Las fichas marcadas como Directorio público informan recursos existentes en Tehuacán sin atribuir convenios formales
           </p>
         </div>
 

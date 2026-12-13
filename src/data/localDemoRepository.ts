@@ -21,7 +21,8 @@ import type {
   VoucherPledge,
 } from '../types/domain';
 
-const STORAGE_KEY = 'adopta_tehuacan_demo_v1';
+const LEGACY_STORAGE_KEY = 'adopta_tehuacan_demo_v1';
+const STORAGE_KEY = 'adopta_tehuacan_demo_v2';
 
 export interface DemoStoreState {
   pets: Pet[];
@@ -67,6 +68,7 @@ export function loadDemoState(): DemoStoreState {
   const defaults = getDefaultState();
   if (typeof window === 'undefined') return defaults;
   try {
+    window.localStorage.removeItem(LEGACY_STORAGE_KEY);
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaults;
     return sanitizeDemoState(JSON.parse(raw), defaults);

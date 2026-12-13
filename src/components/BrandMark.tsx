@@ -33,10 +33,10 @@ export function BrandMark({ size = 28, className = '' }: BrandMarkProps) {
         strokeWidth="5"
         strokeLinecap="round"
       />
-      <path d="M12 36 L27 39" stroke="var(--accent)" strokeWidth="4.6" strokeLinecap="round" />
+      <path d="M12 36 L27 39" stroke="currentColor" strokeOpacity="0.65" strokeWidth="4.6" strokeLinecap="round" />
       <path d="M10 47 L26 47" stroke="currentColor" strokeWidth="4.4" strokeLinecap="round" />
       <path d="M14 58 L28 54" stroke="currentColor" strokeWidth="4.4" strokeLinecap="round" />
-      <path d="M88 36 L73 39" stroke="var(--accent)" strokeWidth="4.6" strokeLinecap="round" />
+      <path d="M88 36 L73 39" stroke="currentColor" strokeOpacity="0.65" strokeWidth="4.6" strokeLinecap="round" />
       <path d="M90 47 L74 47" stroke="currentColor" strokeWidth="4.4" strokeLinecap="round" />
       <path d="M86 58 L72 54" stroke="currentColor" strokeWidth="4.4" strokeLinecap="round" />
     </svg>

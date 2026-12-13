@@ -81,39 +81,39 @@
     --ease-button-rebound: cubic-bezier(0.37, 1.42, 0.37, 1);
     --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
 
-    /* Neutral surface ramp: Crisp Paper Light <-> Pure OLED Black Dark */
-    --bg-canvas: light-dark(#fbf9fc, #000000);
+    /* Neutral surface ramp: Crisp Neutral Gallery Light <-> Pure OLED Black Dark */
+    --bg-canvas: light-dark(#f6f6f8, #000000);
     --bg-surface-lowest: light-dark(#ffffff, #0a0a0b);
-    --bg-surface-low: light-dark(#f6f4f8, #101012);
-    --bg-surface: light-dark(#ffffff, #141416);
-    --bg-surface-subtle: light-dark(#efedf2, #17171a);
-    --bg-surface-high: light-dark(#e7e5eb, #202022);
-    --bg-surface-hover: light-dark(#e0dde5, #252528);
-    --bg-surface-highest: light-dark(#d8d5de, #28282b);
+    --bg-surface-low: light-dark(#f4f4f6, #101012);
+    --bg-surface: light-dark(#fafafc, #141416);
+    --bg-surface-subtle: light-dark(#ededf1, #17171a);
+    --bg-surface-high: light-dark(#e4e4e9, #202022);
+    --bg-surface-hover: light-dark(#dcdce2, #252528);
+    --bg-surface-highest: light-dark(#d4d4dc, #28282b);
 
     /* Three disciplined text roles (WCAG AA >= 4.5:1 everywhere) */
-    --text-primary: light-dark(#1b1b1e, #e4e2e5);
-    --text-secondary: light-dark(#4a4c54, #a8aab2);
-    --text-muted: light-dark(#5f616a, #84868f);
+    --text-primary: light-dark(#111113, #e4e2e5);
+    --text-secondary: light-dark(#48484f, #a8aab2);
+    --text-muted: light-dark(#5e5e66, #84868f);
 
     /* Whisper hairlines (no loud borders, no heavy dark shadows) */
-    --border-pane: light-dark(#e7e5ea, #17171a);
-    --border-subtle: light-dark(rgba(27, 27, 30, 0.085), rgba(255, 255, 255, 0.08));
-    --border-strong: light-dark(rgba(27, 27, 30, 0.16), rgba(255, 255, 255, 0.15));
+    --border-pane: light-dark(#e6e6eb, #17171a);
+    --border-subtle: light-dark(rgba(17, 17, 19, 0.08), rgba(255, 255, 255, 0.08));
+    --border-strong: light-dark(rgba(17, 17, 19, 0.16), rgba(255, 255, 255, 0.15));
 
     /* Monochrome primary action pill (tasks.devand.net signature) */
-    --action-primary: light-dark(#141416, #ffffff);
-    --action-primary-hover: light-dark(#2a2a2e, #e6e6ea);
-    --on-action-primary: light-dark(#ffffff, #000000);
+    --action-primary: light-dark(#111113, #ffffff);
+    --action-primary-hover: light-dark(#27272b, #e6e6ea);
+    --on-action-primary: light-dark(#ffffff, #09090b);
 
-    /* Shadows: gentle ambient on light, clean dark elevation on floating elements only */
-    --shadow-card: light-dark(0 1px 2px rgba(20, 20, 22, 0.04), none);
+    /* Shadows: whisper ambient on light, clean dark elevation on floating elements only */
+    --shadow-card: light-dark(0 1px 2px rgba(17, 17, 19, 0.035), none);
     --shadow-floating: light-dark(
-      0 14px 36px rgba(20, 20, 22, 0.12),
+      0 14px 36px rgba(17, 17, 19, 0.12),
       0 16px 40px rgba(0, 0, 0, 0.76)
     );
     --shadow-pill: light-dark(
-      0 10px 28px rgba(20, 20, 22, 0.12),
+      0 10px 28px rgba(17, 17, 19, 0.11),
       0 10px 32px rgba(0, 0, 0, 0.72)
     );
 
@@ -122,17 +122,17 @@
     --status-warning: light-dark(#a16207, #facc15);
     --status-danger: light-dark(#b91c1c, #f87171);
 
-    /* Default Palette: Cedar / Terracota Tehuacán (matches @adoptaunamascotita_th) */
-    --accent: light-dark(#b8470f, #e07a47);
-    --accent-hover: light-dark(#9a3a0b, #ea8e5f);
-    --on-accent: light-dark(#ffffff, #0a0a0b);
-    --accent-soft: color-mix(in oklab, var(--accent) 14%, transparent);
-    --ambient-a: color-mix(in oklab, var(--accent) 18%, transparent);
-    --ambient-b: color-mix(in oklab, var(--accent) 8%, transparent);
+    /* Default Palette: Monochrome Ink / Negro (#111113 light <-> #ffffff dark) */
+    --accent: light-dark(#111113, #ffffff);
+    --accent-hover: light-dark(#27272b, #e6e6ea);
+    --on-accent: light-dark(#ffffff, #09090b);
+    --accent-soft: light-dark(rgba(17, 17, 19, 0.075), rgba(255, 255, 255, 0.11));
+    --ambient-a: light-dark(rgba(17, 17, 19, 0.045), rgba(255, 255, 255, 0.075));
+    --ambient-b: light-dark(rgba(17, 17, 19, 0.015), rgba(255, 255, 255, 0.025));
 
     /* Sync devand-ui native Material/Stepbro tokens with our semantic ramp */
-    --md-sys-color-neutral-background: 251, 249, 252;
-    --md-sys-color-neutral-on-background: 27, 27, 30;
+    --md-sys-color-neutral-background: 246, 246, 248;
+    --md-sys-color-neutral-on-background: 17, 17, 19;
     --md-sys-color-background: var(--bg-canvas);
     --md-sys-color-on-background: var(--text-primary);
     --md-sys-color-surface: var(--bg-canvas);
@@ -211,8 +211,8 @@
   :root:has(> head > meta[name="color-scheme"][content="light"]),
   :root[data-scheme="light"] {
     color-scheme: light;
-    --md-sys-color-neutral-background: 251, 249, 252;
-    --md-sys-color-neutral-on-background: 27, 27, 30;
+    --md-sys-color-neutral-background: 246, 246, 248;
+    --md-sys-color-neutral-on-background: 17, 17, 19;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -223,35 +223,53 @@
   }
 
   /* Curated devand-ui Accent Palettes (all verified >= 4.5:1 AA contrast) */
+  :root[data-palette="ink"] {
+    --accent: light-dark(#111113, #ffffff);
+    --accent-hover: light-dark(#27272b, #e6e6ea);
+    --on-accent: light-dark(#ffffff, #09090b);
+    --accent-soft: light-dark(rgba(17, 17, 19, 0.075), rgba(255, 255, 255, 0.11));
+    --ambient-a: light-dark(rgba(17, 17, 19, 0.045), rgba(255, 255, 255, 0.075));
+    --ambient-b: light-dark(rgba(17, 17, 19, 0.015), rgba(255, 255, 255, 0.025));
+  }
   :root[data-palette="cedar"] {
     --accent: light-dark(#b8470f, #e07a47);
     --accent-hover: light-dark(#9a3a0b, #ea8e5f);
     --on-accent: light-dark(#ffffff, #0a0a0b);
-  }
-  :root[data-palette="oled"] {
-    --accent: light-dark(#7c32ba, #b46df0);
-    --accent-hover: light-dark(#67279e, #c58af5);
-    --on-accent: light-dark(#ffffff, #0a0a0b);
+    --accent-soft: color-mix(in oklab, var(--accent) 13%, transparent);
+    --ambient-a: color-mix(in oklab, var(--accent) 16%, transparent);
+    --ambient-b: color-mix(in oklab, var(--accent) 6%, transparent);
   }
   :root[data-palette="graphite"] {
-    --accent: light-dark(#27272a, #d4d6dc);
-    --accent-hover: light-dark(#18181b, #e4e6ec);
+    --accent: light-dark(#4b4e57, #c2c6d1);
+    --accent-hover: light-dark(#373941, #d4d7e0);
     --on-accent: light-dark(#ffffff, #0a0a0b);
+    --accent-soft: color-mix(in oklab, var(--accent) 12%, transparent);
+    --ambient-a: color-mix(in oklab, var(--accent) 12%, transparent);
+    --ambient-b: color-mix(in oklab, var(--accent) 5%, transparent);
   }
   :root[data-palette="emerald"] {
     --accent: light-dark(#0e7440, #43c77a);
     --accent-hover: light-dark(#0b5d33, #5fd68f);
     --on-accent: light-dark(#ffffff, #0a0a0b);
+    --accent-soft: color-mix(in oklab, var(--accent) 13%, transparent);
+    --ambient-a: color-mix(in oklab, var(--accent) 16%, transparent);
+    --ambient-b: color-mix(in oklab, var(--accent) 6%, transparent);
   }
   :root[data-palette="cobalt"] {
     --accent: light-dark(#1d56c4, #609bff);
     --accent-hover: light-dark(#16449e, #7eb0ff);
     --on-accent: light-dark(#ffffff, #0a0a0b);
+    --accent-soft: color-mix(in oklab, var(--accent) 13%, transparent);
+    --ambient-a: color-mix(in oklab, var(--accent) 16%, transparent);
+    --ambient-b: color-mix(in oklab, var(--accent) 6%, transparent);
   }
-  :root[data-palette="rose"] {
-    --accent: light-dark(#b8286b, #ee7db5);
-    --accent-hover: light-dark(#991f58, #f395c4);
+  :root[data-palette="violet"] {
+    --accent: light-dark(#7c32ba, #b46df0);
+    --accent-hover: light-dark(#67279e, #c58af5);
     --on-accent: light-dark(#ffffff, #0a0a0b);
+    --accent-soft: color-mix(in oklab, var(--accent) 13%, transparent);
+    --ambient-a: color-mix(in oklab, var(--accent) 16%, transparent);
+    --ambient-b: color-mix(in oklab, var(--accent) 6%, transparent);
   }
 }
 
@@ -471,7 +489,7 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .devand-orb-btn:hover {
+    .devand-orb-btn:hover:not([aria-current="page"]):not([aria-expanded="true"]) {
       border-radius: 18px;
       background: var(--bg-surface-subtle);
       color: var(--text-primary);
@@ -487,12 +505,20 @@
     border-color: color-mix(in oklab, var(--accent) 28%, transparent);
   }
 
-  /* Floating tooltip pill on desktop Orb Rail hover/focus */
+  :root[data-palette="ink"] .devand-orb-btn[aria-current="page"],
+  :root[data-palette="ink"] .devand-orb-btn[aria-expanded="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: transparent;
+  }
+
+  /* Floating tooltip pill on desktop Orb Rail hover/focus (Emil Kowalski: slight enter delay, instant exit) */
   .devand-orb-tooltip {
     position: absolute;
     inset-inline-start: calc(100% + 12px);
     inset-block-start: 50%;
-    transform: translateY(-50%) translateX(-4px);
+    transform: translateY(-50%) translateX(-4px) scale(0.97);
+    transform-origin: left center;
     padding: 6px 12px;
     border-radius: 9999px;
     background: var(--action-primary);
@@ -505,15 +531,16 @@
     z-index: 60;
     box-shadow: var(--shadow-pill);
     transition:
-      opacity calc(140ms * var(--motion-scale, 1)) ease,
-      transform calc(180ms * var(--motion-scale, 1)) var(--ease-ui);
+      opacity calc(100ms * var(--motion-scale, 1)) ease 0ms,
+      transform calc(130ms * var(--motion-scale, 1)) var(--ease-ui) 0ms;
   }
 
   @media (hover: hover) and (pointer: fine) {
     .devand-orb-btn:hover .devand-orb-tooltip,
     .devand-orb-btn:focus-visible .devand-orb-tooltip {
       opacity: 1;
-      transform: translateY(-50%) translateX(0);
+      transform: translateY(-50%) translateX(0) scale(1);
+      transition-delay: 120ms;
     }
   }
 
@@ -542,7 +569,7 @@
     transform: scale(0.98);
   }
   @media (hover: hover) and (pointer: fine) {
-    .devand-classic-row:hover {
+    .devand-classic-row:hover:not([aria-current="page"]):not([aria-expanded="true"]) {
       background: var(--bg-surface-low);
       color: var(--text-primary);
     }
@@ -552,6 +579,13 @@
     background: var(--accent-soft);
     color: var(--accent);
     border-color: color-mix(in oklab, var(--accent) 24%, transparent);
+  }
+
+  :root[data-palette="ink"] .devand-classic-row[aria-current="page"],
+  :root[data-palette="ink"] .devand-classic-row[aria-expanded="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: transparent;
   }
 
   /* ---------- Mobile Floating Translucent Pill Dock (1:1 tasks.devand.net) ---------- */
@@ -580,7 +614,7 @@
     gap: 3px;
     padding: 4px;
     border-radius: 9999px;
-    background: color-mix(in oklab, var(--bg-surface) 88%, transparent);
+    background: color-mix(in oklab, var(--bg-surface-lowest) 86%, transparent);
     -webkit-backdrop-filter: blur(20px) saturate(1.7);
     backdrop-filter: blur(20px) saturate(1.7);
     border: 1px solid var(--border-strong);
@@ -636,7 +670,7 @@
   }
 
   .devand-dock-fab--glass {
-    background: color-mix(in oklab, var(--bg-surface) 88%, transparent);
+    background: color-mix(in oklab, var(--bg-surface-lowest) 86%, transparent);
     -webkit-backdrop-filter: blur(20px) saturate(1.7);
     backdrop-filter: blur(20px) saturate(1.7);
     border: 1px solid var(--border-strong);
@@ -666,11 +700,43 @@
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
+    transition:
+      border-color calc(160ms * var(--motion-scale, 1)) ease,
+      background-color calc(160ms * var(--motion-scale, 1)) ease;
   }
 
   :root[data-theme="light"] .devand-card {
     background: var(--bg-surface);
     border-color: var(--border-pane);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :root[data-theme="light"] .devand-card:hover {
+      background: var(--bg-surface-lowest);
+      border-color: var(--border-strong);
+    }
+    :root[data-theme="dark"] .devand-card:hover {
+      border-color: var(--border-strong);
+    }
+  }
+
+  /* Quiet keyboard shortcut keycap (unslop / devand-ui) */
+  .devand-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 22px;
+    block-size: 22px;
+    padding: 0 6px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface-lowest);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    pointer-events: none;
   }
 
   .devand-subcard {
@@ -841,6 +907,7 @@
   .devand-dot--warning { background: var(--status-warning); }
   .devand-dot--danger { background: var(--status-danger); }
   .devand-dot--accent { background: var(--accent); }
+  .devand-dot--neutral { background: light-dark(#71717a, #8f929b); }
 
   /* Filter pill button (tasks.devand.net style, composite-only transitions) */
   .devand-filter-pill {
@@ -910,6 +977,11 @@
 
   .devand-input::placeholder {
     color: var(--text-muted);
+  }
+
+  .devand-input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
   }
 
   .devand-input:focus {

@@ -111,7 +111,7 @@ const QUIZ_QUESTIONS: ReadonlyArray<{
     key: 'experience',
     legend: '5. ¿Es tu primera vez adoptando?',
     options: [
-      { value: 'first_time', label: 'Sí, primera vez', hint: 'Busco un compañero noble' },
+      { value: 'first_time', label: 'Sí, primera vez', hint: 'Primera adopción en casa' },
       { value: 'experienced', label: 'Ya tengo experiencia', hint: 'He cuidado antes' },
     ],
   },
@@ -188,6 +188,39 @@ export function AdoptTab({
   const householdAgreedRef = useRef<HTMLInputElement>(null);
   const rulesCheckboxRef = useRef<HTMLInputElement>(null);
   const quizResultsHeadingRef = useRef<HTMLHeadingElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Atajo instantáneo `/` para enfocar búsqueda del catálogo (Emil Kowalski: cero animación en atajos)
+  useEffect(() => {
+    let slashPending = false;
+    const isEditableTarget = (target: EventTarget | null) => {
+      const el = target as HTMLElement | null;
+      return Boolean(
+        el &&
+          (el.tagName === 'INPUT' ||
+            el.tagName === 'TEXTAREA' ||
+            el.tagName === 'SELECT' ||
+            el.isContentEditable),
+      );
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (modal.kind !== 'closed' || isEditableTarget(event.target)) return;
+      event.preventDefault();
+      slashPending = true;
+    };
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (!slashPending || event.key !== '/') return;
+      slashPending = false;
+      searchInputRef.current?.focus();
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('keyup', onKeyUp, true);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('keyup', onKeyUp, true);
+    };
+  }, [modal.kind]);
 
   useEffect(() => {
     if (!initialPetSlug) return;
@@ -319,7 +352,7 @@ export function AdoptTab({
             Adoptar en Tehuacán
           </h1>
           <p className="mt-0.5 text-[13px] text-ink-muted sm:text-sm">
-            Compañeros elegidos por afinidad de rutina, sin filtros por edad
+            Elige por rutina y convivencia, sin filtros por edad
           </p>
         </div>
 
@@ -352,12 +385,11 @@ export function AdoptTab({
                 Llevan más tiempo esperando
               </h2>
               <p className="mt-0.5 text-xs text-ink-muted sm:text-[13px]">
-                Adultos esterilizados y parejas con carácter definido
+                Adultos y parejas con más días en espera
               </p>
             </div>
-            <span className="devand-chip font-mono tabular-nums shrink-0 text-[11.5px]">
-              <span className="devand-dot devand-dot--accent" aria-hidden="true" />
-              <span>{priorityWaiting.length} en espera</span>
+            <span className="font-mono tabular-nums shrink-0 whitespace-nowrap text-xs text-ink-muted">
+              {priorityWaiting.length} en espera
             </span>
           </div>
 
@@ -483,17 +515,28 @@ export function AdoptTab({
               aria-hidden="true"
             />
             <input
+              ref={searchInputRef}
               id="catalog-search"
               name="catalog_search"
-              type="search"
+              type="text"
+              role="searchbox"
+              inputMode="search"
               enterKeyHint="search"
+              autoComplete="off"
               maxLength={60}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar por nombre o colonia…"
-              className="devand-input rounded-full pl-10 pr-9 text-[13.5px]"
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.preventDefault();
+                  setSearchQuery('');
+                  searchInputRef.current?.blur();
+                }
+              }}
+              placeholder="Buscar por nombre o colonia"
+              className="devand-input rounded-full pl-10 pr-10 text-[13.5px]"
             />
-            {searchQuery && (
+            {searchQuery ? (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
@@ -502,6 +545,10 @@ export function AdoptTab({
               >
                 <X className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               </button>
+            ) : (
+              <kbd aria-hidden="true" className="devand-kbd absolute right-3 top-1/2 hidden -translate-y-1/2 md:inline-flex">
+                /
+              </kbd>
             )}
           </search>
         </div>
@@ -676,7 +723,7 @@ export function AdoptTab({
                         onClick={() => openPetModal(pet)}
                         className="devand-btn devand-btn--primary devand-btn--sm min-w-0 flex-1"
                       >
-                        <span className="truncate">Ver ficha y postularme</span>
+                        <span className="truncate">Ver ficha</span>
                       </button>
                       <button
                         type="button"
@@ -906,7 +953,7 @@ export function AdoptTab({
             {modal.step === 1 && (
               <form noValidate onSubmit={handleStep1Submit} className="space-y-3.5">
                 <p className="text-xs text-ink-muted">
-                  Tu avance se guarda en este dispositivo por si cambias de aplicación.
+                  Tu avance se guarda en este dispositivo por si cambias de aplicación
                 </p>
                 <div className="space-y-1.5">
                   <label className="sb-field-label" htmlFor="app-name">

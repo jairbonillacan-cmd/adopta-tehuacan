@@ -415,7 +415,7 @@ export function CommunityTab({
               <span>Mi cartilla de vacunas</span>
             </h2>
             <p className="mt-0.5 text-xs text-ink-muted">
-              Guarda fechas de refuerzo en este dispositivo y agéndalas en tu calendario.
+              Guarda fechas de refuerzo en este dispositivo y agéndalas en tu calendario
             </p>
           </div>
 

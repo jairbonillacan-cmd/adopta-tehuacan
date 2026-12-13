@@ -150,12 +150,29 @@ describe('Locale Formatting & Pluralization (break-ui)', () => {
   });
 
   it('sanitizes persisted devand-ui appearance state safely against invalid values', () => {
+    expect(DEFAULT_APPEARANCE).toEqual({ scheme: 'light', palette: 'ink', navStyle: 'tasks' });
     expect(sanitizeAppearance(null)).toEqual(DEFAULT_APPEARANCE);
     expect(
-      sanitizeAppearance({ scheme: 'dark', palette: 'oled', navStyle: 'classic' }),
-    ).toEqual({ scheme: 'dark', palette: 'oled', navStyle: 'classic' });
+      sanitizeAppearance({ scheme: 'dark', palette: 'violet', navStyle: 'classic' }),
+    ).toEqual({ scheme: 'dark', palette: 'violet', navStyle: 'classic' });
     expect(
       sanitizeAppearance({ scheme: 'neon', palette: 'xss', navStyle: 'floating' }),
     ).toEqual(DEFAULT_APPEARANCE);
+  });
+
+  it('keeps seed pet bios and matching copy free of slop clichés', () => {
+    const bannedPatterns = [
+      /etapa destructora/i,
+      /ansiedad destructora/i,
+      /puro coraz[oó]n/i,
+      /conquista a todos/i,
+      /portarse incre[ií]ble/i,
+    ];
+    for (const pet of SEED_PETS) {
+      const combined = `${pet.story} ${pet.adultSuperpowers.join(' ')}`;
+      for (const rx of bannedPatterns) {
+        expect(combined).not.toMatch(rx);
+      }
+    }
   });
 });

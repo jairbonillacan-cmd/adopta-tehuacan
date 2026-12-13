@@ -1,5 +1,5 @@
-export type ColorSchemePreference = 'system' | 'light' | 'dark';
-export type DevandPaletteId = 'cedar' | 'oled' | 'graphite' | 'emerald' | 'cobalt' | 'rose';
+export type ColorSchemePreference = 'light' | 'dark' | 'system';
+export type DevandPaletteId = 'ink' | 'cedar' | 'graphite' | 'emerald' | 'cobalt' | 'violet';
 export type DesktopNavStyle = 'tasks' | 'classic';
 
 export interface AppearanceState {
@@ -16,22 +16,25 @@ export interface PaletteOption {
 }
 
 export const PALETTE_OPTIONS: ReadonlyArray<PaletteOption> = [
-  { id: 'cedar', label: 'Terracota', swatchDark: '#E07A47', swatchLight: '#C24E14' },
-  { id: 'oled', label: 'OLED', swatchDark: '#B46DF0', swatchLight: '#7C32BA' },
-  { id: 'graphite', label: 'Grafito', swatchDark: '#9BA3B4', swatchLight: '#3F424A' },
+  { id: 'ink', label: 'Negro', swatchDark: '#FFFFFF', swatchLight: '#111113' },
+  { id: 'cedar', label: 'Terracota', swatchDark: '#E07A47', swatchLight: '#B8470F' },
+  { id: 'graphite', label: 'Grafito', swatchDark: '#9BA3B4', swatchLight: '#4B4E57' },
   { id: 'emerald', label: 'Esmeralda', swatchDark: '#43C77A', swatchLight: '#0E7440' },
   { id: 'cobalt', label: 'Cobalto', swatchDark: '#609BFF', swatchLight: '#1D56C4' },
-  { id: 'rose', label: 'Rosa', swatchDark: '#EE7DB5', swatchLight: '#B8286B' },
+  { id: 'violet', label: 'Violeta', swatchDark: '#B46DF0', swatchLight: '#7C32BA' },
 ];
 
-const STORAGE_KEY = 'adopta_th_appearance_v1';
-const VALID_SCHEMES = new Set<ColorSchemePreference>(['system', 'light', 'dark']);
+const STORAGE_KEY = 'adopta_th_appearance_v2';
+const VALID_SCHEMES = new Set<ColorSchemePreference>(['light', 'dark', 'system']);
 const VALID_PALETTES = new Set<DevandPaletteId>(PALETTE_OPTIONS.map((p) => p.id));
 const VALID_NAV_STYLES = new Set<DesktopNavStyle>(['tasks', 'classic']);
 
+/**
+ * Tema predefinido: Claro con acento negro monocromo y riel compacto Tasks (devand-ui).
+ */
 export const DEFAULT_APPEARANCE: AppearanceState = {
-  scheme: 'system',
-  palette: 'cedar',
+  scheme: 'light',
+  palette: 'ink',
   navStyle: 'tasks',
 };
 
@@ -103,7 +106,7 @@ export function applyAppearanceToDocument(state: AppearanceState): 'light' | 'da
   const darkThemeMeta = document.querySelector<HTMLMetaElement>(
     'meta[name="theme-color"][media="(prefers-color-scheme: dark)"]',
   );
-  const lightCanvas = '#fbf9fc';
+  const lightCanvas = '#f6f6f8';
   const darkCanvas = '#000000';
 
   if (lightThemeMeta && darkThemeMeta) {

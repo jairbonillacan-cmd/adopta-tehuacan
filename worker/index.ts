@@ -234,7 +234,7 @@ export default {
           : `${matchedPet.blurb} Sin costo de adopción, coordinado en Tehuacán.`
         : refHandle
           ? `Difundido por @${refHandle} en Tehuacán · Adopta por rutina, consulta campañas en el mapa y apoya con vales directos.`
-          : 'No necesitas adoptar para cambiar una vida. Explora adopciones en Tehuacán, campañas gratuitas en el mapa y red comunitaria.';
+          : 'Adopciones en Tehuacán por estilo de vida, campañas gratuitas en el mapa y apoyos directos sin intermediarios.';
 
       const ogImageUrl = `${url.origin}${matchedPet ? matchedPet.photoPath : '/pets/canela.jpg'}`;
       const canonicalUrl = `${url.origin}${url.pathname}${petSlug ? `?pet=${petSlug}` : ''}`;

@@ -110,7 +110,7 @@ export function ShareCardModal({ pet, ally, onClose, onCardShared }: ShareCardMo
       open={Boolean(pet)}
       onClose={onClose}
       title={`Tarjeta para difundir a ${pet.name}`}
-      subtitle="Renderizada localmente sobre foto real — cero etiqueta de IA en Instagram"
+      subtitle="Renderizada sobre foto real, sin etiqueta de IA en Instagram"
       size="wide"
     >
       <div className="space-y-4">

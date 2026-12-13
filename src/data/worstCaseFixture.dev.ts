@@ -41,8 +41,8 @@ export function loadDevStressFixture(mode: string): DemoStoreState | null {
           sourceLabel: 'Hogar temporal comunitario verificado · San Cristóbal Tepeteopan',
           photoUrl: '/pets/no-existe-imagen-rota.jpg', // Prueba respaldo visual cálido
           adultSuperpowers: [
-            'Súper tranquilo con personas mayores y departamentos con escaleras angostas',
-            'Ya esterilizado, desparasitado y con valoración geriátrica preventiva',
+            'Tranquilo con personas mayores y departamentos con escaleras angostas',
+            'Esterilizado, desparasitado y con valoración veterinaria al día',
           ],
           listedAt: new Date(Date.now() - 18 * 60 * 60 * 1000).toISOString(), // 1 día esperando
         },

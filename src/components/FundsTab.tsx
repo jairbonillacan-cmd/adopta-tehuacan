@@ -138,7 +138,7 @@ export function FundsTab({
           <h2 id="active-causes-title" className="text-[16px] font-semibold tracking-[-0.015em] text-ink sm:text-[18px]">
             Causas activas en Tehuacán
           </h2>
-          <span className="devand-chip font-mono tabular-nums shrink-0 text-[11.5px]">
+          <span className="font-mono tabular-nums shrink-0 text-xs text-ink-muted">
             {formatCountLabel(activeCauses.length, 'meta', 'metas')}
           </span>
         </div>
@@ -283,8 +283,8 @@ export function FundsTab({
                   <Stethoscope className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                   <span className="truncate">
                     {vet.vetSponsorTier === 'tier3_surgery'
-                      ? 'Nivel Quirófano Solidario'
-                      : 'Nivel Escudo de Salud'}
+                      ? 'Clínica con quirófano'
+                      : 'Consultorio de vacunas'}
                   </span>
                 </span>
                 <span className="devand-chip text-[11px]">Espacio disponible</span>

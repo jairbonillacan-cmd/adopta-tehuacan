@@ -55,9 +55,9 @@ export function matchPetToLifestyle(answers: MatchQuizAnswers, pets: Pet[]): Mat
     if (answers.hoursAway === 'high_8_plus') {
       if (pet.lifeStage === 'adult' || pet.lifeStage === 'senior') {
         score += 22;
-        reasons.push('Por su madurez tolera mejor jornadas laborales sin ansiedad destructora');
+        reasons.push('Al ser adulto, se adapta con calma a horarios de trabajo');
         adultRecommendationNote =
-          'Con jornadas de más de 8 h fuera, un cachorro exigiría entrenamiento cada 2–3 h; una mascota adulta tranquila se adapta mucho mejor a tu ritmo.';
+          'Con más de 8 h fuera de casa, un compañero adulto ya tiene horarios estables y requiere menos supervisión continua que un cachorro.';
       } else {
         score -= 18;
       }
@@ -135,7 +135,7 @@ export function matchPetToLifestyle(answers: MatchQuizAnswers, pets: Pet[]): Mat
     if (answers.experience === 'first_time') {
       if (pet.isSterilized && pet.lifeStage !== 'young') {
         score += 10;
-        reasons.push('Ya está esterilizado y con personalidad definida: gran primer compañero');
+        reasons.push('Esterilizado y de carácter tranquilo, buena opción para primera adopción');
       }
     }
 

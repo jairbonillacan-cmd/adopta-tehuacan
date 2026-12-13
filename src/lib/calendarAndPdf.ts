@@ -129,16 +129,16 @@ export function buildAdoptionContractHtml(pet: Pet, applicantName: string): stri
   <title>Carta Compromiso de Adopción — ${escapeHtml(pet.name)}</title>
   <style>
     @page { margin: 16mm; }
-    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1C1917; max-width: 720px; margin: 0 auto; padding: 16px; line-height: 1.5; }
-    h1 { font-size: 20px; margin: 0 0 4px; }
-    .sub { color: #57534E; font-size: 13px; margin-bottom: 18px; border-bottom: 2px solid #F58220; padding-bottom: 12px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #FFF9F5; padding: 14px; border: 1px solid #F0D6BF; border-radius: 10px; margin-bottom: 18px; font-size: 13px; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #111113; max-width: 720px; margin: 0 auto; padding: 16px; line-height: 1.5; }
+    h1 { font-size: 20px; margin: 0 0 4px; letter-spacing: -0.02em; }
+    .sub { color: #5E5E66; font-size: 13px; margin-bottom: 18px; border-bottom: 1.5px solid #111113; padding-bottom: 12px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #F6F6F8; padding: 14px; border: 1px solid #E6E6EB; border-radius: 14px; margin-bottom: 18px; font-size: 13px; }
     h2 { font-size: 14px; margin: 16px 0 8px; }
     ol { padding-left: 20px; font-size: 13px; }
     li { margin-bottom: 6px; }
-    .note { font-size: 11px; color: #57534E; background: #F7F7F5; padding: 10px; border-radius: 8px; margin-top: 14px; }
+    .note { font-size: 11px; color: #48484F; background: #F6F6F8; border: 1px solid #E6E6EB; padding: 10px 12px; border-radius: 12px; margin-top: 14px; }
     .sigs { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 44px; font-size: 12px; text-align: center; }
-    .line { border-top: 1px solid #1C1917; padding-top: 6px; }
+    .line { border-top: 1px solid #111113; padding-top: 6px; }
   </style>
 </head>
 <body>

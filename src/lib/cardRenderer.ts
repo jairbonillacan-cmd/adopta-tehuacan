@@ -26,12 +26,13 @@ function drawRoundedRect(
   h: number,
   r: number,
 ) {
+  const radius = Math.max(0, Math.min(r, w / 2, h / 2));
   ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
   ctx.closePath();
 }
 
@@ -90,14 +91,14 @@ function drawHeartNoseLogo(ctx: CanvasRenderingContext2D, cx: number, cy: number
   ctx.bezierCurveTo(30, 34, 36, 30, 39, 24);
   ctx.stroke();
 
-  // Whiskers
+  // Whiskers (monochrome ink + soft slate)
   const whiskers: Array<[number, number, number, number, string]> = [
-    [-54, -12, -34, -8, '#F58220'],
-    [-58, 2, -36, 2, '#111111'],
-    [-52, 16, -34, 11, '#111111'],
-    [54, -12, 34, -8, '#F58220'],
-    [58, 2, 36, 2, '#111111'],
-    [52, 16, 34, 11, '#111111'],
+    [-54, -12, -34, -8, '#5E5E66'],
+    [-58, 2, -36, 2, '#111113'],
+    [-52, 16, -34, 11, '#111113'],
+    [54, -12, 34, -8, '#5E5E66'],
+    [58, 2, 36, 2, '#111113'],
+    [52, 16, 34, 11, '#111113'],
   ];
   for (const [x1, y1, x2, y2, col] of whiskers) {
     ctx.strokeStyle = col;
@@ -146,15 +147,15 @@ export async function renderPetSocialCard(options: CardRenderOptions): Promise<R
     throw new Error('Canvas 2D no disponible en este navegador');
   }
 
-  // Clean paper background
-  ctx.fillStyle = '#FFF9F5';
+  // Clean monochrome gallery card background
+  ctx.fillStyle = '#F6F6F8';
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle peach paw accents in corners (brand signature)
-  drawPaw(ctx, 96, 110, 1.5, '#F7D7BC');
-  drawPaw(ctx, width - 96, 110, 1.5, '#F7D7BC');
-  drawPaw(ctx, 96, height - 110, 1.3, '#FCEADB');
-  drawPaw(ctx, width - 96, height - 110, 1.3, '#FCEADB');
+  // Subtle neutral paw marks in corners
+  drawPaw(ctx, 96, 110, 1.4, '#E4E4E9');
+  drawPaw(ctx, width - 96, 110, 1.4, '#E4E4E9');
+  drawPaw(ctx, 96, height - 110, 1.25, '#E4E4E9');
+  drawPaw(ctx, width - 96, height - 110, 1.25, '#E4E4E9');
 
   // Top brand emblem
   const logoY = isStory ? 135 : 88;
@@ -189,16 +190,16 @@ export async function renderPetSocialCard(options: CardRenderOptions): Promise<R
     ctx.drawImage(img, photoX + (photoSize - drawW) / 2, photoY + (photoSize - drawH) / 2, drawW, drawH);
     ctx.restore();
   } catch {
-    ctx.fillStyle = '#FCEADB';
+    ctx.fillStyle = '#EAEAEF';
     drawRoundedRect(ctx, photoX, photoY, photoSize, photoSize, 28);
     ctx.fill();
   }
 
-  // Drawn orange accent heart near sticker corner
+  // Drawn monochrome ink heart near sticker corner
   ctx.save();
   ctx.translate(photoX + photoSize - 10, photoY + 46);
   ctx.rotate(0.18);
-  ctx.strokeStyle = '#F58220';
+  ctx.strokeStyle = '#111113';
   ctx.lineWidth = 7;
   ctx.beginPath();
   ctx.moveTo(0, 18);
@@ -216,9 +217,9 @@ export async function renderPetSocialCard(options: CardRenderOptions): Promise<R
   const headline = options.pet.isBondedPair ? '¡En adopción juntos!' : '¡En adopción!';
   ctx.fillText(headline, width / 2, titleY);
 
-  // Orange underline swoosh
-  ctx.strokeStyle = '#F58220';
-  ctx.lineWidth = isStory ? 9 : 7;
+  // Monochrome ink underline swoosh
+  ctx.strokeStyle = '#111113';
+  ctx.lineWidth = isStory ? 8 : 6;
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(width / 2 - (isStory ? 190 : 140), titleY + 18);
@@ -249,10 +250,10 @@ export async function renderPetSocialCard(options: CardRenderOptions): Promise<R
 
   pills.forEach((label, idx) => {
     const px = 70 + idx * (pillW + gap);
-    ctx.fillStyle = '#FCEADB';
-    drawRoundedRect(ctx, px, pillY, pillW, pillH, 16);
+    ctx.fillStyle = '#EAEAEF';
+    drawRoundedRect(ctx, px, pillY, pillW, pillH, 999);
     ctx.fill();
-    ctx.fillStyle = '#111111';
+    ctx.fillStyle = '#111113';
     ctx.font = `600 ${isStory ? 24 : 19}px "DM Sans", system-ui, sans-serif`;
     const clipped = label.length > 22 ? `${label.slice(0, 21)}…` : label;
     ctx.fillText(clipped, px + pillW / 2, pillY + pillH / 2 + (isStory ? 9 : 7), pillW - 24);
@@ -266,16 +267,16 @@ export async function renderPetSocialCard(options: CardRenderOptions): Promise<R
     const noteText =
       options.customBadge ??
       (options.pet.lifeStage !== 'young'
-        ? 'Adoptar un adulto te da un compañero con personalidad definida'
-        : 'Adopción responsable en Tehuacán · No cobramos por adoptar');
+        ? 'Adopción responsable en Tehuacán · Compañero adulto listo para casa'
+        : 'Adopción responsable en Tehuacán · Sin costo por adoptar');
     ctx.fillText(noteText, width / 2, noteY, width - 140);
   }
 
   // Bottom CTA pill
   const ctaY = isStory ? height - 300 : height - 122;
   const ctaH = isStory ? 92 : 68;
-  ctx.fillStyle = '#111111';
-  drawRoundedRect(ctx, 110, ctaY, width - 220, ctaH, 24);
+  ctx.fillStyle = '#111113';
+  drawRoundedRect(ctx, 110, ctaY, width - 220, ctaH, 999);
   ctx.fill();
   ctx.fillStyle = '#FFFFFF';
   ctx.font = `600 ${isStory ? 30 : 23}px "DM Sans", system-ui, sans-serif`;
@@ -289,10 +290,10 @@ export async function renderPetSocialCard(options: CardRenderOptions): Promise<R
   // Ally credit line (opt-in attribution)
   if (options.allyHandle) {
     const cleanHandle = options.allyHandle.startsWith('@') ? options.allyHandle : `@${options.allyHandle}`;
-    ctx.fillStyle = '#C25700';
+    ctx.fillStyle = '#48484F';
     ctx.font = `600 ${isStory ? 28 : 20}px "DM Sans", system-ui, sans-serif`;
     ctx.fillText(
-      `Difundido por ${cleanHandle} · Un compartido cambia una vida`,
+      `Difundido por ${cleanHandle} · Tehuacán, Puebla`,
       width / 2,
       ctaY + ctaH + (isStory ? 62 : 34),
       width - 140,

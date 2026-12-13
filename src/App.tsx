@@ -106,7 +106,7 @@ export function App() {
     runViewTransition(commit);
   }, []);
 
-  // Sincronización limpia de pestaña con URL (`?tab=`) y título del documento (WCAG 2.4.2)
+  // Sincronización limpia de pestaña con URL (`?tab=`) y reinicio de scroll
   const navigateTab = useCallback((nextTab: AppTab) => {
     setActiveTab(nextTab);
     if (typeof window !== 'undefined') {
@@ -120,6 +120,7 @@ export function App() {
         url.searchParams.delete('pet');
       }
       window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
   }, []);
 
