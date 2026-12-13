@@ -1,4 +1,5 @@
 import type { Pet } from '../types/domain';
+import { safeImageUrl } from './sanitize';
 
 export type CardFormat = 'story_9_16' | 'square_1_1';
 
@@ -178,7 +179,7 @@ export async function renderPetSocialCard(options: CardRenderOptions): Promise<R
   ctx.restore();
 
   try {
-    const img = await loadImage(options.pet.photoUrl);
+    const img = await loadImage(safeImageUrl(options.pet.photoUrl));
     ctx.save();
     drawRoundedRect(ctx, photoX, photoY, photoSize, photoSize, 28);
     ctx.clip();
@@ -224,10 +225,15 @@ export async function renderPetSocialCard(options: CardRenderOptions): Promise<R
   ctx.quadraticCurveTo(width / 2, titleY + 4, width / 2 + (isStory ? 190 : 140), titleY + 18);
   ctx.stroke();
 
-  // Pet name + zone
+  // Pet name + zone (clamped maxWidth so extreme names never bleed past card margins)
   ctx.fillStyle = '#111111';
   ctx.font = `700 ${isStory ? 44 : 32}px "Plus Jakarta Sans", system-ui, sans-serif`;
-  ctx.fillText(`${options.pet.name} · ${options.pet.publicZone}`, width / 2, titleY + (isStory ? 82 : 60));
+  ctx.fillText(
+    `${options.pet.name} · ${options.pet.publicZone}`,
+    width / 2,
+    titleY + (isStory ? 82 : 60),
+    width - 140,
+  );
 
   // 3 clean attribute pills
   const pills = [
@@ -249,7 +255,7 @@ export async function renderPetSocialCard(options: CardRenderOptions): Promise<R
     ctx.fillStyle = '#111111';
     ctx.font = `600 ${isStory ? 24 : 19}px "Plus Jakarta Sans", system-ui, sans-serif`;
     const clipped = label.length > 22 ? `${label.slice(0, 21)}…` : label;
-    ctx.fillText(clipped, px + pillW / 2, pillY + pillH / 2 + (isStory ? 9 : 7));
+    ctx.fillText(clipped, px + pillW / 2, pillY + pillH / 2 + (isStory ? 9 : 7), pillW - 24);
   });
 
   // Superpower / custom badge line
@@ -262,7 +268,7 @@ export async function renderPetSocialCard(options: CardRenderOptions): Promise<R
       (options.pet.lifeStage !== 'young'
         ? 'Adoptar un adulto te da un compañero con personalidad definida'
         : 'Adopción responsable en Tehuacán · No cobramos por adoptar');
-    ctx.fillText(noteText, width / 2, noteY);
+    ctx.fillText(noteText, width / 2, noteY, width - 140);
   }
 
   // Bottom CTA pill
@@ -273,7 +279,12 @@ export async function renderPetSocialCard(options: CardRenderOptions): Promise<R
   ctx.fill();
   ctx.fillStyle = '#FFFFFF';
   ctx.font = `600 ${isStory ? 30 : 23}px "Plus Jakarta Sans", system-ui, sans-serif`;
-  ctx.fillText('@adoptaunamascotita_th · Escríbenos o abre el enlace', width / 2, ctaY + ctaH / 2 + (isStory ? 11 : 8));
+  ctx.fillText(
+    '@adoptaunamascotita_th · Escríbenos o abre el enlace',
+    width / 2,
+    ctaY + ctaH / 2 + (isStory ? 11 : 8),
+    width - 260,
+  );
 
   // Ally credit line (opt-in attribution)
   if (options.allyHandle) {
@@ -284,6 +295,7 @@ export async function renderPetSocialCard(options: CardRenderOptions): Promise<R
       `Difundido por ${cleanHandle} · Un compartido cambia una vida`,
       width / 2,
       ctaY + ctaH + (isStory ? 62 : 34),
+      width - 140,
     );
   }
 

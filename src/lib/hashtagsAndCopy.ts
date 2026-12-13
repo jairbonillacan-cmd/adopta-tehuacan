@@ -40,14 +40,22 @@ export function buildInstagramCopy(pet: Pick<Pet, 'name' | 'species' | 'sex' | '
     .join('\n');
 }
 
+export function buildPetShareUrl(petSlug: string, refHandle?: string): string {
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://adopta-tehuacan.jairbonillacan.workers.dev';
+  const params = new URLSearchParams({ pet: petSlug });
+  const cleanRef = refHandle?.replace(/^@+/, '').replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 32);
+  if (cleanRef) {
+    params.set('ref', cleanRef);
+  }
+  return `${origin}/?${params.toString()}`;
+}
+
 export function buildFacebookGroupCopy(
   pet: Pick<Pet, 'name' | 'species' | 'lifeStage' | 'isBondedPair' | 'isSterilized' | 'isVaccinated' | 'story' | 'publicZone' | 'slug'>,
   refHandle?: string,
 ): string {
   const speciesWord = pet.species === 'dog' ? 'Perrito/a' : 'Gatito/a';
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://adopta-tehuacan.workers.dev';
-  const refParam = refHandle ? `?ref=${encodeURIComponent(refHandle.replace(/^@/, ''))}` : '';
-  const link = `${origin}/#mascota=${pet.slug}${refParam}`;
+  const link = buildPetShareUrl(pet.slug, refHandle);
 
   return [
     `EN ADOPCIÓN RESPONSABLE EN TEHUACÁN — ${pet.name.toUpperCase()} (${speciesWord})`,

@@ -13,6 +13,7 @@ import {
   saveDemoState,
   type DemoStoreState,
 } from '../data/localDemoRepository';
+import { loadDevStressFixture } from '../data/worstCaseFixture.dev';
 import { getPriorityWaitingPets } from '../lib/matching';
 import type {
   AllyProfile,
@@ -331,13 +332,27 @@ export function selectAllyLevel(ally: AllyProfile): string {
   return 'Difusor Local';
 }
 
+function loadInitialStateForRuntime(): DemoStoreState {
+  if (import.meta.env.DEV && typeof window !== 'undefined') {
+    const mode = new URLSearchParams(window.location.search).get('data');
+    if (mode) {
+      const fixture = loadDevStressFixture(mode);
+      if (fixture) return fixture;
+    }
+  }
+  return loadDemoState();
+}
+
 /**
  * Hook único de frontera con persistencia localStorage.
  */
 export function useDemoStore() {
-  const [state, dispatch] = useReducer(demoStoreReducer, undefined, loadDemoState);
+  const [state, dispatch] = useReducer(demoStoreReducer, undefined, loadInitialStateForRuntime);
 
   useEffect(() => {
+    if (import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('data')) {
+      return;
+    }
     saveDemoState(state);
   }, [state]);
 

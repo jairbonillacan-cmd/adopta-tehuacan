@@ -125,7 +125,7 @@
     --interest-delay-end: 0.1s;
     interest-delay-end: var(--interest-delay-end);
   }
-  .showcase-stage:has([interestfor]:is(:interest-source, .interest-source)) [interestfor] {
+  .showcase-stage:has([interestfor].interest-source) [interestfor] {
     --interest-delay-start: 0s;
   }
 
@@ -215,34 +215,18 @@
     }
   }
 
-  /* Flecha direccional auto-rotativa mediante Anchored Container Queries */
-  @supports (container-type: anchored) {
-    [popover].sb-tooltip {
-      container-type: anchored;
-    }
-    .sb-tooltip__inner::after {
-      content: "";
-      position: absolute;
-      inset-inline-start: 50%;
-      inset-block-end: -5px;
-      inline-size: 10px;
-      block-size: 10px;
-      background: var(--md-sys-color-inverse-surface);
-      transform: translateX(-50%) rotate(45deg);
-      border-radius: 2px;
-      pointer-events: none;
-    }
-    @container anchored(fallback: flip-block) {
-      .sb-tooltip__inner {
-        margin-block-end: 0;
-        margin-block-start: 8px;
-        transform-origin: top center;
-      }
-      .sb-tooltip__inner::after {
-        inset-block-end: auto;
-        inset-block-start: -5px;
-      }
-    }
+  /* Flecha direccional de tooltip */
+  .sb-tooltip__inner::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-end: -5px;
+    inline-size: 10px;
+    block-size: 10px;
+    background: var(--md-sys-color-inverse-surface);
+    transform: translateX(-50%) rotate(45deg);
+    border-radius: 2px;
+    pointer-events: none;
   }
 
   /* 3. Switch Nativo (<input type="checkbox" switch>) + Fallback 1:1 sb Tasks & Magnetic Snap Slider */

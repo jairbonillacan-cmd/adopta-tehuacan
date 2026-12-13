@@ -24,7 +24,7 @@ export function UrgencyModal({ open, onClose, organizations, onNavigateTab }: Ur
       <div className="space-y-3.5">
         <section className="rounded-xl border border-red-200 bg-red-50/60 p-3.5">
           <div className="flex items-center gap-2 text-red-900">
-            <Stethoscope className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+            <Stethoscope className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             <h2 className="text-sm font-medium">1. Herido o atropellado ahora</h2>
           </div>
           <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary sm:text-sm">
@@ -36,13 +36,13 @@ export function UrgencyModal({ open, onClose, organizations, onNavigateTab }: Ur
                 key={vet.id}
                 className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-black/8 bg-white px-3 py-2 text-xs sm:text-sm"
               >
-                <div>
-                  <p className="font-medium text-ink">{vet.name}</p>
+                <div className="min-w-0 flex-1">
+                  <p className="break-words font-medium text-ink">{vet.name}</p>
                   <p className="text-xs text-ink-muted">
                     {vet.publicZone} · {vet.hours}
                   </p>
                 </div>
-                <span className="rounded-md bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-800">
+                <span className="shrink-0 whitespace-nowrap rounded-md bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-800">
                   Urgencias 24 h
                 </span>
               </div>
@@ -50,8 +50,8 @@ export function UrgencyModal({ open, onClose, organizations, onNavigateTab }: Ur
             {publicCenter && (
               <div className="rounded-lg border border-black/8 bg-white px-3 py-2 text-xs sm:text-sm">
                 <div className="flex items-center gap-1.5 font-medium text-ink">
-                  <Building2 className="h-4 w-4 text-ink-muted" strokeWidth={1.5} />
-                  <span>{publicCenter.name}</span>
+                  <Building2 className="h-4 w-4 shrink-0 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
+                  <span className="min-w-0 break-words">{publicCenter.name}</span>
                 </div>
                 <p className="mt-0.5 text-xs text-ink-muted">
                   {publicCenter.publicAddress} · {publicCenter.hours}
@@ -63,7 +63,7 @@ export function UrgencyModal({ open, onClose, organizations, onNavigateTab }: Ur
 
         <section className="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5">
           <div className="flex items-center gap-2 text-amber-950">
-            <ShieldAlert className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+            <ShieldAlert className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             <h2 className="text-sm font-medium">2. Maltrato, crueldad o abandono activo</h2>
           </div>
           <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-ink-secondary sm:text-sm">
@@ -94,11 +94,11 @@ export function UrgencyModal({ open, onClose, organizations, onNavigateTab }: Ur
 
         <section className="rounded-xl border border-black/8 bg-paper p-3.5">
           <div className="flex items-center gap-2 text-ink">
-            <HeartHandshake className="h-4 w-4 shrink-0 text-brand-ink" strokeWidth={1.5} />
+            <HeartHandshake className="h-4 w-4 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
             <h2 className="text-sm font-medium">3. Perrito o gatito sano en situación de calle</h2>
           </div>
           <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary sm:text-sm">
-            @adoptaunamascotita_th no cuenta con refugio físico propio, pero puedes pedir difusión ordenada, revisar refugios con cupo verde o sumar apoyo de alimento.
+            <span translate="no">@adoptaunamascotita_th</span> no cuenta con refugio físico propio, pero puedes pedir difusión ordenada, revisar refugios con cupo verde o sumar apoyo de alimento.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
@@ -125,7 +125,7 @@ export function UrgencyModal({ open, onClose, organizations, onNavigateTab }: Ur
         </section>
 
         <div className="flex items-start gap-2 rounded-lg bg-black/[0.03] px-3 py-2 text-xs text-ink-muted">
-          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
           <span>En caso de riesgo inmediato a personas o violencia activa, llama al 911.</span>
         </div>
       </div>

@@ -1,8 +1,22 @@
-import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
-import { createToastHost, type ToastHost, type ToastVariant } from '../../vendor/devand-ui/js/motion-engine.js';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import {
+  createToastHost,
+  type ToastHost,
+  type ToastShowOptions,
+  type ToastVariant,
+} from '../../vendor/devand-ui/js/motion-engine.js';
+
+interface ToastActionOption {
+  label: string;
+  onClick: () => void;
+}
 
 interface ToastContextValue {
-  showToast: (message: string, variant?: ToastVariant) => void;
+  showToast: (
+    message: string,
+    variant?: ToastVariant,
+    extra?: { action?: ToastActionOption; duration?: number },
+  ) => void;
 }
 
 const ToastContext = createContext<ToastContextValue>({
@@ -11,7 +25,7 @@ const ToastContext = createContext<ToastContextValue>({
 
 /**
  * Envuelve el ToastHost nativo de devand-ui (`popover="manual"` top-layer + swipe-to-dismiss + ariaNotify)
- * garantizando `cleanup()` determinista al desmontar.
+ * garantizando `cleanup()` determinista y soporte de acciones reversibles (Deshacer).
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const hostRef = useRef<ToastHost | null>(null);
@@ -25,11 +39,26 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const showToast = (message: string, variant: ToastVariant = 'default') => {
-    hostRef.current?.show({ message, variant, duration: 3400 });
-  };
+  const showToast = useCallback(
+    (
+      message: string,
+      variant: ToastVariant = 'default',
+      extra?: { action?: ToastActionOption; duration?: number },
+    ) => {
+      const opts: ToastShowOptions = {
+        message,
+        variant,
+        duration: extra?.duration ?? (extra?.action ? 5200 : 3400),
+        action: extra?.action ?? null,
+      };
+      hostRef.current?.show(opts);
+    },
+    [],
+  );
 
-  return <ToastContext.Provider value={{ showToast }}>{children}</ToastContext.Provider>;
+  const value = useMemo(() => ({ showToast }), [showToast]);
+
+  return <ToastContext.Provider value={value}>{children}</ToastContext.Provider>;
 }
 
 export function useToast(): ToastContextValue {

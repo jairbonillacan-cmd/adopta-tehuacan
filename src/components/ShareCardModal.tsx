@@ -7,7 +7,8 @@ import {
   type CardFormat,
   type RenderedCardResult,
 } from '../lib/cardRenderer';
-import { buildFacebookGroupCopy } from '../lib/hashtagsAndCopy';
+import { copyTextSafely } from '../lib/clipboard';
+import { buildFacebookGroupCopy, buildPetShareUrl } from '../lib/hashtagsAndCopy';
 import type { AllyProfile, Pet } from '../types/domain';
 import { ModalDialog } from './ModalDialog';
 import { SegmentedTabs } from './ui/SegmentedTabs';
@@ -69,8 +70,8 @@ export function ShareCardModal({ pet, ally, onClose, onCardShared }: ShareCardMo
 
   if (!pet) return null;
 
-  const cleanHandle = ally.handle.replace(/^@/, '');
-  const refUrl = `${window.location.origin}/#mascota=${pet.slug}?ref=${encodeURIComponent(cleanHandle)}`;
+  const cleanHandle = ally.handle.replace(/^@+/, '') || 'aliado_th';
+  const refUrl = buildPetShareUrl(pet.slug, includeCredit ? cleanHandle : undefined);
   const fbText = buildFacebookGroupCopy(pet, includeCredit ? ally.handle : undefined);
 
   const handleExport = async () => {
@@ -88,20 +89,20 @@ export function ShareCardModal({ pet, ally, onClose, onCardShared }: ShareCardMo
       showToast('Tarjeta PNG guardada', 'success');
     } else {
       setStatusMessage(
-        'Dentro de Instagram o Facebook móvil, mantén presionada la imagen de arriba y elige "Guardar en Fotos".',
+        'Dentro de Instagram o Facebook móvil, mantén presionada la imagen de arriba y elige “Guardar en Fotos”.',
       );
     }
   };
 
   const handleCopyText = async (text: string, type: 'fb' | 'link') => {
-    try {
-      await navigator.clipboard.writeText(text);
+    const ok = await copyTextSafely(text);
+    if (ok) {
       setCopiedTarget(type);
       onCardShared(pet);
       showToast(type === 'fb' ? 'Texto para Facebook copiado' : 'Enlace personal copiado', 'success');
-      setTimeout(() => setCopiedTarget(null), 1800);
-    } catch {
-      setStatusMessage('Copia manualmente el texto seleccionándolo.');
+      window.setTimeout(() => setCopiedTarget(null), 1800);
+    } else {
+      setStatusMessage('No se pudo copiar automáticamente. Selecciona el texto manualmente.');
     }
   };
 
@@ -125,40 +126,48 @@ export function ShareCardModal({ pet, ally, onClose, onCardShared }: ShareCardMo
           <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-ink-secondary">
             <input
               type="checkbox"
+              name="include_ally_credit"
               checked={includeCredit}
               onChange={(e) => setCreditOverride(e.target.checked)}
               className="h-4 w-4 accent-brand"
             />
-            <span>Firmar como @{cleanHandle}</span>
+            <span translate="no">Firmar como @{cleanHandle}</span>
           </label>
         </div>
 
+        {/* Altura reservada exacta para eliminar CLS durante renderizado en Canvas */}
         <div className="flex flex-col items-center rounded-xl border border-black/8 bg-paper p-3.5">
-          {rendering || !rendered ? (
-            <div className="flex h-64 w-full items-center justify-center text-sm text-ink-muted">
-              Generando tarjeta en alta resolución...
-            </div>
-          ) : (
-            <img
-              src={rendered.dataUrl}
-              alt={`Tarjeta de adopción de ${pet.name}`}
-              className={`webview-save-img rounded-xl border border-black/8 shadow-xs ${
-                format === 'story_9_16' ? 'max-h-[380px] w-auto' : 'max-h-[310px] w-auto'
-              }`}
-            />
-          )}
+          <div
+            className={`flex items-center justify-center ${
+              format === 'story_9_16' ? 'h-[360px] w-[202px]' : 'h-[300px] w-[300px]'
+            }`}
+          >
+            {rendering || !rendered ? (
+              <div className="flex h-full w-full items-center justify-center rounded-xl border border-black/8 bg-peach-50 px-4 text-center text-xs text-ink-muted">
+                Generando tarjeta en alta resolución…
+              </div>
+            ) : (
+              <img
+                src={rendered.dataUrl}
+                alt={`Tarjeta de adopción de ${pet.name}`}
+                width={rendered.width}
+                height={rendered.height}
+                className="webview-save-img h-full w-full rounded-xl border border-black/8 object-contain shadow-xs"
+              />
+            )}
+          </div>
           <p className="mt-2.5 flex items-center gap-1.5 text-center text-xs text-ink-muted">
-            <Smartphone className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+            <Smartphone className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             <span>
               {inMetaWebView
-                ? 'Mantén presionada la imagen y toca "Guardar en Fotos".'
+                ? 'Mantén presionada la imagen y toca “Guardar en Fotos”.'
                 : 'En celular también puedes mantener presionada la imagen o usar Compartir.'}
             </span>
           </p>
         </div>
 
         {statusMessage && (
-          <p className="rounded-xl bg-peach-50 px-3 py-2 text-xs font-medium text-brand-ink">
+          <p role="status" aria-live="polite" className="rounded-xl bg-peach-50 px-3 py-2 text-xs font-medium text-brand-ink">
             {statusMessage}
           </p>
         )}
@@ -171,9 +180,9 @@ export function ShareCardModal({ pet, ally, onClose, onCardShared }: ShareCardMo
             className="style-7 primary-container on-primary-container-text slim rounded-xl"
           >
             {'canShare' in navigator ? (
-              <Share2 className="h-4 w-4" strokeWidth={1.5} />
+              <Share2 className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             ) : (
-              <Download className="h-4 w-4" strokeWidth={1.5} />
+              <Download className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             )}
             <span>Guardar / Compartir</span>
           </button>
@@ -184,9 +193,9 @@ export function ShareCardModal({ pet, ally, onClose, onCardShared }: ShareCardMo
             className="style-7 surface-container-low slim rounded-xl text-ink"
           >
             {copiedTarget === 'fb' ? (
-              <Check className="h-4 w-4 text-emerald-700" strokeWidth={1.75} />
+              <Check className="h-4 w-4 shrink-0 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />
             ) : (
-              <Copy className="h-4 w-4" strokeWidth={1.5} />
+              <Copy className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             )}
             <span>{copiedTarget === 'fb' ? 'Copiado' : 'Texto Facebook'}</span>
           </button>
@@ -197,9 +206,9 @@ export function ShareCardModal({ pet, ally, onClose, onCardShared }: ShareCardMo
             className="style-7 surface-container slim rounded-xl text-ink"
           >
             {copiedTarget === 'link' ? (
-              <Check className="h-4 w-4 text-emerald-700" strokeWidth={1.75} />
+              <Check className="h-4 w-4 shrink-0 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />
             ) : (
-              <Copy className="h-4 w-4" strokeWidth={1.5} />
+              <Copy className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             )}
             <span>{copiedTarget === 'link' ? 'Copiado' : 'Copiar enlace'}</span>
           </button>

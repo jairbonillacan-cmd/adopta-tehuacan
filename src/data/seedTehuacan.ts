@@ -430,7 +430,7 @@ export const SEED_ORGANIZATIONS: Organization[] = [
   {
     id: 9,
     slug: 'acopio-autoservicio-demo',
-    name: 'Punto de Acopio "Dona 1 kg al Pagar" (Espacio Tier 2)',
+    name: 'Punto de Acopio “Dona 1 kg al Pagar” (Espacio Tier 2)',
     orgType: 'sponsor',
     verificationStatus: 'open_invite',
     publicZone: 'Col. Centro, Tehuacán',
@@ -528,7 +528,7 @@ export const SEED_FUNDING_CAUSES: FundingCause[] = [
     petId: null,
     providerOrgId: 4,
     providerName: 'Clínica Veterinaria Aliada — Centro (Demo)',
-    title: 'Vaquita de Colonia: esterilizar a "Güero" (perrito comunitario)',
+    title: 'Vaquita de Colonia: esterilizar a “Güero” (perrito comunitario)',
     causeType: 'community_cer',
     fundingChannel: 'vet_voucher',
     localityName: 'San Lorenzo Teotipilco',

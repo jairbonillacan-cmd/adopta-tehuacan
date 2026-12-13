@@ -1430,16 +1430,16 @@ export function openModal(dialogEl, opts = {}) {
     return;
   }
 
-  // 6. Spring Pop / Danger Pop (center fallback)
+  // 6. Crisp Ease-Out Modal Open (Emil Kowalski / transitions-polish: no bouncy overshoot)
   if (container) {
     container.animate(
       [
-        { opacity: 0, transform: "scale(0.93) translateY(8px)", filter: "blur(4px)" },
-        { opacity: 1, transform: "scale(1) translateY(0)", filter: "blur(0px)" },
+        { opacity: 0, transform: "scale(0.96) translateY(6px)" },
+        { opacity: 1, transform: "scale(1) translateY(0)" },
       ],
       {
-        duration: 280 * scale,
-        easing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        duration: 240 * scale,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
         fill: "both",
       }
     );
@@ -1462,14 +1462,29 @@ export async function closeModal(dialogEl) {
 
   const container = dialogEl.querySelector(".modal-window-container") || dialogEl.querySelector(".modal-window");
 
-  // Sheet Slide asymmetric close
+  // Sheet Slide asymmetric close (iOS drawer curve, snappy 180ms)
   if (meta?.animation === "sheet-slide" && container && scale > 0) {
     const anim = container.animate(
       [
         { transform: container.style.transform || "translate3d(0, 0, 0)", opacity: 1 },
-        { transform: "translate3d(0, 100%, 0)", opacity: 0.4 },
+        { transform: "translate3d(0, 100%, 0)", opacity: 0.5 },
       ],
-      { duration: 200 * scale, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "forwards" }
+      { duration: 180 * scale, easing: "cubic-bezier(0.32, 0.72, 0, 1)", fill: "forwards" }
+    );
+    await anim.finished.catch(() => {});
+    cleanupDialogMeta(dialogEl);
+    if (dialogEl.open) dialogEl.close();
+    return;
+  }
+
+  // Centered modal asymmetric fast exit (150ms --duration-quick)
+  if ((meta?.animation === "spring-pop" || meta?.animation === "fade-scale") && container && scale > 0) {
+    const anim = container.animate(
+      [
+        { opacity: 1, transform: "scale(1) translateY(0)" },
+        { opacity: 0, transform: "scale(0.97) translateY(4px)" },
+      ],
+      { duration: 150 * scale, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
     );
     await anim.finished.catch(() => {});
     cleanupDialogMeta(dialogEl);
@@ -1718,31 +1733,60 @@ export function createToastHost(opts = {}) {
     const priorFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const toast = document.createElement("div");
     toast.className = "sbt-toast";
-    const iconName = icon || TOAST_ICONS[variant] || "notifications";
+    const safeVariant = Object.hasOwn(TOAST_ICONS, variant) ? variant : "default";
+    const iconName = icon || TOAST_ICONS[safeVariant] || "notifications";
 
-    toast.innerHTML = `
-      <div class="sbt-shell sbt-variant-${variant}">
-        <div class="sbt-body">
-          <div class="sbt-content">
-            ${renderIcon(iconName, { size: 18, filled: true, className: "sbt-icon" })}
-            <span class="sbt-message"></span>
-          </div>
-          ${action ? `<button class="sbt-action" type="button"></button>` : ""}
-          <button class="sbt-close" type="button" aria-label="Cerrar notificación">
-            ${renderIcon("close", { size: 16 })}
-          </button>
-        </div>
-      </div>
-    `;
-    toast.querySelector(".sbt-message").textContent = message;
+    const parseSvgNode = (markup) => {
+      try {
+        const doc = new DOMParser().parseFromString(markup, "image/svg+xml");
+        const svg = doc.documentElement;
+        if (svg && svg.nodeName.toLowerCase() === "svg") {
+          return document.importNode(svg, true);
+        }
+      } catch {}
+      return null;
+    };
+
+    const shell = document.createElement("div");
+    shell.className = `sbt-shell sbt-variant-${safeVariant}`;
+
+    const body = document.createElement("div");
+    body.className = "sbt-body";
+
+    const content = document.createElement("div");
+    content.className = "sbt-content";
+
+    const iconNode = parseSvgNode(renderIcon(iconName, { size: 18, filled: true, className: "sbt-icon" }));
+    if (iconNode) content.appendChild(iconNode);
+
+    const messageEl = document.createElement("span");
+    messageEl.className = "sbt-message";
+    messageEl.textContent = String(message ?? "");
+    content.appendChild(messageEl);
+    body.appendChild(content);
+
     if (action) {
-      const actionBtn = toast.querySelector(".sbt-action");
+      const actionBtn = document.createElement("button");
+      actionBtn.className = "sbt-action";
+      actionBtn.type = "button";
       actionBtn.textContent = action.label || "Deshacer";
       actionBtn.addEventListener("click", () => {
         action.onClick?.();
         dismiss(true);
       });
+      body.appendChild(actionBtn);
     }
+
+    const closeBtn = document.createElement("button");
+    closeBtn.className = "sbt-close";
+    closeBtn.type = "button";
+    closeBtn.setAttribute("aria-label", "Cerrar notificación");
+    const closeSvg = parseSvgNode(renderIcon("close", { size: 16 }));
+    if (closeSvg) closeBtn.appendChild(closeSvg);
+    body.appendChild(closeBtn);
+
+    shell.appendChild(body);
+    toast.appendChild(shell);
     stack.appendChild(toast);
     syncPopover();
 

@@ -110,7 +110,7 @@
 }
 
 /* ==========================================================================
-   Mobile-Native + Typography + Emil Kowalski Motion Craft
+   Mobile-Native + Typography + Accessibility + Emil Kowalski Motion Craft
    ========================================================================== */
 @layer base {
   html {
@@ -119,6 +119,14 @@
     background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    scroll-padding-top: 76px;
+  }
+
+  /* Keep pull-to-refresh natural on touch phones; suppress overscroll bounce on desktop fine pointers */
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior-y: none;
+    }
   }
 
   body {
@@ -134,6 +142,7 @@
   /* Modern Web Guidance: improve-text-layout-and-legibility */
   h1, h2, h3 {
     text-wrap: balance;
+    scroll-margin-top: 76px;
   }
 
   p, li {
@@ -144,7 +153,20 @@
   input,
   textarea,
   select {
-    font-size: 16px;
+    font-size: max(1rem, 1em);
+  }
+
+  /* Explicit surface/ink on native selects (prevents Windows dark-mode glitches) */
+  select {
+    background-color: var(--md-sys-color-surface-container-lowest);
+    color: var(--color-ink);
+  }
+
+  /* Non-intrusive post-interaction validation highlight (Modern Web Guidance: forms) */
+  :is(input, textarea, select):user-invalid,
+  :is(input, textarea, select)[aria-invalid="true"] {
+    border-color: var(--md-sys-color-error);
+    box-shadow: 0 0 0 1px var(--md-sys-color-error);
   }
 
   button,
@@ -161,21 +183,42 @@
     -webkit-user-select: none;
   }
 
-  button:focus:not(:focus-visible),
-  a:focus:not(:focus-visible),
-  summary:focus:not(:focus-visible) {
+  :is(button, a, summary, input, textarea, select, [tabindex]):focus:not(:focus-visible) {
     outline: none;
   }
 
-  button:focus-visible,
-  a:focus-visible,
-  summary:focus-visible {
+  :is(button, a, summary, input, textarea, select, [tabindex]):focus-visible {
     outline: 2px solid var(--color-brand-ink);
     outline-offset: 2px;
   }
 }
 
 @layer components {
+  /* WCAG 2.4.1 Skip Link for keyboard & screen reader users */
+  .skip-link {
+    position: fixed;
+    inset-block-start: -100%;
+    inset-inline-start: 12px;
+    z-index: 60;
+    border-radius: 12px;
+    background: var(--color-ink);
+    color: #FFFFFF;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(28, 25, 23, 0.24);
+  }
+  .skip-link:focus-visible {
+    inset-block-start: 12px;
+  }
+
+  /* Keep focus ring completely inside full-bleed fixed bottom mobile navigation */
+  .mobile-nav-btn:focus-visible {
+    outline-offset: -3px;
+    border-radius: 8px;
+  }
+
   /* Safe areas for installed PWA & mobile notch/home bar */
   .safe-top {
     padding-top: env(safe-area-inset-top, 0px);
@@ -203,6 +246,48 @@
   }
   .snap-item {
     scroll-snap-align: start;
+  }
+
+  /* Tactile choice card / pressable control (Emil Kowalski: composite-only press + fine-pointer hover) */
+  .press-card {
+    transition:
+      transform calc(140ms * var(--motion-scale, 1)) var(--ease-out),
+      background-color calc(150ms * var(--motion-scale, 1)) ease,
+      border-color calc(150ms * var(--motion-scale, 1)) ease,
+      color calc(150ms * var(--motion-scale, 1)) ease;
+  }
+  .press-card:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .press-card:hover:not(:disabled):not([data-selected="true"]) {
+      border-color: rgba(28, 25, 23, 0.22);
+      background-color: var(--color-peach-50);
+    }
+  }
+
+  /* Pet photo trigger button with subtle composite zoom on fine pointers */
+  .photo-trigger {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: var(--color-peach-50);
+    cursor: pointer;
+    overflow: hidden;
+    border-radius: 12px;
+    transition: transform calc(140ms * var(--motion-scale, 1)) var(--ease-out);
+  }
+  .photo-trigger:active {
+    transform: scale(0.985);
+  }
+  .photo-trigger img {
+    transition: transform calc(240ms * var(--motion-scale, 1)) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .photo-trigger:hover img {
+      transform: scale(1.03);
+    }
   }
 
   /* Emil Kowalski: composite-only press & hover gating for devand-ui buttons */
@@ -391,6 +476,9 @@
   .choreo-enter {
     animation: none !important;
   }
+  .press-card:active,
+  .photo-trigger:active,
+  .photo-trigger:hover img,
   :is(button, a).style-7:active,
   :is(button, a).style-6:active,
   button.style-2:active {

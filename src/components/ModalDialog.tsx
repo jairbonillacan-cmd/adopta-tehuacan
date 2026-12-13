@@ -15,8 +15,8 @@ interface ModalDialogProps {
 /**
  * Diálogo nativo `<dialog>` mobile-first impulsado por `devand-ui` + Modern Web Guidance + Emil Kowalski:
  * - En móvil (<640px): hoja inferior (`sheet-slide`) arrastrable 1:1 con rubber-band, umbral de velocidad y cierre asimétrico
- * - En escritorio (>=640px): modal centrado (`fade-scale`) con `scale(0.95)` y cierre rápido
- * - Cero bloqueo de scroll en `body`, `overscroll-behavior: contain` en `:modal` y `::backdrop`, `closedby="any"` + fallback Safari/Firefox
+ * - En escritorio (>=640px): modal centrado (`fade-scale`) con `scale(0.96)` y cierre rápido (`150ms`)
+ * - Portal directo a `document.body`, `overscroll-behavior: contain`, `closedby="any"` + fallback Safari/Firefox
  */
 export function ModalDialog({
   open,
@@ -30,6 +30,7 @@ export function ModalDialog({
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const titleId = useId();
+  const subtitleId = useId();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -76,35 +77,42 @@ export function ModalDialog({
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
+      aria-describedby={subtitle ? subtitleId : undefined}
       {...({ closedby: 'any' } as Record<string, string>)}
       className={`sb-dialog adopta-modal ${size === 'wide' ? 'adopta-modal--wide' : ''}`}
     >
       <div className="modal-window-container w-full">
         <div className="adopta-modal__surface modal-window p-0 gap-0">
-          {/* Tirador arrastrable visible únicamente en móvil (<640px) */}
-          <div className="flex justify-center pt-2.5 pb-1 sm:hidden">
-            <div
-              className="sb-sheet__handle m-0"
-              aria-hidden="true"
-              title="Desliza hacia abajo para cerrar"
-            />
-          </div>
-
-          <div className="flex items-start justify-between gap-3 border-b border-black/8 bg-paper px-4 py-3.5 sm:px-5 sm:py-4">
-            <div className="min-w-0">
-              <h1 id={titleId} className="text-base font-medium leading-snug text-ink sm:text-lg">
-                {title}
-              </h1>
-              {subtitle && <p className="mt-0.5 text-xs text-ink-muted sm:text-sm">{subtitle}</p>}
+          {/* Cabecera unificada con tirador táctil integrado sin costura en móvil */}
+          <div className="border-b border-black/8 bg-paper">
+            <div className="flex justify-center pt-2.5 pb-1 sm:hidden">
+              <div
+                className="sb-sheet__handle m-0"
+                aria-hidden="true"
+                title="Desliza hacia abajo para cerrar"
+              />
             </div>
-            <button
-              type="button"
-              onClick={handleCloseClick}
-              aria-label="Cerrar ventana"
-              className="style-7 for-icon rounded-full surface-container-low shrink-0"
-            >
-              <X className="h-4 w-4 text-ink-secondary" strokeWidth={1.5} />
-            </button>
+
+            <div className="flex items-start justify-between gap-3 px-4 pb-3.5 pt-1 sm:px-5 sm:py-4">
+              <div className="min-w-0 flex-1">
+                <h1 id={titleId} className="break-words text-base font-medium leading-snug text-ink sm:text-lg">
+                  {title}
+                </h1>
+                {subtitle && (
+                  <p id={subtitleId} className="mt-0.5 break-words text-xs text-ink-muted sm:text-sm">
+                    {subtitle}
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={handleCloseClick}
+                aria-label="Cerrar ventana"
+                className="style-7 for-icon rounded-full surface-container-low shrink-0"
+              >
+                <X className="h-4 w-4 text-ink-secondary" strokeWidth={1.5} aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
           <div className="d2-modal-scroll overflow-y-auto overscroll-contain px-4 py-4 safe-bottom sm:px-5">

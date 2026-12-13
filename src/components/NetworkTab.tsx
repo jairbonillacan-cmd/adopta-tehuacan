@@ -9,6 +9,7 @@ import {
   ShieldAlert,
   Stethoscope,
 } from 'lucide-react';
+import { INPUT_LIMITS, sanitizeText } from '../lib/sanitize';
 import type { CapacityStatus, MapCampaign, Organization } from '../types/domain';
 import { ModalDialog } from './ModalDialog';
 import { Disclosure } from './ui/Disclosure';
@@ -75,8 +76,8 @@ export function NetworkTab({
 
         <Suspense
           fallback={
-            <div className="adopta-card flex h-[300px] items-center justify-center text-sm text-ink-muted sm:h-[400px]">
-              Cargando mapa interactivo de Tehuacán...
+            <div className="adopta-card flex h-[340px] items-center justify-center text-sm text-ink-muted sm:h-[440px]">
+              Cargando mapa interactivo de Tehuacán…
             </div>
           }
         >
@@ -89,7 +90,7 @@ export function NetworkTab({
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl space-y-1.5">
             <div className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-ink">
-              <Moon className="h-4 w-4" strokeWidth={1.5} />
+              <Moon className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
               <span>Respaldado por estudios de bienestar animal (Maddie’s Fund)</span>
             </div>
             <h2 className="text-lg font-medium text-ink sm:text-xl">
@@ -146,20 +147,21 @@ export function NetworkTab({
             const cap = shelter.capacityStatus === 'na' ? 'red' : shelter.capacityStatus;
             const info = CAPACITY_LABELS[cap];
             return (
-              <article key={shelter.id} className="adopta-card p-4 sm:p-5">
+              <article key={shelter.id} className="adopta-card min-w-0 p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium ${info.badge}`}>
-                    <span className={`h-2 w-2 rounded-full ${info.dot}`} />
+                    <span className={`h-2 w-2 rounded-full ${info.dot}`} aria-hidden="true" />
                     <span>{info.label}</span>
                   </span>
-                  <span className="rounded-md bg-paper px-2 py-0.5 text-[11px] text-ink-muted ring-1 ring-black/8">
+                  <span className="shrink-0 whitespace-nowrap rounded-md bg-paper px-2 py-0.5 text-[11px] text-ink-muted ring-1 ring-black/8">
                     Espacio abierto · Demo
                   </span>
                 </div>
 
-                <h3 className="mt-2.5 text-[15px] font-medium text-ink">{shelter.name}</h3>
+                <h3 className="mt-2.5 break-words text-[15px] font-medium text-ink">{shelter.name}</h3>
                 <p className="mt-0.5 flex items-center gap-1 text-xs text-ink-muted">
-                  <Home className="h-3.5 w-3.5" strokeWidth={1.5} /> {shelter.publicZone}
+                  <Home className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                  <span className="min-w-0 truncate">{shelter.publicZone}</span>
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">{shelter.description}</p>
 
@@ -174,7 +176,11 @@ export function NetworkTab({
                 )}
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-black/6 pt-3">
-                  <div className="flex items-center gap-1 text-[11px] text-ink-muted">
+                  <div
+                    className="flex items-center gap-1 text-[11px] text-ink-muted"
+                    role="group"
+                    aria-label={`Semáforo de cupo para ${shelter.name}`}
+                  >
                     <span>Cupo:</span>
                     {(['green', 'yellow', 'red'] as const).map((status) => (
                       <button
@@ -228,32 +234,34 @@ export function NetworkTab({
 
         <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
           {publicFacility && (
-            <article className="adopta-card p-4">
+            <article className="adopta-card min-w-0 p-4">
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 font-medium text-ink">
-                  <Building2 className="h-4 w-4 text-brand-ink" strokeWidth={1.5} /> Infraestructura Pública
+                <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-ink">
+                  <Building2 className="h-4 w-4 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
+                  <span className="truncate">Infraestructura Pública</span>
                 </span>
-                <span className="rounded-md bg-paper px-2 py-0.5 text-[11px] text-ink-muted ring-1 ring-black/8">
+                <span className="shrink-0 whitespace-nowrap rounded-md bg-paper px-2 py-0.5 text-[11px] text-ink-muted ring-1 ring-black/8">
                   Directorio público
                 </span>
               </div>
-              <h3 className="mt-2 text-[15px] font-medium text-ink">{publicFacility.name}</h3>
+              <h3 className="mt-2 break-words text-[15px] font-medium text-ink">{publicFacility.name}</h3>
               <p className="mt-1 text-xs leading-relaxed text-ink-secondary">{publicFacility.description}</p>
               <p className="mt-1.5 text-xs text-ink-muted">{publicFacility.publicAddress}</p>
             </article>
           )}
 
           {universities.map((uni) => (
-            <article key={uni.id} className="adopta-card p-4">
+            <article key={uni.id} className="adopta-card min-w-0 p-4">
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 font-medium text-ink">
-                  <GraduationCap className="h-4 w-4 text-brand-ink" strokeWidth={1.5} /> Red Universitaria
+                <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-ink">
+                  <GraduationCap className="h-4 w-4 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
+                  <span className="truncate">Red Universitaria</span>
                 </span>
-                <span className="rounded-md bg-paper px-2 py-0.5 text-[11px] text-ink-muted ring-1 ring-black/8">
+                <span className="shrink-0 whitespace-nowrap rounded-md bg-paper px-2 py-0.5 text-[11px] text-ink-muted ring-1 ring-black/8">
                   Invitación abierta
                 </span>
               </div>
-              <h3 className="mt-2 text-[15px] font-medium text-ink">{uni.name}</h3>
+              <h3 className="mt-2 break-words text-[15px] font-medium text-ink">{uni.name}</h3>
               <p className="mt-1 text-xs leading-relaxed text-ink-secondary">{uni.description}</p>
               <p className="mt-1.5 text-xs font-medium text-brand-ink">
                 Voluntariados y servicio social: UTT, BUAP, ITT, UVP y CEUNI
@@ -262,32 +270,34 @@ export function NetworkTab({
           ))}
 
           {associations.map((ac) => (
-            <article key={ac.id} className="adopta-card p-4">
+            <article key={ac.id} className="adopta-card min-w-0 p-4">
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 font-medium text-ink">
-                  <Scale className="h-4 w-4 text-brand-ink" strokeWidth={1.5} /> Asociación Civil
+                <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-ink">
+                  <Scale className="h-4 w-4 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
+                  <span className="truncate">Asociación Civil</span>
                 </span>
-                <span className="rounded-md bg-paper px-2 py-0.5 text-[11px] text-ink-muted ring-1 ring-black/8">
+                <span className="shrink-0 whitespace-nowrap rounded-md bg-paper px-2 py-0.5 text-[11px] text-ink-muted ring-1 ring-black/8">
                   Directorio público
                 </span>
               </div>
-              <h3 className="mt-2 text-[15px] font-medium text-ink">{ac.name}</h3>
+              <h3 className="mt-2 break-words text-[15px] font-medium text-ink">{ac.name}</h3>
               <p className="mt-1 text-xs leading-relaxed text-ink-secondary">{ac.description}</p>
               {ac.publicAddress && <p className="mt-1.5 text-xs text-ink-muted">{ac.publicAddress}</p>}
             </article>
           ))}
 
           {vets.map((vet) => (
-            <article key={vet.id} className="adopta-card p-4">
+            <article key={vet.id} className="adopta-card min-w-0 p-4">
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 font-medium text-ink">
-                  <Stethoscope className="h-4 w-4 text-brand-ink" strokeWidth={1.5} /> Veterinaria Aliada
+                <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-ink">
+                  <Stethoscope className="h-4 w-4 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
+                  <span className="truncate">Veterinaria Aliada</span>
                 </span>
-                <span className="rounded-md bg-paper px-2 py-0.5 text-[11px] text-ink-muted ring-1 ring-black/8">
+                <span className="shrink-0 whitespace-nowrap rounded-md bg-paper px-2 py-0.5 text-[11px] text-ink-muted ring-1 ring-black/8">
                   Espacio disponible
                 </span>
               </div>
-              <h3 className="mt-2 text-[15px] font-medium text-ink">{vet.name}</h3>
+              <h3 className="mt-2 break-words text-[15px] font-medium text-ink">{vet.name}</h3>
               <p className="mt-1 text-xs leading-relaxed text-ink-secondary">{vet.description}</p>
               <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-medium">
                 {vet.emergency24h && (
@@ -306,7 +316,7 @@ export function NetworkTab({
           className="bg-amber-50/75"
           summary={
             <span className="flex items-center gap-2 text-xs font-medium text-amber-950 sm:text-sm">
-              <ShieldAlert className="h-4 w-4 shrink-0 text-amber-900" strokeWidth={1.5} />
+              <ShieldAlert className="h-4 w-4 shrink-0 text-amber-900" strokeWidth={1.5} aria-hidden="true" />
               <span>Ruta legal ante maltrato o abandono animal en Puebla (3 pasos)</span>
             </span>
           }
@@ -337,7 +347,7 @@ export function NetworkTab({
       >
         {fosterModal.kind === 'open' && fosterModal.saved ? (
           <div className="space-y-3 py-2 text-center">
-            <CheckCircle2 className="mx-auto h-9 w-9 text-emerald-700" strokeWidth={1.5} />
+            <CheckCircle2 className="mx-auto h-9 w-9 text-emerald-700" strokeWidth={1.5} aria-hidden="true" />
             <p className="text-base font-medium text-ink">Registro guardado en modo demo</p>
             <p className="text-sm text-ink-secondary">
               Gracias por ofrecer tu espacio en Tehuacán. En Fase 1+ recibirás coordinación directa para elegir una mascota compatible y apoyo de croquetas.
@@ -355,8 +365,10 @@ export function NetworkTab({
             className="space-y-4"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!fosterName.trim()) return;
-              onSubmitFoster(fosterName.trim(), fosterModal.mode, fosterZone);
+              const cleanName = sanitizeText(fosterName, INPUT_LIMITS.name);
+              const cleanZone = sanitizeText(fosterZone, INPUT_LIMITS.zone) || 'Tehuacán Centro';
+              if (!cleanName) return;
+              onSubmitFoster(cleanName, fosterModal.mode, cleanZone);
               setFosterModal({ ...fosterModal, saved: true });
               setFosterName('');
             }}
@@ -367,6 +379,7 @@ export function NetworkTab({
               </label>
               <select
                 id="foster-mode"
+                name="foster_mode"
                 value={fosterModal.mode}
                 onChange={(e) => setFosterModal({ ...fosterModal, mode: e.target.value })}
                 className="style-2"
@@ -388,11 +401,15 @@ export function NetworkTab({
               </label>
               <input
                 id="foster-name"
+                name="foster_name"
                 type="text"
+                autoComplete="name"
+                enterKeyHint="next"
+                maxLength={INPUT_LIMITS.name}
                 required
                 value={fosterName}
                 onChange={(e) => setFosterName(e.target.value)}
-                placeholder="Ej. Valeria Cruz"
+                placeholder="Ej. Valeria Cruz…"
                 className="style-2"
               />
             </div>
@@ -402,7 +419,10 @@ export function NetworkTab({
               </label>
               <input
                 id="foster-zone"
+                name="foster_zone"
                 type="text"
+                enterKeyHint="done"
+                maxLength={INPUT_LIMITS.zone}
                 required
                 value={fosterZone}
                 onChange={(e) => setFosterZone(e.target.value)}

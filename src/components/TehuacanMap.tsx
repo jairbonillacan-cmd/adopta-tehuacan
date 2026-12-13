@@ -5,6 +5,7 @@ import { Calendar, Download, ExternalLink, List, Map as MapIcon, MapPin } from '
 import { TEHUACAN_CENTER } from '../data/seedTehuacan';
 import { buildGoogleCalendarUrl, downloadIcsFile } from '../lib/calendarAndPdf';
 import { computeLocalityCoverageGaps } from '../lib/matching';
+import { formatCountLabel, formatLocalDate, formatRelativeDays } from '../lib/sanitize';
 import { selectPublicGeoOrganizations } from '../state/demoStore';
 import type { MapCampaign, Organization } from '../types/domain';
 import { SegmentedTabs } from './ui/SegmentedTabs';
@@ -17,8 +18,8 @@ interface TehuacanMapProps {
 type LayerFilter = 'all' | 'upcoming' | 'history' | 'health';
 
 const VIEW_OPTIONS = [
-  { value: 'map', label: 'Mapa', icon: <MapIcon className="h-3.5 w-3.5" strokeWidth={1.5} /> },
-  { value: 'list', label: 'Localidades', icon: <List className="h-3.5 w-3.5" strokeWidth={1.5} /> },
+  { value: 'map', label: 'Mapa', icon: <MapIcon className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> },
+  { value: 'list', label: 'Localidades', icon: <List className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> },
 ] as const;
 
 export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
@@ -109,6 +110,10 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
     const map = mapRef.current;
     if (!map || viewMode !== 'map') return;
 
+    const prefersReducedMotion =
+      typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const flyDuration = prefersReducedMotion ? 0 : 380;
+
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
 
@@ -116,8 +121,8 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
       const el = document.createElement('button');
       el.type = 'button';
       el.setAttribute('aria-label', label);
-      el.style.width = '22px';
-      el.style.height = '22px';
+      el.style.width = '24px';
+      el.style.height = '24px';
       el.style.borderRadius = '9999px';
       el.style.backgroundColor = color;
       el.style.border = '3px solid #FFFFFF';
@@ -133,16 +138,16 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
       const color = c.status === 'upcoming' ? '#15803D' : '#F58220';
       addPin(c.lng, c.lat, color, `${c.title} en ${c.localityName}`, () => {
         setSelectedKey(`camp-${c.id}`);
-        map.flyTo({ center: [c.lng, c.lat], zoom: 13.2, duration: 420 });
+        map.flyTo({ center: [c.lng, c.lat], zoom: 13.2, duration: flyDuration });
       });
     });
 
     if (layer === 'all' || layer === 'health') {
       publicGeoOrgs.forEach((org) => {
-        if (!org.publicLat || !org.publicLng) return;
+        if (typeof org.publicLat !== 'number' || typeof org.publicLng !== 'number') return;
         addPin(org.publicLng, org.publicLat, '#1C1917', org.name, () => {
           setSelectedKey(`org-${org.id}`);
-          map.flyTo({ center: [org.publicLng!, org.publicLat!], zoom: 13.2, duration: 420 });
+          map.flyTo({ center: [org.publicLng!, org.publicLat!], zoom: 13.2, duration: flyDuration });
         });
       });
     }
@@ -189,7 +194,11 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
       {viewMode === 'map' ? (
         <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-3">
           <div className="relative overflow-hidden rounded-2xl border border-black/8 bg-peach-50 lg:col-span-2">
-            <div ref={containerRef} className="h-[300px] w-full sm:h-[400px]" />
+            <div
+              ref={containerRef}
+              aria-label="Mapa interactivo de campañas y salud animal en Tehuacán"
+              className="h-[300px] w-full sm:h-[400px]"
+            />
             {mapError && (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-paper/95 p-5 text-center">
                 <p className="text-sm font-medium text-ink">
@@ -209,24 +218,24 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
             )}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-black/8 bg-white px-3.5 py-2 text-[11px] text-ink-muted">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-700" /> Próxima
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-700" aria-hidden="true" /> Próxima
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-brand" /> Histórica
+                <span className="h-2.5 w-2.5 rounded-full bg-brand" aria-hidden="true" /> Histórica
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-ink" /> Salud / Acopio
+                <span className="h-2.5 w-2.5 rounded-full bg-ink" aria-hidden="true" /> Salud / Acopio
               </span>
               <span className="ml-auto font-medium text-ink">Sin pines de refugios</span>
             </div>
           </div>
 
-          <div className="adopta-card flex flex-col justify-between p-4">
+          <div className="adopta-card flex min-w-0 flex-col justify-between p-4">
             {selectedCampaign ? (
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span
-                    className={`rounded-md px-2 py-0.5 font-medium ${
+                    className={`shrink-0 whitespace-nowrap rounded-md px-2 py-0.5 font-medium ${
                       selectedCampaign.status === 'upcoming'
                         ? 'bg-emerald-50 text-emerald-800'
                         : 'bg-peach-100 text-brand-ink'
@@ -234,21 +243,16 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
                   >
                     {selectedCampaign.status === 'upcoming' ? 'Próxima fecha' : 'Campaña realizada'}
                   </span>
-                  <span className="truncate text-ink-muted">{selectedCampaign.localityName}</span>
+                  <span className="min-w-0 truncate text-ink-muted">{selectedCampaign.localityName}</span>
                 </div>
-                <h3 className="text-[15px] font-medium text-ink">{selectedCampaign.title}</h3>
+                <h3 className="break-words text-[15px] font-medium text-ink">{selectedCampaign.title}</h3>
                 <p className="text-xs text-ink-muted">{selectedCampaign.organizerName}</p>
                 <p className="tabular-nums text-xs font-medium text-ink">
-                  {new Date(selectedCampaign.startsAt).toLocaleDateString('es-MX', {
-                    weekday: 'short',
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  })}
+                  {formatLocalDate(selectedCampaign.startsAt, 'long')}
                 </p>
                 {selectedCampaign.petsServedCount && (
                   <p className="tabular-nums rounded-lg bg-peach-50 px-3 py-1.5 text-xs font-medium text-brand-ink">
-                    {selectedCampaign.petsServedCount} mascotas atendidas en esa jornada
+                    {formatCountLabel(selectedCampaign.petsServedCount, 'mascota atendida', 'mascotas atendidas')} en esa jornada
                   </p>
                 )}
                 {selectedCampaign.requirementsNote && (
@@ -269,10 +273,10 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
                           endsAtIso: selectedCampaign.endsAt,
                         })}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="style-7 primary-container on-primary-container-text slim w-full rounded-xl"
                       >
-                        <Calendar className="h-3.5 w-3.5" strokeWidth={1.5} />
+                        <Calendar className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                         <span>Agregar a Google Calendar</span>
                       </a>
                       <button
@@ -291,7 +295,7 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
                         }
                         className="style-7 surface-container-low slim w-full rounded-xl text-ink"
                       >
-                        <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
+                        <Download className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                         <span>Descargar .ics (Apple / Outlook)</span>
                       </button>
                     </>
@@ -299,10 +303,10 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
                   <a
                     href={`https://www.google.com/maps/search/?api=1&query=${selectedCampaign.lat},${selectedCampaign.lng}`}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="style-6 w-full justify-center"
                   >
-                    <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                     <span>Cómo llegar en Google Maps</span>
                   </a>
                 </div>
@@ -315,15 +319,15 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
       ) : (
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {coverage.map((loc) => (
-            <div key={loc.localityName} className="adopta-card flex items-start justify-between gap-2 p-3.5">
+            <div key={loc.localityName} className="adopta-card flex min-w-0 items-start justify-between gap-2 p-3.5">
               <div className="min-w-0">
                 <p className="flex items-center gap-1.5 text-sm font-medium text-ink">
-                  <MapPin className="h-3.5 w-3.5 shrink-0 text-brand-ink" strokeWidth={1.5} />
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
                   <span className="truncate">{loc.localityName}</span>
                 </p>
                 <p className="tabular-nums mt-1 text-xs text-ink-muted">
-                  {loc.lastCampaignDate
-                    ? `Última campaña hace ${loc.daysSinceLastCampaign} días (${loc.totalPetsServed} atendidas)`
+                  {loc.daysSinceLastCampaign !== null
+                    ? `Última campaña ${formatRelativeDays(loc.daysSinceLastCampaign)} (${formatCountLabel(loc.totalPetsServed, 'atendida', 'atendidas')})`
                     : 'Sin campaña registrada aún'}
                 </p>
               </div>
@@ -345,7 +349,7 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
 
       <div className="rounded-xl border border-peach-200 bg-peach-50 px-3.5 py-2.5 text-xs leading-relaxed text-ink-secondary">
         <strong className="font-medium text-ink">
-          Brechas de cobertura ({gaps.length} localidades con +6 meses sin campaña):
+          Brechas de cobertura ({formatCountLabel(gaps.length, 'localidad', 'localidades')} con +6 meses sin campaña):
         </strong>{' '}
         {gaps
           .slice(0, 6)

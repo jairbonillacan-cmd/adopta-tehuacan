@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle,
   HandHeart,
@@ -17,21 +17,25 @@ import { StudioInfoTab } from './components/StudioInfoTab';
 import { UrgencyModal } from './components/UrgencyModal';
 import { useToast } from './components/ui/ToastProvider';
 import { FEATURES } from './config/features';
+import { sanitizeRefHandle, sanitizeSlug } from './lib/sanitize';
 import { buildVoucherPledge, useDemoStore } from './state/demoStore';
-import type { AppTab, Pet } from './types/domain';
+import type { AppTab, Pet, VaccineCardEntry } from './types/domain';
 
 const NAV_ITEMS: ReadonlyArray<{
   id: AppTab;
   label: string;
   shortLabel: string;
+  pageTitle: string;
   icon: typeof Heart;
 }> = [
-  { id: 'adoptar', label: 'Adoptar', shortLabel: 'Adoptar', icon: Heart },
-  { id: 'fondos', label: 'Fondos', shortLabel: 'Fondos', icon: HandHeart },
-  { id: 'red', label: 'Red y Mapa', shortLabel: 'Mapa', icon: MapPin },
-  { id: 'comunidad', label: 'Comunidad', shortLabel: 'Perfil', icon: Users },
-  { id: 'estudio', label: 'Estudio', shortLabel: 'Estudio', icon: SlidersHorizontal },
+  { id: 'adoptar', label: 'Adoptar', shortLabel: 'Adoptar', pageTitle: 'Adoptar', icon: Heart },
+  { id: 'fondos', label: 'Fondos', shortLabel: 'Fondos', pageTitle: 'Fondos y Vales', icon: HandHeart },
+  { id: 'red', label: 'Red y Mapa', shortLabel: 'Mapa', pageTitle: 'Red y Mapa', icon: MapPin },
+  { id: 'comunidad', label: 'Comunidad', shortLabel: 'Perfil', pageTitle: 'Comunidad', icon: Users },
+  { id: 'estudio', label: 'Estudio', shortLabel: 'Estudio', pageTitle: 'Estudio y Dudas', icon: SlidersHorizontal },
 ];
+
+const VALID_TABS = new Set<AppTab>(NAV_ITEMS.map((item) => item.id));
 
 /**
  * Unión discriminada para el modal global (filosofía Lauren Tan):
@@ -43,39 +47,100 @@ type GlobalModalState =
   | { kind: 'urgency' }
   | { kind: 'share_pet'; petId: number; previewOverride?: Pet };
 
-function readInitialRefHandle(): string | undefined {
-  if (typeof window === 'undefined') return undefined;
+function readUrlState(): { tab: AppTab; refHandle?: string; petSlug?: string } {
+  if (typeof window === 'undefined') return { tab: 'adoptar' };
   const params = new URLSearchParams(window.location.search);
-  const raw = params.get('ref')?.replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 32);
-  return raw || undefined;
+  const rawTab = params.get('tab') as AppTab | null;
+  const tab: AppTab = rawTab && VALID_TABS.has(rawTab) ? rawTab : 'adoptar';
+  const refHandle = sanitizeRefHandle(params.get('ref'));
+  const petSlug = sanitizeSlug(params.get('pet'));
+  return { tab: petSlug ? 'adoptar' : tab, refHandle, petSlug };
 }
 
 export function App() {
   const { state, dispatch } = useDemoStore();
   const { showToast } = useToast();
 
-  const [activeTab, setActiveTab] = useState<AppTab>('adoptar');
+  const initialUrl = readUrlState();
+  const [activeTab, setActiveTab] = useState<AppTab>(initialUrl.tab);
   const [modal, setModal] = useState<GlobalModalState>({ kind: 'closed' });
-  const [activeRefHandle] = useState<string | undefined>(readInitialRefHandle);
+  const [activeRefHandle] = useState<string | undefined>(initialUrl.refHandle);
+  const [initialPetSlug, setInitialPetSlug] = useState<string | undefined>(initialUrl.petSlug);
+
+  // Sincronización limpia de pestaña con URL (`?tab=`) y título del documento (WCAG 2.4.2)
+  const navigateTab = useCallback((nextTab: AppTab) => {
+    setActiveTab(nextTab);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (nextTab === 'adoptar') {
+        url.searchParams.delete('tab');
+      } else {
+        url.searchParams.set('tab', nextTab);
+      }
+      if (nextTab !== 'adoptar') {
+        url.searchParams.delete('pet');
+      }
+      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+    }
+  }, []);
+
+  useEffect(() => {
+    const activeMeta = NAV_ITEMS.find((i) => i.id === activeTab);
+    document.title = activeMeta
+      ? `${activeMeta.pageTitle} · Adopta una Mascotita Tehuacán`
+      : 'Adopta una Mascotita · Tehuacán';
+  }, [activeTab]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const next = readUrlState();
+      setActiveTab(next.tab);
+      setInitialPetSlug(next.petSlug);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   // Registro único de visita por enlace compartido ?ref=<usuario> (ADR-006)
   useEffect(() => {
     if (!activeRefHandle) return;
     const visitKey = `adopta_ref_seen_${activeRefHandle}`;
-    if (!sessionStorage.getItem(visitKey)) {
-      sessionStorage.setItem(visitKey, '1');
+    try {
+      if (!sessionStorage.getItem(visitKey)) {
+        sessionStorage.setItem(visitKey, '1');
+        dispatch({ type: 'record_ref_visit', handle: activeRefHandle });
+      }
+    } catch {
       dispatch({ type: 'record_ref_visit', handle: activeRefHandle });
     }
   }, [activeRefHandle, dispatch]);
 
-  const openShareForPet = (pet: Pet) => {
-    const existsInCatalog = state.pets.some((p) => p.id === pet.id);
-    setModal({
-      kind: 'share_pet',
-      petId: pet.id,
-      previewOverride: existsInCatalog ? undefined : pet,
-    });
-  };
+  const openShareForPet = useCallback(
+    (pet: Pet) => {
+      const existsInCatalog = state.pets.some((p) => p.id === pet.id);
+      setModal({
+        kind: 'share_pet',
+        petId: pet.id,
+        previewOverride: existsInCatalog ? undefined : pet,
+      });
+    },
+    [state.pets],
+  );
+
+  const handleRemoveVaccineEntry = useCallback(
+    (entry: VaccineCardEntry) => {
+      dispatch({ type: 'remove_vaccine_entry', id: entry.id });
+      showToast(`Recordatorio de ${entry.petName} eliminado`, 'info', {
+        action: {
+          label: 'Deshacer',
+          onClick: () => {
+            dispatch({ type: 'add_vaccine_entry', entry });
+          },
+        },
+      });
+    },
+    [dispatch, showToast],
+  );
 
   // Estado derivado durante render (cero copias desfasadas)
   const sharePet: Pet | null =
@@ -85,11 +150,18 @@ export function App() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-paper text-ink">
+      {/* Enlace accesible para saltar directamente al contenido principal (WCAG 2.4.1) */}
+      <a href="#contenido-principal" className="skip-link">
+        Saltar al contenido principal
+      </a>
+
       {/* Cinta discreta de 1 línea para transparencia del Modo Demo (ADR-008) */}
       {FEATURES.FF_DEMO_BANNER && (
         <div className="border-b border-peach-200/80 bg-peach-100/70 px-3 py-1 text-center text-[11px] leading-tight text-ink-secondary">
           <span className="font-medium text-ink">Demo Fase 0</span> · Propuesta para{' '}
-          <span className="font-medium text-brand-ink">@adoptaunamascotita_th</span>
+          <span translate="no" className="font-medium text-brand-ink">
+            @adoptaunamascotita_th
+          </span>
           <span className="hidden sm:inline"> · Casos ilustrativos y directorio público de Tehuacán</span>
         </div>
       )}
@@ -99,12 +171,13 @@ export function App() {
         <div className="mx-auto flex h-[52px] max-w-6xl items-center justify-between gap-2 px-3.5 sm:h-[60px] sm:px-6">
           <button
             type="button"
-            onClick={() => setActiveTab('adoptar')}
-            className="flex min-w-0 items-center gap-2 text-left"
+            onClick={() => navigateTab('adoptar')}
+            aria-label="Adopta una Mascotita Tehuacán — Ir a inicio"
+            className="flex min-w-0 items-center gap-2 rounded-lg text-left"
           >
-            <BrandMark size={32} />
+            <BrandMark size={32} className="shrink-0" />
             <div className="min-w-0 leading-tight">
-              <span className="block truncate text-sm font-medium tracking-[-0.01em] text-ink sm:text-[15px]">
+              <span translate="no" className="block truncate text-sm font-medium tracking-[-0.01em] text-ink sm:text-[15px]">
                 Adopta una Mascotita
               </span>
               <span className="hidden text-[11px] text-ink-muted sm:block">
@@ -122,21 +195,19 @@ export function App() {
                   key={id}
                   type="button"
                   aria-current={current ? 'page' : undefined}
-                  onClick={() => setActiveTab(id)}
-                  className={`relative inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium transition-colors duration-150 ${
+                  onClick={() => navigateTab(id)}
+                  className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium transition-colors duration-150 ${
                     current
-                      ? 'bg-peach-100 text-ink'
+                      ? 'bg-peach-100 text-ink ring-1 ring-peach-200/90'
                       : 'text-ink-secondary hover:bg-peach-50 hover:text-ink'
                   }`}
                 >
-                  <Icon className="h-4 w-4" strokeWidth={1.5} />
+                  <Icon
+                    className={`h-4 w-4 shrink-0 ${current ? 'text-brand-ink' : 'text-ink-muted'}`}
+                    strokeWidth={current ? 1.85 : 1.5}
+                    aria-hidden="true"
+                  />
                   <span>{label}</span>
-                  {current && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-3 -bottom-[11px] h-0.5 rounded-full bg-brand-ink"
-                    />
-                  )}
                 </button>
               );
             })}
@@ -148,20 +219,26 @@ export function App() {
             onClick={() => setModal({ kind: 'urgency' })}
             className="style-6 shrink-0 border-red-200/80 bg-red-50/90 px-3 py-1.5 text-xs font-medium text-red-900"
           >
-            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-red-700" strokeWidth={1.5} />
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-red-700" strokeWidth={1.5} aria-hidden="true" />
             <span>Urgencia</span>
           </button>
         </div>
       </header>
 
       {/* Contenido principal con respiro compacto arriba en móvil */}
-      <main className="mx-auto w-full max-w-6xl flex-1 px-3.5 pb-24 pt-3.5 sm:px-6 sm:pt-6 md:pb-14">
+      <main
+        id="contenido-principal"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-6xl flex-1 px-3.5 pb-24 pt-3.5 outline-none sm:px-6 sm:pt-6 md:pb-14"
+      >
         {activeTab === 'adoptar' && (
           <AdoptTab
             pets={state.pets}
             activeRefHandle={activeRefHandle}
+            initialPetSlug={initialPetSlug}
+            onInitialPetHandled={() => setInitialPetSlug(undefined)}
             onSharePet={openShareForPet}
-            onGoToSleepover={() => setActiveTab('red')}
+            onGoToSleepover={() => navigateTab('red')}
           />
         )}
 
@@ -216,8 +293,8 @@ export function App() {
               });
               showToast('Registro de acogida guardado en demo', 'success');
             }}
-            onGoToFunds={() => setActiveTab('fondos')}
-            onGoToAdopt={() => setActiveTab('adoptar')}
+            onGoToFunds={() => navigateTab('fondos')}
+            onGoToAdopt={() => navigateTab('adoptar')}
           />
         )}
 
@@ -237,10 +314,7 @@ export function App() {
               });
               showToast('Recordatorio agregado a tu cartilla local', 'success');
             }}
-            onRemoveVaccineEntry={(id) => {
-              dispatch({ type: 'remove_vaccine_entry', id });
-              showToast('Recordatorio eliminado', 'info');
-            }}
+            onRemoveVaccineEntry={handleRemoveVaccineEntry}
           />
         )}
 
@@ -305,8 +379,8 @@ export function App() {
                 key={id}
                 type="button"
                 aria-current={current ? 'page' : undefined}
-                onClick={() => setActiveTab(id)}
-                className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 py-2 text-[11px] font-medium transition-colors duration-150 ${
+                onClick={() => navigateTab(id)}
+                className={`mobile-nav-btn relative flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 py-2 text-[11px] font-medium transition-colors duration-150 ${
                   current ? 'text-ink' : 'text-ink-muted'
                 }`}
               >
@@ -319,6 +393,7 @@ export function App() {
                 <Icon
                   className={`h-[18px] w-[18px] ${current ? 'text-brand-ink' : 'text-ink-muted'}`}
                   strokeWidth={current ? 1.9 : 1.5}
+                  aria-hidden="true"
                 />
                 <span>{shortLabel}</span>
               </button>
@@ -332,7 +407,7 @@ export function App() {
         open={modal.kind === 'urgency'}
         onClose={() => setModal({ kind: 'closed' })}
         organizations={state.organizations}
-        onNavigateTab={setActiveTab}
+        onNavigateTab={navigateTab}
       />
 
       <ShareCardModal

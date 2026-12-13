@@ -15,6 +15,13 @@ import {
 } from 'lucide-react';
 import { DEMO_COMMUNITY_ALLIES } from '../data/seedTehuacan';
 import { buildGoogleCalendarUrl, downloadIcsFile } from '../lib/calendarAndPdf';
+import { copyTextSafely } from '../lib/clipboard';
+import {
+  formatLocalDate,
+  formatMxn,
+  INPUT_LIMITS,
+  sanitizeText,
+} from '../lib/sanitize';
 import { selectAllyLevel, selectAvailablePets } from '../state/demoStore';
 import type {
   AdoptedStory,
@@ -23,6 +30,7 @@ import type {
   VaccineCardEntry,
   VisibilityMode,
 } from '../types/domain';
+import { PetPhoto } from './ui/PetPhoto';
 import { useToast } from './ui/ToastProvider';
 
 interface CommunityTabProps {
@@ -34,7 +42,7 @@ interface CommunityTabProps {
   onUpdateAlly: (patch: Partial<AllyProfile>) => void;
   onSharePet: (pet: Pet) => void;
   onAddVaccineEntry: (entry: Omit<VaccineCardEntry, 'id'>) => void;
-  onRemoveVaccineEntry: (id: string) => void;
+  onRemoveVaccineEntry: (entry: VaccineCardEntry) => void;
 }
 
 const VISIBILITY_OPTIONS: ReadonlyArray<{ id: VisibilityMode; title: string; desc: string }> = [
@@ -71,7 +79,7 @@ export function CommunityTab({
   const [newVacName, setNewVacName] = useState('Refuerzo antirrábica');
   const [newDueDate, setNewDueDate] = useState('2027-02-15');
 
-  const cleanHandle = ally.handle.replace(/^@/, '') || 'aliado_th';
+  const cleanHandle = ally.handle.replace(/^@+/, '') || 'aliado_th';
   const personalRefUrl = `${window.location.origin}/?ref=${encodeURIComponent(cleanHandle)}`;
   const visitsCount = refVisits[cleanHandle] ?? 18;
   const availablePets = selectAvailablePets(pets);
@@ -81,21 +89,21 @@ export function CommunityTab({
     <div className="space-y-6 sm:space-y-8">
       {/* Pasaporte de Aliado + Prueba Social de 3 niveles */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="adopta-card p-4 sm:p-6 lg:col-span-2">
+        <div className="adopta-card min-w-0 p-4 sm:p-6 lg:col-span-2">
           <div className="flex flex-wrap items-start justify-between gap-2.5">
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="text-xs font-medium text-brand-ink">Tu perfil comunitario</p>
-              <h1 className="mt-0.5 text-xl font-medium tracking-[-0.02em] text-ink sm:text-2xl">
+              <h1 className="mt-0.5 break-words text-xl font-medium tracking-[-0.02em] text-ink sm:text-2xl">
                 {ally.visibilityMode === 'anonymous' ? 'Aliado anónimo de Tehuacán' : ally.displayName}
               </h1>
-              <p className="text-xs text-ink-muted">
+              <p className="truncate text-xs text-ink-muted">
                 {ally.visibilityMode === 'anonymous'
                   ? 'Identidad oculta en el muro público'
                   : `${ally.platform === 'instagram' ? '@' : ''}${cleanHandle} · ${allyLevel}`}
               </p>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-peach-100 px-2.5 py-1 text-xs font-medium text-ink">
-              <Award className="h-4 w-4 text-brand-ink" strokeWidth={1.5} />
+            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-peach-100 px-2.5 py-1 text-xs font-medium text-ink">
+              <Award className="h-4 w-4 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
               <span>{allyLevel}</span>
             </span>
           </div>
@@ -103,15 +111,21 @@ export function CommunityTab({
           <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             <div className="rounded-xl border border-black/8 bg-paper p-3">
               <p className="text-[11px] text-ink-muted">Difusiones</p>
-              <p className="tabular-nums mt-0.5 text-xl font-medium text-ink">{ally.sharesCount}</p>
+              <p className="tabular-nums mt-0.5 text-xl font-medium text-ink">
+                {ally.sharesCount.toLocaleString('es-MX')}
+              </p>
             </div>
             <div className="rounded-xl border border-black/8 bg-paper p-3">
               <p className="text-[11px] text-ink-muted">Visitas enlace</p>
-              <p className="tabular-nums mt-0.5 text-xl font-medium text-ink">{visitsCount}</p>
+              <p className="tabular-nums mt-0.5 text-xl font-medium text-ink">
+                {visitsCount.toLocaleString('es-MX')}
+              </p>
             </div>
             <div className="rounded-xl border border-black/8 bg-paper p-3">
               <p className="text-[11px] text-ink-muted">Vales verificados</p>
-              <p className="tabular-nums mt-0.5 text-xl font-medium text-ink">{ally.verifiedVouchersCount}</p>
+              <p className="tabular-nums mt-0.5 text-xl font-medium text-ink">
+                {ally.verifiedVouchersCount.toLocaleString('es-MX')}
+              </p>
             </div>
             <div className="rounded-xl border border-black/8 bg-paper p-3">
               <p className="text-[11px] text-ink-muted">
@@ -119,7 +133,7 @@ export function CommunityTab({
               </p>
               <p className="tabular-nums mt-0.5 text-xl font-medium text-ink">
                 {ally.visibilityMode === 'impact_and_amount'
-                  ? `$${ally.verifiedAmountMxn.toLocaleString('es-MX')}`
+                  ? formatMxn(ally.verifiedAmountMxn)
                   : 'Oculto'}
               </p>
             </div>
@@ -131,7 +145,7 @@ export function CommunityTab({
                 key={badge}
                 className="inline-flex items-center gap-1 rounded-md border border-peach-200 bg-peach-50 px-2.5 py-1 text-xs font-medium text-ink"
               >
-                <Heart className="h-3.5 w-3.5 text-brand-ink" strokeWidth={1.5} />
+                <Heart className="h-3.5 w-3.5 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
                 <span>{badge}</span>
               </span>
             ))}
@@ -145,9 +159,12 @@ export function CommunityTab({
               </label>
               <input
                 id="ally-name"
+                name="ally_display_name"
                 type="text"
+                autoComplete="name"
+                maxLength={INPUT_LIMITS.name}
                 value={ally.displayName}
-                onChange={(e) => onUpdateAlly({ displayName: e.target.value })}
+                onChange={(e) => onUpdateAlly({ displayName: e.target.value.slice(0, INPUT_LIMITS.name) })}
                 className="style-2"
               />
             </div>
@@ -157,11 +174,19 @@ export function CommunityTab({
               </label>
               <input
                 id="ally-handle"
+                name="ally_handle"
                 type="text"
+                autoComplete="username"
                 autoCapitalize="none"
                 autoCorrect="off"
+                spellCheck={false}
+                maxLength={INPUT_LIMITS.handle}
                 value={ally.handle}
-                onChange={(e) => onUpdateAlly({ handle: e.target.value.replace(/\s+/g, '') })}
+                onChange={(e) =>
+                  onUpdateAlly({
+                    handle: e.target.value.replace(/[^a-zA-Z0-9._@-]/g, '').slice(0, INPUT_LIMITS.handle),
+                  })
+                }
                 className="style-2"
               />
             </div>
@@ -171,6 +196,7 @@ export function CommunityTab({
               </label>
               <select
                 id="ally-platform"
+                name="ally_platform"
                 value={ally.platform}
                 onChange={(e) => onUpdateAlly({ platform: e.target.value as 'instagram' | 'facebook' })}
                 className="style-2"
@@ -184,25 +210,27 @@ export function CommunityTab({
           <div className="mt-4 space-y-2">
             <p className="flex items-center gap-1.5 text-xs font-medium text-ink">
               {ally.visibilityMode === 'anonymous' ? (
-                <EyeOff className="h-3.5 w-3.5 text-ink-muted" strokeWidth={1.5} />
+                <EyeOff className="h-3.5 w-3.5 shrink-0 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
               ) : (
-                <Eye className="h-3.5 w-3.5 text-brand-ink" strokeWidth={1.5} />
+                <Eye className="h-3.5 w-3.5 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
               )}
               <span>¿Cómo quieres aparecer en tu perfil y el muro de Tehuacán?</span>
             </p>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Nivel de visibilidad">
               {VISIBILITY_OPTIONS.map((opt) => {
                 const selected = ally.visibilityMode === opt.id;
                 return (
                   <button
                     key={opt.id}
                     type="button"
-                    aria-pressed={selected}
+                    role="radio"
+                    aria-checked={selected}
+                    data-selected={selected}
                     onClick={() => {
                       onUpdateAlly({ visibilityMode: opt.id });
                       showToast(`Visibilidad cambiada a: ${opt.title}`, 'info');
                     }}
-                    className={`rounded-xl border p-3 text-left transition-colors duration-150 ${
+                    className={`press-card rounded-xl border p-3 text-left ${
                       selected
                         ? 'border-ink bg-ink text-white'
                         : 'border-black/8 bg-paper text-ink'
@@ -223,29 +251,42 @@ export function CommunityTab({
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/8 bg-paper px-3 py-2">
-            <span className="min-w-0 flex-1 truncate text-xs text-ink-secondary">{personalRefUrl}</span>
+            <span
+              translate="no"
+              title={personalRefUrl}
+              className="min-w-0 flex-1 break-all text-xs text-ink-secondary sm:truncate"
+            >
+              {personalRefUrl}
+            </span>
             <button
               type="button"
               onClick={async () => {
-                await navigator.clipboard.writeText(personalRefUrl);
-                showToast('Tu enlace personal quedó copiado', 'success');
+                const ok = await copyTextSafely(personalRefUrl);
+                if (ok) {
+                  showToast('Tu enlace personal quedó copiado', 'success');
+                } else {
+                  showToast('Selecciona y copia tu enlace manualmente', 'info');
+                }
               }}
-              className="style-7 primary-container on-primary-container-text slim rounded-xl"
+              className="style-7 primary-container on-primary-container-text slim shrink-0 rounded-xl"
             >
-              <Copy className="h-3.5 w-3.5" strokeWidth={1.5} />
+              <Copy className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
               <span>Copiar enlace</span>
             </button>
           </div>
         </div>
 
         {/* Muro colectivo de Tehuacán */}
-        <aside className="adopta-card flex flex-col justify-between p-4 sm:p-5">
+        <aside className="adopta-card flex min-w-0 flex-col justify-between p-4 sm:p-5">
           <div className="space-y-3.5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="flex items-center gap-1.5 text-base font-medium text-ink">
-                <Users className="h-4 w-4 text-brand-ink" strokeWidth={1.5} /> Muro de Tehuacán
+                <Users className="h-4 w-4 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
+                <span>Muro de Tehuacán</span>
               </h2>
-              <span className="rounded-md bg-paper px-2 py-0.5 text-[11px] text-ink-muted">Demo</span>
+              <span className="shrink-0 whitespace-nowrap rounded-md bg-paper px-2 py-0.5 text-[11px] text-ink-muted">
+                Demo
+              </span>
             </div>
             <p className="text-xs leading-relaxed text-ink-secondary">
               Entre vecinos y negocios locales logramos este mes{' '}
@@ -256,12 +297,12 @@ export function CommunityTab({
               {DEMO_COMMUNITY_ALLIES.map((member) => (
                 <div key={member.handle} className="rounded-xl border border-black/8 bg-paper p-3 text-xs">
                   <div className="flex items-center justify-between gap-2">
-                    <strong className="font-medium text-ink">
+                    <strong className="min-w-0 truncate font-medium text-ink">
                       {member.visibilityMode === 'anonymous' ? 'Aliado anónimo' : member.displayName}
                     </strong>
                     {member.visibilityMode === 'impact_and_amount' && member.verifiedAmountMxn && (
                       <span className="tabular-nums shrink-0 whitespace-nowrap rounded-md bg-peach-100 px-2 py-0.5 font-medium text-brand-ink">
-                        ${member.verifiedAmountMxn} MXN
+                        {formatMxn(member.verifiedAmountMxn)} MXN
                       </span>
                     )}
                   </div>
@@ -274,50 +315,53 @@ export function CommunityTab({
       </section>
 
       {/* Difundir en 1 toque */}
-      <section aria-labelledby="quick-share-title" className="space-y-3">
-        <div>
-          <h2 id="quick-share-title" className="text-base font-medium text-ink sm:text-lg">
-            Crea tu tarjeta para Instagram Stories o Facebook
-          </h2>
-          <p className="text-xs text-ink-muted sm:text-sm">
-            Elige una mascota en espera y genera tu imagen lista con tu firma
-          </p>
-        </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {availablePets.slice(0, 3).map((pet) => (
-            <div key={pet.id} className="adopta-card flex items-center justify-between gap-3 p-3">
-              <div className="flex min-w-0 items-center gap-3">
-                <img
-                  src={pet.photoUrl}
-                  alt={pet.name}
-                  width={52}
-                  height={52}
-                  loading="lazy"
-                  className="h-13 w-13 shrink-0 rounded-xl object-cover"
-                />
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-ink">{pet.name}</p>
-                  <p className="truncate text-xs text-ink-muted">{pet.publicZone}</p>
+      {availablePets.length > 0 && (
+        <section aria-labelledby="quick-share-title" className="space-y-3">
+          <div>
+            <h2 id="quick-share-title" className="text-base font-medium text-ink sm:text-lg">
+              Crea tu tarjeta para Instagram Stories o Facebook
+            </h2>
+            <p className="text-xs text-ink-muted sm:text-sm">
+              Elige una mascota en espera y genera tu imagen lista con tu firma
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {availablePets.slice(0, 3).map((pet) => (
+              <div key={pet.id} className="adopta-card flex min-w-0 items-center justify-between gap-3 p-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <PetPhoto
+                    src={pet.photoUrl}
+                    name={pet.name}
+                    alt={pet.name}
+                    width={52}
+                    height={52}
+                    loading="lazy"
+                    className="h-13 w-13 shrink-0 rounded-xl object-cover"
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-ink">{pet.name}</p>
+                    <p className="truncate text-xs text-ink-muted">{pet.publicZone}</p>
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => onSharePet(pet)}
+                  className="style-7 primary-container on-primary-container-text slim shrink-0 rounded-xl"
+                >
+                  <Share2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                  <span>Generar</span>
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => onSharePet(pet)}
-                className="style-7 primary-container on-primary-container-text slim shrink-0 rounded-xl"
-              >
-                <Share2 className="h-3.5 w-3.5" strokeWidth={1.5} />
-                <span>Generar</span>
-              </button>
-            </div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Historias de adopción + Cartilla Digital de Vacunas */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="adopta-card space-y-3 p-4 sm:p-5">
+        <div className="adopta-card min-w-0 space-y-3 p-4 sm:p-5">
           <div className="flex items-baseline justify-between gap-2">
-            <div>
+            <div className="min-w-0">
               <h2 className="text-base font-medium text-ink sm:text-lg">Historias de adopción</h2>
               <p className="text-xs text-ink-muted">
                 Seguimiento real al mes 1, 3 y 6 de adoptantes responsables
@@ -329,16 +373,17 @@ export function CommunityTab({
           </div>
           <div className="space-y-2.5">
             {adoptedStories.map((st) => (
-              <article key={st.id} className="flex gap-3 rounded-xl border border-black/8 bg-paper p-3">
-                <img
+              <article key={st.id} className="flex items-start gap-3 rounded-xl border border-black/8 bg-paper p-3">
+                <PetPhoto
                   src={st.photoUrl}
+                  name={st.petName}
                   alt={st.petName}
-                  width={64}
-                  height={64}
+                  width={60}
+                  height={60}
                   loading="lazy"
                   className="h-15 w-15 shrink-0 rounded-xl object-cover"
                 />
-                <div className="min-w-0 space-y-1 text-xs">
+                <div className="min-w-0 flex-1 space-y-1 text-xs">
                   <div className="flex flex-wrap items-center gap-2">
                     <strong className="text-sm font-medium text-ink">{st.petName}</strong>
                     <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-medium text-emerald-800">
@@ -347,7 +392,7 @@ export function CommunityTab({
                   </div>
                   <p className="leading-relaxed text-ink-secondary">“{st.quote}”</p>
                   <p className="text-ink-muted">
-                    {st.adopterTag} · {st.zone}
+                    <span translate="no">{st.adopterTag}</span> · {st.zone}
                   </p>
                 </div>
               </article>
@@ -355,10 +400,11 @@ export function CommunityTab({
           </div>
         </div>
 
-        <div className="adopta-card space-y-3.5 p-4 sm:p-5">
+        <div className="adopta-card min-w-0 space-y-3.5 p-4 sm:p-5">
           <div>
             <h2 className="flex items-center gap-1.5 text-base font-medium text-ink sm:text-lg">
-              <Syringe className="h-4 w-4 text-brand-ink" strokeWidth={1.5} /> Mi cartilla de vacunas
+              <Syringe className="h-4 w-4 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
+              <span>Mi cartilla de vacunas</span>
             </h2>
             <p className="text-xs text-ink-muted">
               Guarda fechas de refuerzo en este dispositivo y agéndalas en tu calendario.
@@ -366,113 +412,149 @@ export function CommunityTab({
           </div>
 
           <form
-            className="grid grid-cols-1 gap-2 sm:grid-cols-3"
+            aria-label="Agregar recordatorio de vacuna"
+            className="grid grid-cols-1 gap-2.5 sm:grid-cols-3"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!newPetName.trim()) return;
+              const cleanPet = sanitizeText(newPetName, INPUT_LIMITS.name);
+              const cleanVac = sanitizeText(newVacName, INPUT_LIMITS.vaccineName);
+              if (!cleanPet || !cleanVac) return;
               onAddVaccineEntry({
-                petName: newPetName.trim(),
-                vaccineName: newVacName,
+                petName: cleanPet,
+                vaccineName: cleanVac,
                 dueDate: newDueDate,
                 locality: 'Tehuacán',
               });
               setNewPetName('');
             }}
           >
-            <input
-              type="text"
-              required
-              value={newPetName}
-              onChange={(e) => setNewPetName(e.target.value)}
-              placeholder="Nombre de mascota"
-              className="style-2"
-            />
-            <input
-              type="text"
-              required
-              value={newVacName}
-              onChange={(e) => setNewVacName(e.target.value)}
-              placeholder="Vacuna o desparasitación"
-              className="style-2"
-            />
-            <div className="flex gap-1.5">
+            <div className="space-y-1">
+              <label className="sb-field-label" htmlFor="vac-pet-name">
+                Mascota
+              </label>
               <input
-                type="date"
+                id="vac-pet-name"
+                name="vaccine_pet_name"
+                type="text"
+                maxLength={INPUT_LIMITS.name}
+                enterKeyHint="next"
                 required
-                value={newDueDate}
-                onChange={(e) => setNewDueDate(e.target.value)}
-                className="style-2 tabular-nums min-w-0 flex-1"
+                value={newPetName}
+                onChange={(e) => setNewPetName(e.target.value)}
+                placeholder="Ej. Canela…"
+                className="style-2"
               />
-              <button
-                type="submit"
-                aria-label="Agregar recordatorio de vacuna"
-                className="style-7 for-icon primary-container on-primary-container-text shrink-0 rounded-xl"
-              >
-                <Plus className="h-4 w-4" strokeWidth={1.75} />
-              </button>
+            </div>
+            <div className="space-y-1">
+              <label className="sb-field-label" htmlFor="vac-name">
+                Vacuna o cuidado
+              </label>
+              <input
+                id="vac-name"
+                name="vaccine_name"
+                type="text"
+                maxLength={INPUT_LIMITS.vaccineName}
+                enterKeyHint="next"
+                required
+                value={newVacName}
+                onChange={(e) => setNewVacName(e.target.value)}
+                placeholder="Ej. Antirrábica…"
+                className="style-2"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="sb-field-label" htmlFor="vac-date">
+                Fecha objetivo
+              </label>
+              <div className="flex gap-1.5">
+                <input
+                  id="vac-date"
+                  name="vaccine_due_date"
+                  type="date"
+                  required
+                  value={newDueDate}
+                  onChange={(e) => setNewDueDate(e.target.value)}
+                  className="style-2 tabular-nums min-w-0 flex-1"
+                />
+                <button
+                  type="submit"
+                  aria-label="Agregar recordatorio de vacuna"
+                  className="style-7 for-icon primary-container on-primary-container-text shrink-0 rounded-xl"
+                >
+                  <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </form>
 
-          <div className="space-y-2">
-            {vaccineCard.map((entry) => {
-              const iso = `${entry.dueDate}T16:00:00Z`;
-              return (
-                <div
-                  key={entry.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/8 bg-paper p-3 text-xs"
-                >
-                  <div className="min-w-0">
-                    <p className="font-medium text-ink">
-                      {entry.petName} — {entry.vaccineName}
-                    </p>
-                    <p className="tabular-nums text-ink-muted">Fecha objetivo: {entry.dueDate}</p>
+          {vaccineCard.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-black/12 bg-paper p-4 text-center text-xs text-ink-muted">
+              Aún no tienes recordatorios en tu cartilla local. Agrega la próxima vacuna o desparasitación arriba.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {vaccineCard.map((entry) => {
+                const iso = `${entry.dueDate}T16:00:00Z`;
+                return (
+                  <div
+                    key={entry.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/8 bg-paper p-3 text-xs"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words font-medium text-ink">
+                        {entry.petName} — {entry.vaccineName}
+                      </p>
+                      <p className="tabular-nums text-ink-muted">
+                        Fecha objetivo: {formatLocalDate(entry.dueDate, 'short')}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <a
+                        href={buildGoogleCalendarUrl({
+                          title: `${entry.vaccineName} — ${entry.petName}`,
+                          description: 'Recordatorio creado en Adopta una Mascotita · Tehuacán.',
+                          location: `${entry.locality}, Puebla`,
+                          startsAtIso: iso,
+                        })}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="style-7 primary-container on-primary-container-text slim rounded-lg px-2.5 py-1.5 text-xs"
+                      >
+                        <Calendar className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                        <span>Google</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          downloadIcsFile(
+                            {
+                              title: `${entry.vaccineName} — ${entry.petName}`,
+                              description: 'Recordatorio creado en Adopta una Mascotita · Tehuacán.',
+                              location: `${entry.locality}, Puebla`,
+                              startsAtIso: iso,
+                            },
+                            `vacuna-${entry.petName}`,
+                          )
+                        }
+                        aria-label={`Descargar archivo .ics para ${entry.petName}`}
+                        className="style-7 for-icon small surface-container-lowest rounded-lg ring-1 ring-black/10"
+                      >
+                        <Download className="h-3.5 w-3.5 text-ink" strokeWidth={1.5} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onRemoveVaccineEntry(entry)}
+                        aria-label={`Eliminar recordatorio de ${entry.petName}`}
+                        className="style-7 for-icon small surface-container-lowest rounded-lg ring-1 ring-black/10"
+                      >
+                        <Trash2 className="h-3.5 w-3.5 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
+                      </button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <a
-                      href={buildGoogleCalendarUrl({
-                        title: `${entry.vaccineName} — ${entry.petName}`,
-                        description: 'Recordatorio creado en Adopta una Mascotita · Tehuacán.',
-                        location: `${entry.locality}, Puebla`,
-                        startsAtIso: iso,
-                      })}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="style-7 primary-container on-primary-container-text slim rounded-lg px-2.5 py-1.5 text-xs"
-                    >
-                      <Calendar className="h-3.5 w-3.5" strokeWidth={1.5} />
-                      <span>Google</span>
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        downloadIcsFile(
-                          {
-                            title: `${entry.vaccineName} — ${entry.petName}`,
-                            description: 'Recordatorio creado en Adopta una Mascotita · Tehuacán.',
-                            location: `${entry.locality}, Puebla`,
-                            startsAtIso: iso,
-                          },
-                          `vacuna-${entry.petName.toLowerCase().replace(/\s+/g, '-')}`,
-                        )
-                      }
-                      aria-label="Descargar archivo .ics"
-                      className="style-7 for-icon small surface-container-lowest rounded-lg ring-1 ring-black/10"
-                    >
-                      <Download className="h-3.5 w-3.5 text-ink" strokeWidth={1.5} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onRemoveVaccineEntry(entry.id)}
-                      aria-label="Eliminar recordatorio"
-                      className="style-7 for-icon small surface-container-lowest rounded-lg ring-1 ring-black/10"
-                    >
-                      <Trash2 className="h-3.5 w-3.5 text-ink-muted" strokeWidth={1.5} />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
     </div>

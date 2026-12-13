@@ -6,6 +6,7 @@ import {
   SEED_ORGANIZATIONS,
   SEED_PETS,
 } from './seedTehuacan';
+import { sanitizeDemoState } from '../lib/sanitize';
 import type {
   AdoptedStory,
   AdoptionInquiryDraft,
@@ -63,17 +64,14 @@ function getDefaultState(): DemoStoreState {
 }
 
 export function loadDemoState(): DemoStoreState {
-  if (typeof window === 'undefined') return getDefaultState();
+  const defaults = getDefaultState();
+  if (typeof window === 'undefined') return defaults;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return getDefaultState();
-    const parsed = JSON.parse(raw) as Partial<DemoStoreState>;
-    return {
-      ...getDefaultState(),
-      ...parsed,
-    };
+    if (!raw) return defaults;
+    return sanitizeDemoState(JSON.parse(raw), defaults);
   } catch {
-    return getDefaultState();
+    return defaults;
   }
 }
 

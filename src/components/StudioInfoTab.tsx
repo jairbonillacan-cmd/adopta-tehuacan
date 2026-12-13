@@ -11,9 +11,13 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { OFFICIAL_HIGHLIGHTS } from '../data/seedTehuacan';
+import { copyTextSafely } from '../lib/clipboard';
 import { buildFacebookGroupCopy, buildInstagramCopy, buildShortReelScript } from '../lib/hashtagsAndCopy';
+import { INPUT_LIMITS, sanitizeText, stripExifAndResizeImage } from '../lib/sanitize';
 import type { Pet, PetLifeStage, PetSex, PetSpecies, PetStatus } from '../types/domain';
+import { ModalDialog } from './ModalDialog';
 import { Disclosure } from './ui/Disclosure';
+import { PetPhoto } from './ui/PetPhoto';
 import { SegmentedTabs } from './ui/SegmentedTabs';
 import { useToast } from './ui/ToastProvider';
 
@@ -29,9 +33,9 @@ interface StudioInfoTabProps {
 const CITIZEN_DRAFT_KEY = 'adopta_th_submit_pet_draft_v1';
 
 const SUBTAB_OPTIONS = [
-  { value: 'studio', label: 'Estudio', icon: <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.5} /> },
-  { value: 'info', label: 'Dudas', icon: <HelpCircle className="h-3.5 w-3.5" strokeWidth={1.5} /> },
-  { value: 'dar', label: 'Dar en adopción', icon: <FilePlus2 className="h-3.5 w-3.5" strokeWidth={1.5} /> },
+  { value: 'studio', label: 'Estudio', icon: <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> },
+  { value: 'info', label: 'Dudas', icon: <HelpCircle className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> },
+  { value: 'dar', label: 'Dar en adopción', icon: <FilePlus2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> },
 ] as const;
 
 export function StudioInfoTab({
@@ -44,6 +48,7 @@ export function StudioInfoTab({
 }: StudioInfoTabProps) {
   const { showToast } = useToast();
   const [subTab, setSubTab] = useState<'studio' | 'info' | 'dar'>('studio');
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
   const [name, setName] = useState('Bambi');
   const [species, setSpecies] = useState<PetSpecies>('dog');
@@ -56,12 +61,13 @@ export function StudioInfoTab({
     'Rescatada en Tehuacán, muy tranquila en casa, convive bien con adultos y niños y ya camina con correa.',
   );
   const [photoPreview, setPhotoPreview] = useState('/pets/canela.jpg');
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const [citizenName, setCitizenName] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(CITIZEN_DRAFT_KEY) || '{}') as { name?: string };
-      return saved.name ?? '';
+      return sanitizeText(saved.name, INPUT_LIMITS.name);
     } catch {
       return '';
     }
@@ -78,12 +84,16 @@ export function StudioInfoTab({
     }
   }, [citizenName, citizenZone]);
 
+  const cleanName = sanitizeText(name, INPUT_LIMITS.name) || 'Mascotita';
+  const cleanZone = sanitizeText(publicZone, INPUT_LIMITS.zone) || 'Tehuacán';
+  const cleanStory = sanitizeText(story, INPUT_LIMITS.story);
+
   const draftPet: Pet = {
     id: 9999,
-    slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'mascotita-demo',
+    slug: cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'mascotita-demo',
     organizationId: null,
-    sourceLabel: `Publicado en Estudio · ${publicZone}`,
-    name: name || 'Mascotita',
+    sourceLabel: `Publicado en Estudio · ${cleanZone}`,
+    name: cleanName,
     species,
     sex,
     lifeStage,
@@ -105,8 +115,8 @@ export function StudioInfoTab({
       lifeStage !== 'young'
         ? ['Personalidad definida y tranquila', isSterilized ? 'Ya esterilizado y sano' : 'Sano y listo para hogar']
         : ['Sociable y cariñoso', 'Compromiso de esterilización'],
-    story,
-    publicZone,
+    story: cleanStory,
+    publicZone: cleanZone,
     photoUrl: photoPreview,
     listedAt: new Date().toISOString(),
   };
@@ -115,24 +125,32 @@ export function StudioInfoTab({
   const fbCopy = buildFacebookGroupCopy(draftPet);
   const reelScript = buildShortReelScript(draftPet);
 
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setPhotoPreview(reader.result);
-        showToast('Fotografía cargada en la vista previa', 'info');
-      }
-    };
-    reader.readAsDataURL(file);
+    setPhotoError(null);
+    try {
+      const cleanedDataUrl = await stripExifAndResizeImage(file);
+      setPhotoPreview(cleanedDataUrl);
+      showToast('Foto cargada sin metadatos GPS (EXIF eliminado)', 'success');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'No se pudo procesar la foto.';
+      setPhotoError(message);
+      showToast(message, 'error');
+    } finally {
+      e.target.value = '';
+    }
   };
 
   const handleCopy = async (key: string, text: string, label: string) => {
-    await navigator.clipboard.writeText(text);
-    setCopiedKey(key);
-    showToast(`${label} copiado`, 'success');
-    setTimeout(() => setCopiedKey(null), 1800);
+    const ok = await copyTextSafely(text);
+    if (ok) {
+      setCopiedKey(key);
+      showToast(`${label} copiado`, 'success');
+      window.setTimeout(() => setCopiedKey(null), 1800);
+    } else {
+      showToast('Selecciona y copia el texto manualmente', 'info');
+    }
   };
 
   return (
@@ -148,8 +166,8 @@ export function StudioInfoTab({
           }}
         />
 
-        <button type="button" onClick={onResetDemo} className="style-6">
-          <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
+        <button type="button" onClick={() => setConfirmResetOpen(true)} className="style-6">
+          <RotateCcw className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
           <span>Reiniciar demo</span>
         </button>
       </div>
@@ -158,7 +176,7 @@ export function StudioInfoTab({
       {subTab === 'studio' && (
         <div className="space-y-5">
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div className="adopta-card space-y-4 p-4 sm:p-5">
+            <div className="adopta-card min-w-0 space-y-4 p-4 sm:p-5">
               <div>
                 <h1 className="text-lg font-medium text-ink sm:text-xl">
                   Estudio Express para administradoras
@@ -170,10 +188,11 @@ export function StudioInfoTab({
 
               <div className="rounded-xl border border-peach-200 bg-peach-50 p-3 text-xs text-ink-secondary">
                 <p className="flex items-center gap-1.5 font-medium text-ink">
-                  <Camera className="h-3.5 w-3.5 text-brand-ink" strokeWidth={1.5} /> Tips de foto para adultos y pelaje oscuro
+                  <Camera className="h-3.5 w-3.5 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
+                  <span>Tips de foto para adultos y pelaje oscuro</span>
                 </p>
                 <p className="mt-1 leading-relaxed">
-                  Luz natural de frente para destacar sus ojos · Video de 10 s a su altura · Toma la foto en casa o patio, nunca tras rejas.
+                  Luz natural de frente para destacar sus ojos · Video de 10 s a su altura · Toma la foto en casa o patio, nunca tras rejas. Al cargar aquí eliminamos la ubicación GPS (EXIF) automáticamente.
                 </p>
               </div>
 
@@ -184,7 +203,9 @@ export function StudioInfoTab({
                   </label>
                   <input
                     id="st-name"
+                    name="studio_pet_name"
                     type="text"
+                    maxLength={INPUT_LIMITS.name}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="style-2"
@@ -196,7 +217,9 @@ export function StudioInfoTab({
                   </label>
                   <input
                     id="st-zone"
+                    name="studio_pet_zone"
                     type="text"
+                    maxLength={INPUT_LIMITS.zone}
                     value={publicZone}
                     onChange={(e) => setPublicZone(e.target.value)}
                     className="style-2"
@@ -208,6 +231,7 @@ export function StudioInfoTab({
                   </label>
                   <select
                     id="st-species"
+                    name="studio_species"
                     value={species}
                     onChange={(e) => setSpecies(e.target.value as PetSpecies)}
                     className="style-2"
@@ -222,6 +246,7 @@ export function StudioInfoTab({
                   </label>
                   <select
                     id="st-stage"
+                    name="studio_life_stage"
                     value={lifeStage}
                     onChange={(e) => setLifeStage(e.target.value as PetLifeStage)}
                     className="style-2"
@@ -237,6 +262,7 @@ export function StudioInfoTab({
                   </label>
                   <select
                     id="st-sex"
+                    name="studio_sex"
                     value={sex}
                     onChange={(e) => setSex(e.target.value as PetSex)}
                     className="style-2"
@@ -248,15 +274,22 @@ export function StudioInfoTab({
                 </div>
                 <div className="space-y-1">
                   <label className="sb-field-label" htmlFor="st-photo">
-                    Foto real del dispositivo
+                    Foto real (JPG/PNG/WebP)
                   </label>
                   <input
                     id="st-photo"
+                    name="studio_photo"
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp"
+                    aria-describedby={photoError ? 'st-photo-err' : undefined}
                     onChange={handlePhotoUpload}
                     className="style-2 text-xs"
                   />
+                  {photoError && (
+                    <p id="st-photo-err" role="alert" className="text-xs text-red-700">
+                      {photoError}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -264,6 +297,7 @@ export function StudioInfoTab({
                 <label className="inline-flex cursor-pointer items-center gap-2">
                   <input
                     type="checkbox"
+                    name="studio_sterilized"
                     checked={isSterilized}
                     onChange={(e) => setIsSterilized(e.target.checked)}
                     className="h-4 w-4 accent-brand"
@@ -273,6 +307,7 @@ export function StudioInfoTab({
                 <label className="inline-flex cursor-pointer items-center gap-2">
                   <input
                     type="checkbox"
+                    name="studio_bonded_pair"
                     checked={isBondedPair}
                     onChange={(e) => setIsBondedPair(e.target.checked)}
                     className="h-4 w-4 accent-brand"
@@ -287,7 +322,9 @@ export function StudioInfoTab({
                 </label>
                 <textarea
                   id="st-story"
+                  name="studio_story"
                   rows={3}
+                  maxLength={INPUT_LIMITS.story}
                   value={story}
                   onChange={(e) => setStory(e.target.value)}
                   className="style-2 sb-autogrow"
@@ -300,7 +337,7 @@ export function StudioInfoTab({
                   onClick={() => onSharePet(draftPet)}
                   className="style-7 surface-container slim rounded-xl text-ink"
                 >
-                  <ImageIcon className="h-4 w-4 text-brand-ink" strokeWidth={1.5} />
+                  <ImageIcon className="h-4 w-4 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
                   <span>Tarjeta PNG (9:16 / 1:1)</span>
                 </button>
                 <button
@@ -316,24 +353,24 @@ export function StudioInfoTab({
               </div>
             </div>
 
-            <div className="adopta-card space-y-4 p-4 sm:p-5">
+            <div className="adopta-card min-w-0 space-y-4 p-4 sm:p-5">
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-sm font-medium text-ink">Texto Instagram (5 hashtags correctos)</h2>
                   <button
                     type="button"
                     onClick={() => handleCopy('ig', igCopy, 'Texto para Instagram')}
-                    className="style-6"
+                    className="style-6 min-w-[96px] justify-center"
                   >
                     {copiedKey === 'ig' ? (
-                      <Check className="h-3.5 w-3.5 text-emerald-700" strokeWidth={1.75} />
+                      <Check className="h-3.5 w-3.5 shrink-0 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />
                     ) : (
-                      <Copy className="h-3.5 w-3.5" strokeWidth={1.5} />
+                      <Copy className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                     )}
                     <span>{copiedKey === 'ig' ? 'Copiado' : 'Copiar'}</span>
                   </button>
                 </div>
-                <pre className="whitespace-pre-wrap rounded-xl bg-paper p-3 font-sans text-xs leading-relaxed text-ink-secondary">
+                <pre className="whitespace-pre-wrap break-words rounded-xl bg-paper p-3 font-sans text-xs leading-relaxed text-ink-secondary">
                   {igCopy}
                 </pre>
               </div>
@@ -344,17 +381,17 @@ export function StudioInfoTab({
                   <button
                     type="button"
                     onClick={() => handleCopy('fb', fbCopy, 'Texto para Facebook')}
-                    className="style-6"
+                    className="style-6 min-w-[96px] justify-center"
                   >
                     {copiedKey === 'fb' ? (
-                      <Check className="h-3.5 w-3.5 text-emerald-700" strokeWidth={1.75} />
+                      <Check className="h-3.5 w-3.5 shrink-0 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />
                     ) : (
-                      <Copy className="h-3.5 w-3.5" strokeWidth={1.5} />
+                      <Copy className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                     )}
                     <span>{copiedKey === 'fb' ? 'Copiado' : 'Copiar'}</span>
                   </button>
                 </div>
-                <pre className="whitespace-pre-wrap rounded-xl bg-paper p-3 font-sans text-xs leading-relaxed text-ink-secondary">
+                <pre className="whitespace-pre-wrap break-words rounded-xl bg-paper p-3 font-sans text-xs leading-relaxed text-ink-secondary">
                   {fbCopy}
                 </pre>
               </div>
@@ -377,14 +414,26 @@ export function StudioInfoTab({
             <div className="mt-3 divide-y divide-black/6">
               {pets.map((p) => (
                 <div key={p.id} className="flex flex-wrap items-center justify-between gap-2.5 py-2.5 text-sm">
-                  <div className="flex items-center gap-3">
-                    <img src={p.photoUrl} alt={p.name} className="h-10 w-10 rounded-lg object-cover" />
-                    <div>
-                      <p className="font-medium text-ink">{p.name}</p>
-                      <p className="text-xs text-ink-muted">{p.publicZone}</p>
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <PetPhoto
+                      src={p.photoUrl}
+                      name={p.name}
+                      alt={p.name}
+                      width={40}
+                      height={40}
+                      loading="lazy"
+                      className="h-10 w-10 shrink-0 rounded-lg object-cover"
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-ink">{p.name}</p>
+                      <p className="truncate text-xs text-ink-muted">{p.publicZone}</p>
                     </div>
                   </div>
-                  <div className="inline-flex rounded-xl border border-black/8 bg-paper p-0.5 text-xs">
+                  <div
+                    role="group"
+                    aria-label={`Estatus de ${p.name}`}
+                    className="inline-flex shrink-0 rounded-xl border border-black/8 bg-paper p-0.5 text-xs"
+                  >
                     {(
                       [
                         ['available', 'Disponible'],
@@ -395,6 +444,7 @@ export function StudioInfoTab({
                       <button
                         key={st}
                         type="button"
+                        aria-pressed={p.status === st}
                         onClick={() => onUpdatePetStatus(p.id, st)}
                         className={`rounded-lg px-2.5 py-1 font-medium transition-colors duration-150 ${
                           p.status === st ? 'bg-ink text-white' : 'text-ink-secondary'
@@ -419,7 +469,11 @@ export function StudioInfoTab({
             <ul className="space-y-2 text-sm text-ink-secondary">
               {OFFICIAL_HIGHLIGHTS.requisitos.map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink" strokeWidth={1.5} />
+                  <CheckCircle2
+                    className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
                   <span>{item}</span>
                 </li>
               ))}
@@ -430,7 +484,7 @@ export function StudioInfoTab({
               <ul className="mt-2.5 space-y-2 text-sm text-ink-secondary">
                 {OFFICIAL_HIGHLIGHTS.comoAyudar.map((item) => (
                   <li key={item} className="flex items-start gap-2">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -461,12 +515,17 @@ export function StudioInfoTab({
         <div className="adopta-card mx-auto max-w-xl p-4 sm:p-6">
           <h1 className="text-lg font-medium text-ink sm:text-xl">Quiero dar una mascota en adopción</h1>
           <p className="mt-1 text-xs text-ink-secondary sm:text-sm">
-            Envía los datos completos en una sola vez. Cada caso pasa por validación de @adoptaunamascotita_th antes de publicarse.
+            Envía los datos completos en una sola vez. Cada caso pasa por validación de{' '}
+            <span translate="no">@adoptaunamascotita_th</span> antes de publicarse.
           </p>
 
           {citizenSubmitted ? (
-            <div className="mt-5 space-y-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-center">
-              <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-700" strokeWidth={1.5} />
+            <div
+              role="status"
+              aria-live="polite"
+              className="mt-5 space-y-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-center"
+            >
+              <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-700" strokeWidth={1.5} aria-hidden="true" />
               <p className="text-sm font-medium text-ink">Solicitud enviada a revisión (Demo)</p>
               <p className="text-xs text-ink-secondary">
                 Ninguna ficha se publica sin validación previa para garantizar datos reales en Tehuacán.
@@ -477,8 +536,10 @@ export function StudioInfoTab({
               className="mt-4 space-y-4"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (!citizenName.trim()) return;
-                onSubmitCitizenPet(citizenName.trim(), citizenZone);
+                const safeName = sanitizeText(citizenName, INPUT_LIMITS.name);
+                const safeZone = sanitizeText(citizenZone, INPUT_LIMITS.zone) || 'Tehuacán';
+                if (!safeName) return;
+                onSubmitCitizenPet(safeName, safeZone);
                 setCitizenSubmitted(true);
                 setCitizenName('');
                 setCitizenNotes('');
@@ -490,11 +551,14 @@ export function StudioInfoTab({
                 </label>
                 <input
                   id="c-name"
+                  name="citizen_pet_name"
                   type="text"
+                  maxLength={INPUT_LIMITS.name}
+                  enterKeyHint="next"
                   required
                   value={citizenName}
                   onChange={(e) => setCitizenName(e.target.value)}
-                  placeholder="Ej. Pelusa"
+                  placeholder="Ej. Pelusa…"
                   className="style-2"
                 />
               </div>
@@ -504,7 +568,10 @@ export function StudioInfoTab({
                 </label>
                 <input
                   id="c-zone"
+                  name="citizen_pet_zone"
                   type="text"
+                  maxLength={INPUT_LIMITS.zone}
+                  enterKeyHint="next"
                   required
                   value={citizenZone}
                   onChange={(e) => setCitizenZone(e.target.value)}
@@ -517,11 +584,13 @@ export function StudioInfoTab({
                 </label>
                 <textarea
                   id="c-notes"
+                  name="citizen_pet_notes"
                   rows={3}
+                  maxLength={INPUT_LIMITS.story}
                   required
                   value={citizenNotes}
                   onChange={(e) => setCitizenNotes(e.target.value)}
-                  placeholder="Cuenta si ya está esterilizado/vacunado, cómo convive y tu contacto"
+                  placeholder="Cuenta si ya está esterilizado/vacunado, cómo convive y tu contacto…"
                   className="style-2 sb-autogrow"
                 />
               </div>
@@ -535,6 +604,39 @@ export function StudioInfoTab({
           )}
         </div>
       )}
+
+      {/* Modal de confirmación antes de acción destructiva (web-design-guidelines) */}
+      <ModalDialog
+        open={confirmResetOpen}
+        onClose={() => setConfirmResetOpen(false)}
+        title="¿Reiniciar los datos de demostración?"
+        subtitle="Se restablecerán los vales, estatus, perfil de aliado y recordatorios locales de este dispositivo"
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-ink-secondary">
+            Volverás al catálogo inicial de Tehuacán para comenzar una nueva demostración desde cero.
+          </p>
+          <div className="flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setConfirmResetOpen(false)}
+              className="style-6"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onResetDemo();
+                setConfirmResetOpen(false);
+              }}
+              className="style-7 slim rounded-xl bg-red-700 text-white"
+            >
+              Sí, reiniciar demo
+            </button>
+          </div>
+        </div>
+      </ModalDialog>
     </div>
   );
 }
