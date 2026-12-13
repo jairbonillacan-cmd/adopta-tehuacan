@@ -15,7 +15,7 @@ interface PetPhotoProps {
 
 /**
  * Imagen de mascota con dimensiones explícitas (CLS = 0), validación de URL segura
- * y respaldo visual cálido en caso de enlace roto o sin conexión (break-ui).
+ * y respaldo visual neutro adaptado a modo claro y OLED oscuro.
  */
 export function PetPhoto({
   src,
@@ -37,10 +37,10 @@ export function PetPhoto({
       <div
         role="img"
         aria-label={alt}
-        className={`flex flex-col items-center justify-center bg-peach-100 text-brand-ink ${className}`}
+        className={`flex flex-col items-center justify-center bg-surface-subtle text-accent ${className}`}
       >
-        <PawPrint className="h-6 w-6 opacity-80" strokeWidth={1.5} aria-hidden="true" />
-        <span className="mt-1 text-xs font-medium text-ink-secondary">{initial}</span>
+        <PawPrint className="h-6 w-6 opacity-85" strokeWidth={1.5} aria-hidden="true" />
+        <span className="mt-1 font-mono text-xs font-medium text-ink-secondary">{initial}</span>
       </div>
     );
   }
@@ -52,7 +52,7 @@ export function PetPhoto({
       width={width}
       height={height}
       loading={loading}
-      decoding={fetchPriority === 'high' ? 'sync' : 'async'}
+      decoding={loading === 'lazy' ? 'async' : 'sync'}
       fetchPriority={fetchPriority}
       onError={() => setFailedSrc(safeSrc)}
       className={className}

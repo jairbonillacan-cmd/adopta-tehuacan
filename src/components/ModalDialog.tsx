@@ -13,10 +13,9 @@ interface ModalDialogProps {
 }
 
 /**
- * Diálogo nativo `<dialog>` mobile-first impulsado por `devand-ui` + Modern Web Guidance + Emil Kowalski:
- * - En móvil (<640px): hoja inferior (`sheet-slide`) arrastrable 1:1 con rubber-band, umbral de velocidad y cierre asimétrico
- * - En escritorio (>=640px): modal centrado (`fade-scale`) con `scale(0.96)` y cierre rápido (`150ms`)
- * - Portal directo a `document.body`, `overscroll-behavior: contain`, `closedby="any"` + fallback Safari/Firefox
+ * Diálogo nativo `<dialog>` mobile-first impulsado por `devand-ui` + `tasks.devand.net`:
+ * - En móvil (<640px): hoja inferior (`sheet-slide`) arrastrable 1:1 con rubber-band
+ * - En escritorio (>=640px): modal 32px (`fade-scale`) con scrim blur y cierre rápido (`150ms`)
  */
 export function ModalDialog({
   open,
@@ -37,7 +36,6 @@ export function ModalDialog({
     if (!dialog) return undefined;
 
     const unwireDialog = wireAccessibleDialog(dialog);
-
     const handleClose = () => {
       onCloseRef.current();
     };
@@ -82,9 +80,9 @@ export function ModalDialog({
       className={`sb-dialog adopta-modal ${size === 'wide' ? 'adopta-modal--wide' : ''}`}
     >
       <div className="modal-window-container w-full">
-        <div className="adopta-modal__surface modal-window p-0 gap-0">
-          {/* Cabecera unificada con tirador táctil integrado sin costura en móvil */}
-          <div className="border-b border-black/8 bg-paper">
+        <div className="adopta-modal__surface modal-window gap-0 p-0">
+          {/* Cabecera unificada limpia sin doble tono */}
+          <div className="border-b border-line bg-pane">
             <div className="flex justify-center pt-2.5 pb-1 sm:hidden">
               <div
                 className="sb-sheet__handle m-0"
@@ -93,13 +91,16 @@ export function ModalDialog({
               />
             </div>
 
-            <div className="flex items-start justify-between gap-3 px-4 pb-3.5 pt-1 sm:px-5 sm:py-4">
+            <div className="flex items-start justify-between gap-3 px-5 pb-4 pt-1.5 sm:px-6 sm:py-5">
               <div className="min-w-0 flex-1">
-                <h1 id={titleId} className="break-words text-base font-medium leading-snug text-ink sm:text-lg">
+                <h2
+                  id={titleId}
+                  className="break-words text-lg font-semibold leading-snug tracking-[-0.02em] text-ink sm:text-[20px]"
+                >
                   {title}
-                </h1>
+                </h2>
                 {subtitle && (
-                  <p id={subtitleId} className="mt-0.5 break-words text-xs text-ink-muted sm:text-sm">
+                  <p id={subtitleId} className="mt-1 break-words text-xs text-ink-muted sm:text-[13px]">
                     {subtitle}
                   </p>
                 )}
@@ -108,14 +109,14 @@ export function ModalDialog({
                 type="button"
                 onClick={handleCloseClick}
                 aria-label="Cerrar ventana"
-                className="style-7 for-icon rounded-full surface-container-low shrink-0"
+                className="devand-btn devand-btn--secondary devand-btn--icon-sm shrink-0"
               >
-                <X className="h-4 w-4 text-ink-secondary" strokeWidth={1.5} aria-hidden="true" />
+                <X className="h-4 w-4 text-ink-secondary" strokeWidth={1.6} aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          <div className="d2-modal-scroll overflow-y-auto overscroll-contain px-4 py-4 safe-bottom sm:px-5">
+          <div className="d2-modal-scroll overflow-y-auto overscroll-contain px-5 py-4 safe-bottom sm:px-6 sm:py-5">
             {children}
           </div>
         </div>

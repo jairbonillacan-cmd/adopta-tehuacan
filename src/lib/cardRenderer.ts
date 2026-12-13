@@ -161,7 +161,7 @@ export async function renderPetSocialCard(options: CardRenderOptions): Promise<R
   drawHeartNoseLogo(ctx, width / 2, logoY, isStory ? 0.95 : 0.72);
   ctx.fillStyle = '#111111';
   ctx.textAlign = 'center';
-  ctx.font = `700 ${isStory ? 26 : 21}px "Plus Jakarta Sans", system-ui, sans-serif`;
+  ctx.font = `700 ${isStory ? 26 : 21}px "DM Sans", system-ui, sans-serif`;
   ctx.fillText('ADOPTA UNA MASCOTITA · TEHUACÁN', width / 2, logoY + (isStory ? 66 : 52));
 
   // Sticker photo card frame
@@ -227,7 +227,7 @@ export async function renderPetSocialCard(options: CardRenderOptions): Promise<R
 
   // Pet name + zone (clamped maxWidth so extreme names never bleed past card margins)
   ctx.fillStyle = '#111111';
-  ctx.font = `700 ${isStory ? 44 : 32}px "Plus Jakarta Sans", system-ui, sans-serif`;
+  ctx.font = `700 ${isStory ? 44 : 32}px "DM Sans", system-ui, sans-serif`;
   ctx.fillText(
     `${options.pet.name} · ${options.pet.publicZone}`,
     width / 2,
@@ -253,7 +253,7 @@ export async function renderPetSocialCard(options: CardRenderOptions): Promise<R
     drawRoundedRect(ctx, px, pillY, pillW, pillH, 16);
     ctx.fill();
     ctx.fillStyle = '#111111';
-    ctx.font = `600 ${isStory ? 24 : 19}px "Plus Jakarta Sans", system-ui, sans-serif`;
+    ctx.font = `600 ${isStory ? 24 : 19}px "DM Sans", system-ui, sans-serif`;
     const clipped = label.length > 22 ? `${label.slice(0, 21)}…` : label;
     ctx.fillText(clipped, px + pillW / 2, pillY + pillH / 2 + (isStory ? 9 : 7), pillW - 24);
   });
@@ -262,7 +262,7 @@ export async function renderPetSocialCard(options: CardRenderOptions): Promise<R
   if (isStory) {
     const noteY = pillY + 135;
     ctx.fillStyle = '#57534E';
-    ctx.font = '500 28px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.font = '500 28px "DM Sans", system-ui, sans-serif';
     const noteText =
       options.customBadge ??
       (options.pet.lifeStage !== 'young'
@@ -278,7 +278,7 @@ export async function renderPetSocialCard(options: CardRenderOptions): Promise<R
   drawRoundedRect(ctx, 110, ctaY, width - 220, ctaH, 24);
   ctx.fill();
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = `600 ${isStory ? 30 : 23}px "Plus Jakarta Sans", system-ui, sans-serif`;
+  ctx.font = `600 ${isStory ? 30 : 23}px "DM Sans", system-ui, sans-serif`;
   ctx.fillText(
     '@adoptaunamascotita_th · Escríbenos o abre el enlace',
     width / 2,
@@ -290,7 +290,7 @@ export async function renderPetSocialCard(options: CardRenderOptions): Promise<R
   if (options.allyHandle) {
     const cleanHandle = options.allyHandle.startsWith('@') ? options.allyHandle : `@${options.allyHandle}`;
     ctx.fillStyle = '#C25700';
-    ctx.font = `600 ${isStory ? 28 : 20}px "Plus Jakarta Sans", system-ui, sans-serif`;
+    ctx.font = `600 ${isStory ? 28 : 20}px "DM Sans", system-ui, sans-serif`;
     ctx.fillText(
       `Difundido por ${cleanHandle} · Un compartido cambia una vida`,
       width / 2,

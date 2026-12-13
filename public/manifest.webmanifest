@@ -4,8 +4,8 @@
   "description": "Hub ciudadano de adopción y bienestar animal en Tehuacán, Puebla y alrededores.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FFF9F5",
-  "theme_color": "#FFF9F5",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "lang": "es-MX",
   "icons": [
     {

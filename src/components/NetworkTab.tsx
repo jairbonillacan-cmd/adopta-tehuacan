@@ -21,6 +21,7 @@ const LazyTehuacanMap = lazy(() =>
 interface NetworkTabProps {
   organizations: Organization[];
   campaigns: MapCampaign[];
+  resolvedScheme: 'light' | 'dark';
   onUpdateShelterCapacity: (orgId: number, status: CapacityStatus) => void;
   onSubmitFoster: (name: string, mode: string, zone: string) => void;
   onGoToFunds: () => void;
@@ -29,11 +30,11 @@ interface NetworkTabProps {
 
 const CAPACITY_LABELS: Record<
   Exclude<CapacityStatus, 'na'>,
-  { label: string; badge: string; dot: string }
+  { label: string; dotClass: string }
 > = {
-  green: { label: 'Con lugar disponible', badge: 'bg-emerald-50 text-emerald-800', dot: 'bg-emerald-600' },
-  yellow: { label: 'Solo urgencias / con alimento', badge: 'bg-amber-50 text-amber-900', dot: 'bg-amber-500' },
-  red: { label: 'Saturado — necesita apoyos', badge: 'bg-red-50 text-red-800', dot: 'bg-red-600' },
+  green: { label: 'Con lugar disponible', dotClass: 'devand-dot--success' },
+  yellow: { label: 'Solo urgencias / con alimento', dotClass: 'devand-dot--warning' },
+  red: { label: 'Saturado — necesita apoyos', dotClass: 'devand-dot--danger' },
 };
 
 type FosterModalState =
@@ -43,6 +44,7 @@ type FosterModalState =
 export function NetworkTab({
   organizations,
   campaigns,
+  resolvedScheme,
   onUpdateShelterCapacity,
   onSubmitFoster,
   onGoToFunds,
@@ -59,61 +61,53 @@ export function NetworkTab({
   const universities = organizations.filter((o) => o.orgType === 'university');
 
   return (
-    <div className="space-y-6 sm:space-y-8">
-      {/* Mapa interactivo de Tehuacán y 12 juntas auxiliares */}
-      <section aria-labelledby="map-section-title" className="space-y-3">
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-medium text-brand-ink">
-              Tehuacán, 12 juntas auxiliares y Jurisdicción Sanitaria No. 10
-            </p>
-            <h1 id="map-section-title" className="text-[22px] font-medium leading-[1.15] tracking-[-0.02em] text-ink sm:text-[26px]">
-              Mapa de campañas y cobertura local
-            </h1>
-          </div>
-          <p className="text-xs text-ink-muted">Mapa abierto sin costo · Actualizado por localidad</p>
+    <div className="space-y-5 sm:space-y-6">
+      {/* Encabezado directo de vista */}
+      <section className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-[24px] font-semibold leading-[1.15] tracking-[-0.025em] text-ink sm:text-[28px]">
+            Red y mapa de Tehuacán
+          </h1>
+          <p className="mt-0.5 text-[13px] text-ink-muted sm:text-sm">
+            12 juntas auxiliares, Jurisdicción Sanitaria No. 10 y campañas locales
+          </p>
         </div>
+        <span className="font-mono text-[11.5px] text-ink-muted">Mapa abierto sin costo</span>
+      </section>
 
+      {/* Panel 1: Mapa interactivo */}
+      <section aria-label="Mapa de campañas y cobertura local" className="devand-pane p-4 sm:p-5">
         <Suspense
           fallback={
-            <div className="adopta-card flex h-[340px] items-center justify-center text-sm text-ink-muted sm:h-[440px]">
+            <div className="devand-card flex h-[340px] items-center justify-center text-sm text-ink-muted sm:h-[420px]">
               Cargando mapa interactivo de Tehuacán…
             </div>
           }
         >
-          <LazyTehuacanMap campaigns={campaigns} organizations={organizations} />
+          <LazyTehuacanMap
+            campaigns={campaigns}
+            organizations={organizations}
+            resolvedScheme={resolvedScheme}
+          />
         </Suspense>
       </section>
 
-      {/* Hogares Temporales + Pijamada con un Adulto */}
-      <section className="rounded-2xl border border-peach-200 bg-peach-50/75 p-4 sm:p-6">
+      {/* Panel 2: Hogares Temporales + Pijamada con un Adulto (Hero ambient card 1:1 tasks.devand.net) */}
+      <section className="devand-ambient-card p-5 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-ink">
-              <Moon className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-              <span>Respaldado por estudios de bienestar animal (Maddie’s Fund)</span>
-            </div>
-            <h2 className="text-lg font-medium text-ink sm:text-xl">
+            <span className="devand-chip text-[11px]">
+              <Moon className="h-3.5 w-3.5 text-accent" strokeWidth={1.6} aria-hidden="true" />
+              <span>Respaldado por Maddie’s Fund</span>
+            </span>
+            <h2 className="text-lg font-semibold tracking-[-0.02em] text-ink sm:text-[20px]">
               Hogar temporal o Pijamada con un adulto
             </h2>
             <p className="text-xs leading-relaxed text-ink-secondary sm:text-sm">
               Una <strong className="font-medium text-ink">Pijamada de 1 a 2 noches</strong> reduce el estrés de un perro adulto y multiplica sus adopciones gracias a fotos tranquilas en casa. El Fondo Comunitario respalda croquetas y esterilización.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
-            <button
-              type="button"
-              onClick={() =>
-                setFosterModal({
-                  kind: 'open',
-                  mode: 'Pijamada con un adulto (1–2 noches)',
-                  saved: false,
-                })
-              }
-              className="style-7 primary-container on-primary-container-text rounded-xl slim"
-            >
-              Hacer pijamada
-            </button>
+          <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
             <button
               type="button"
               onClick={() =>
@@ -123,21 +117,34 @@ export function NetworkTab({
                   saved: false,
                 })
               }
-              className="style-7 surface-container-lowest rounded-xl slim text-ink ring-1 ring-black/10"
+              className="devand-btn devand-btn--secondary devand-btn--sm flex-1 sm:flex-initial"
             >
               Hogar temporal
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setFosterModal({
+                  kind: 'open',
+                  mode: 'Pijamada con un adulto (1–2 noches)',
+                  saved: false,
+                })
+              }
+              className="devand-btn devand-btn--primary devand-btn--sm flex-1 sm:flex-initial"
+            >
+              Hacer pijamada
             </button>
           </div>
         </div>
       </section>
 
-      {/* Refugios Aliados con Semáforo */}
-      <section aria-labelledby="shelters-title" className="space-y-3">
+      {/* Panel 3: Refugios Aliados con Semáforo */}
+      <section aria-labelledby="shelters-title" className="devand-pane space-y-4 p-4 sm:p-5">
         <div>
-          <h2 id="shelters-title" className="text-base font-medium text-ink sm:text-lg">
+          <h2 id="shelters-title" className="text-[16px] font-semibold tracking-[-0.015em] text-ink sm:text-[18px]">
             Refugios aliados con semáforo de cupo
           </h2>
-          <p className="text-xs text-ink-muted sm:text-sm">
+          <p className="mt-0.5 text-xs text-ink-muted sm:text-[13px]">
             Jamás publicamos direcciones exactas de refugios para evitar abandonos en puerta. Prueba cambiar el semáforo en demo.
           </p>
         </div>
@@ -147,49 +154,46 @@ export function NetworkTab({
             const cap = shelter.capacityStatus === 'na' ? 'red' : shelter.capacityStatus;
             const info = CAPACITY_LABELS[cap];
             return (
-              <article key={shelter.id} className="adopta-card min-w-0 p-4 sm:p-5">
+              <article key={shelter.id} className="devand-card min-w-0 p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium ${info.badge}`}>
-                    <span className={`h-2 w-2 rounded-full ${info.dot}`} aria-hidden="true" />
-                    <span>{info.label}</span>
+                  <span className="devand-chip text-[11.5px]">
+                    <span className={`devand-dot ${info.dotClass}`} aria-hidden="true" />
+                    <span className="text-ink">{info.label}</span>
                   </span>
-                  <span className="shrink-0 whitespace-nowrap rounded-md bg-paper px-2 py-0.5 text-[11px] text-ink-muted ring-1 ring-black/8">
-                    Espacio abierto · Demo
-                  </span>
+                  <span className="devand-chip text-[11px]">Espacio abierto · Demo</span>
                 </div>
 
-                <h3 className="mt-2.5 break-words text-[15px] font-medium text-ink">{shelter.name}</h3>
+                <h3 className="mt-3 break-words text-[15px] font-semibold text-ink">{shelter.name}</h3>
                 <p className="mt-0.5 flex items-center gap-1 text-xs text-ink-muted">
-                  <Home className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                  <Home className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                   <span className="min-w-0 truncate">{shelter.publicZone}</span>
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">{shelter.description}</p>
 
                 {shelter.urgentNeeds.length > 0 && (
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  <div className="mt-3 flex flex-wrap gap-1.5">
                     {shelter.urgentNeeds.map((need) => (
-                      <span key={need} className="rounded-md bg-paper px-2 py-0.5 text-[11px] text-ink-secondary">
+                      <span key={need} className="devand-chip text-[11px]">
                         {need}
                       </span>
                     ))}
                   </div>
                 )}
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-black/6 pt-3">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-line pt-3.5">
                   <div
-                    className="flex items-center gap-1 text-[11px] text-ink-muted"
+                    className="inline-flex items-center gap-1 rounded-full border border-line bg-pane p-0.5 text-[11.5px]"
                     role="group"
                     aria-label={`Semáforo de cupo para ${shelter.name}`}
                   >
-                    <span>Cupo:</span>
                     {(['green', 'yellow', 'red'] as const).map((status) => (
                       <button
                         key={status}
                         type="button"
                         aria-pressed={cap === status}
                         onClick={() => onUpdateShelterCapacity(shelter.id, status)}
-                        className={`rounded-md px-2 py-1 font-medium transition-colors duration-150 ${
-                          cap === status ? 'bg-ink text-white' : 'bg-paper text-ink-secondary'
+                        className={`rounded-full px-2.5 py-1 font-medium transition-colors duration-150 ${
+                          cap === status ? 'bg-action text-on-action' : 'text-ink-secondary hover:text-ink'
                         }`}
                       >
                         {status === 'green' ? 'Verde' : status === 'yellow' ? 'Ámbar' : 'Rojo'}
@@ -201,7 +205,7 @@ export function NetworkTab({
                     <button
                       type="button"
                       onClick={onGoToFunds}
-                      className="style-7 brand-accent slim rounded-xl"
+                      className="devand-btn devand-btn--accent devand-btn--sm"
                     >
                       Apadrinar alimento
                     </button>
@@ -209,7 +213,7 @@ export function NetworkTab({
                     <button
                       type="button"
                       onClick={onGoToAdopt}
-                      className="style-7 primary-container on-primary-container-text slim rounded-xl"
+                      className="devand-btn devand-btn--primary devand-btn--sm"
                     >
                       Ver residentes
                     </button>
@@ -221,116 +225,112 @@ export function NetworkTab({
         </div>
       </section>
 
-      {/* Directorio Institucional Público */}
-      <section aria-labelledby="hub-actors-title" className="space-y-3">
+      {/* Panel 4: Directorio Institucional Público */}
+      <section aria-labelledby="hub-actors-title" className="devand-pane space-y-4 p-4 sm:p-5">
         <div>
-          <h2 id="hub-actors-title" className="text-base font-medium text-ink sm:text-lg">
+          <h2 id="hub-actors-title" className="text-[16px] font-semibold tracking-[-0.015em] text-ink sm:text-[18px]">
             Infraestructura pública, asociaciones, veterinarias y universidades
           </h2>
-          <p className="text-xs text-ink-muted sm:text-sm">
+          <p className="mt-0.5 text-xs text-ink-muted sm:text-[13px]">
             Fichas marcadas como “Directorio público” informan recursos reales de Tehuacán sin atribuir convenios aún no formalizados.
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
           {publicFacility && (
-            <article className="adopta-card min-w-0 p-4">
+            <article className="devand-card min-w-0 p-4">
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-ink">
-                  <Building2 className="h-4 w-4 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
+                  <Building2 className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.6} aria-hidden="true" />
                   <span className="truncate">Infraestructura Pública</span>
                 </span>
-                <span className="shrink-0 whitespace-nowrap rounded-md bg-paper px-2 py-0.5 text-[11px] text-ink-muted ring-1 ring-black/8">
-                  Directorio público
-                </span>
+                <span className="devand-chip text-[11px]">Directorio público</span>
               </div>
-              <h3 className="mt-2 break-words text-[15px] font-medium text-ink">{publicFacility.name}</h3>
+              <h3 className="mt-2.5 break-words text-[15px] font-semibold text-ink">{publicFacility.name}</h3>
               <p className="mt-1 text-xs leading-relaxed text-ink-secondary">{publicFacility.description}</p>
               <p className="mt-1.5 text-xs text-ink-muted">{publicFacility.publicAddress}</p>
             </article>
           )}
 
           {universities.map((uni) => (
-            <article key={uni.id} className="adopta-card min-w-0 p-4">
+            <article key={uni.id} className="devand-card min-w-0 p-4">
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-ink">
-                  <GraduationCap className="h-4 w-4 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
+                  <GraduationCap className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.6} aria-hidden="true" />
                   <span className="truncate">Red Universitaria</span>
                 </span>
-                <span className="shrink-0 whitespace-nowrap rounded-md bg-paper px-2 py-0.5 text-[11px] text-ink-muted ring-1 ring-black/8">
-                  Invitación abierta
-                </span>
+                <span className="devand-chip text-[11px]">Invitación abierta</span>
               </div>
-              <h3 className="mt-2 break-words text-[15px] font-medium text-ink">{uni.name}</h3>
+              <h3 className="mt-2.5 break-words text-[15px] font-semibold text-ink">{uni.name}</h3>
               <p className="mt-1 text-xs leading-relaxed text-ink-secondary">{uni.description}</p>
-              <p className="mt-1.5 text-xs font-medium text-brand-ink">
+              <p className="mt-1.5 text-xs font-medium text-accent">
                 Voluntariados y servicio social: UTT, BUAP, ITT, UVP y CEUNI
               </p>
             </article>
           ))}
 
           {associations.map((ac) => (
-            <article key={ac.id} className="adopta-card min-w-0 p-4">
+            <article key={ac.id} className="devand-card min-w-0 p-4">
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-ink">
-                  <Scale className="h-4 w-4 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
+                  <Scale className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.6} aria-hidden="true" />
                   <span className="truncate">Asociación Civil</span>
                 </span>
-                <span className="shrink-0 whitespace-nowrap rounded-md bg-paper px-2 py-0.5 text-[11px] text-ink-muted ring-1 ring-black/8">
-                  Directorio público
-                </span>
+                <span className="devand-chip text-[11px]">Directorio público</span>
               </div>
-              <h3 className="mt-2 break-words text-[15px] font-medium text-ink">{ac.name}</h3>
+              <h3 className="mt-2.5 break-words text-[15px] font-semibold text-ink">{ac.name}</h3>
               <p className="mt-1 text-xs leading-relaxed text-ink-secondary">{ac.description}</p>
               {ac.publicAddress && <p className="mt-1.5 text-xs text-ink-muted">{ac.publicAddress}</p>}
             </article>
           ))}
 
           {vets.map((vet) => (
-            <article key={vet.id} className="adopta-card min-w-0 p-4">
+            <article key={vet.id} className="devand-card min-w-0 p-4">
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-ink">
-                  <Stethoscope className="h-4 w-4 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
+                  <Stethoscope className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.6} aria-hidden="true" />
                   <span className="truncate">Veterinaria Aliada</span>
                 </span>
-                <span className="shrink-0 whitespace-nowrap rounded-md bg-paper px-2 py-0.5 text-[11px] text-ink-muted ring-1 ring-black/8">
-                  Espacio disponible
-                </span>
+                <span className="devand-chip text-[11px]">Espacio disponible</span>
               </div>
-              <h3 className="mt-2 break-words text-[15px] font-medium text-ink">{vet.name}</h3>
+              <h3 className="mt-2.5 break-words text-[15px] font-semibold text-ink">{vet.name}</h3>
               <p className="mt-1 text-xs leading-relaxed text-ink-secondary">{vet.description}</p>
-              <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-medium">
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
                 {vet.emergency24h && (
-                  <span className="rounded-md bg-red-50 px-2 py-0.5 text-red-800">Urgencias 24 h</span>
+                  <span className="devand-chip text-[11px]">
+                    <span className="devand-dot devand-dot--danger" aria-hidden="true" />
+                    <span>Urgencias 24 h</span>
+                  </span>
                 )}
                 {vet.adultAdoptionBonus && (
-                  <span className="rounded-md bg-peach-100 px-2 py-0.5 text-ink">Bono 1ª revisión</span>
+                  <span className="devand-chip text-[11px]">
+                    <span className="devand-dot devand-dot--accent" aria-hidden="true" />
+                    <span>Bono 1ª revisión</span>
+                  </span>
                 )}
               </div>
             </article>
           ))}
         </div>
 
-        {/* Ruta formal de denuncia en acordeón devand-ui */}
         <Disclosure
-          className="bg-amber-50/75"
           summary={
-            <span className="flex items-center gap-2 text-xs font-medium text-amber-950 sm:text-sm">
-              <ShieldAlert className="h-4 w-4 shrink-0 text-amber-900" strokeWidth={1.5} aria-hidden="true" />
+            <span className="flex items-center gap-2 text-xs font-medium text-ink sm:text-[13px]">
+              <ShieldAlert className="h-4 w-4 shrink-0 text-status-warning" strokeWidth={1.6} aria-hidden="true" />
               <span>Ruta legal ante maltrato o abandono animal en Puebla (3 pasos)</span>
             </span>
           }
         >
           <div className="grid grid-cols-1 gap-2.5 text-xs text-ink-secondary md:grid-cols-3">
-            <div className="rounded-xl bg-white p-3">
+            <div className="devand-subcard p-3">
               <strong className="block font-medium text-ink">Paso 1 · Evidencia original</strong>
               Fotos o videos propios (no capturas) con fecha, calle y referencias en Tehuacán.
             </div>
-            <div className="rounded-xl bg-white p-3">
+            <div className="devand-subcard p-3">
               <strong className="block font-medium text-ink">Paso 2 · Vía administrativa</strong>
               Bienestar Animal Municipal o <strong className="font-medium text-ink">IBA Puebla</strong> (tus datos quedan reservados).
             </div>
-            <div className="rounded-xl bg-white p-3">
+            <div className="devand-subcard p-3">
               <strong className="block font-medium text-ink">Paso 3 · Crueldad grave (Penal)</strong>
               Denuncia ante la <strong className="font-medium text-ink">FGE Puebla</strong> (Unidad de Delitos contra los Animales).
             </div>
@@ -347,7 +347,7 @@ export function NetworkTab({
       >
         {fosterModal.kind === 'open' && fosterModal.saved ? (
           <div className="space-y-3 py-2 text-center">
-            <CheckCircle2 className="mx-auto h-9 w-9 text-emerald-700" strokeWidth={1.5} aria-hidden="true" />
+            <CheckCircle2 className="mx-auto h-9 w-9 text-status-success" strokeWidth={1.6} aria-hidden="true" />
             <p className="text-base font-medium text-ink">Registro guardado en modo demo</p>
             <p className="text-sm text-ink-secondary">
               Gracias por ofrecer tu espacio en Tehuacán. En Fase 1+ recibirás coordinación directa para elegir una mascota compatible y apoyo de croquetas.
@@ -355,7 +355,7 @@ export function NetworkTab({
             <button
               type="button"
               onClick={() => setFosterModal({ kind: 'closed' })}
-              className="style-7 primary-container on-primary-container-text slim rounded-xl"
+              className="devand-btn devand-btn--primary devand-btn--sm"
             >
               Cerrar
             </button>
@@ -373,7 +373,7 @@ export function NetworkTab({
               setFosterName('');
             }}
           >
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label className="sb-field-label" htmlFor="foster-mode">
                 Modalidad de acogida
               </label>
@@ -382,7 +382,7 @@ export function NetworkTab({
                 name="foster_mode"
                 value={fosterModal.mode}
                 onChange={(e) => setFosterModal({ ...fosterModal, mode: e.target.value })}
-                className="style-2"
+                className="devand-input"
               >
                 <option value="Pijamada con un adulto (1–2 noches)">
                   Pijamada con un adulto (1–2 noches) — incluye guía de fotos relajadas
@@ -395,7 +395,7 @@ export function NetworkTab({
                 </option>
               </select>
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label className="sb-field-label" htmlFor="foster-name">
                 Tu nombre
               </label>
@@ -410,10 +410,10 @@ export function NetworkTab({
                 value={fosterName}
                 onChange={(e) => setFosterName(e.target.value)}
                 placeholder="Ej. Valeria Cruz…"
-                className="style-2"
+                className="devand-input"
               />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label className="sb-field-label" htmlFor="foster-zone">
                 Zona aproximada en Tehuacán
               </label>
@@ -426,16 +426,13 @@ export function NetworkTab({
                 required
                 value={fosterZone}
                 onChange={(e) => setFosterZone(e.target.value)}
-                className="style-2"
+                className="devand-input"
               />
             </div>
-            <p className="rounded-xl bg-paper p-3 text-xs text-ink-muted">
+            <p className="devand-subcard p-3 text-xs text-ink-muted">
               Seguridad incluida: pechera o doble correa, placa identificadora temporal y nunca soltar sin correa en vía pública.
             </p>
-            <button
-              type="submit"
-              className="style-7 primary-container on-primary-container-text w-full rounded-xl"
-            >
+            <button type="submit" className="devand-btn devand-btn--primary w-full">
               Registrar mi disponibilidad
             </button>
           </form>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialDemoState } from '../../state/demoStore';
 import { SEED_PETS } from '../../data/seedTehuacan';
+import { DEFAULT_APPEARANCE, sanitizeAppearance } from '../appearance';
 import { buildAdoptionContractHtml, buildIcsContent } from '../calendarAndPdf';
 import { buildFacebookGroupCopy, buildPetShareUrl } from '../hashtagsAndCopy';
 import {
@@ -146,5 +147,15 @@ describe('Locale Formatting & Pluralization (break-ui)', () => {
     expect(formatCountLabel(0, 'meta', 'metas')).toBe('0 metas');
     expect(sanitizeRefHandle('...')).toBeUndefined();
     expect(sanitizeRefHandle('@andrea_th')).toBe('andrea_th');
+  });
+
+  it('sanitizes persisted devand-ui appearance state safely against invalid values', () => {
+    expect(sanitizeAppearance(null)).toEqual(DEFAULT_APPEARANCE);
+    expect(
+      sanitizeAppearance({ scheme: 'dark', palette: 'oled', navStyle: 'classic' }),
+    ).toEqual({ scheme: 'dark', palette: 'oled', navStyle: 'classic' });
+    expect(
+      sanitizeAppearance({ scheme: 'neon', palette: 'xss', navStyle: 'floating' }),
+    ).toEqual(DEFAULT_APPEARANCE);
   });
 });

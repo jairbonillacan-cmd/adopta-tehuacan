@@ -1,8 +1,12 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ToastProvider } from './components/ui/ToastProvider';
+import { applyAppearanceToDocument, loadAppearance } from './lib/appearance';
 import { App } from './App';
 import './index.css';
+
+// Aplicar esquema y paleta guardada antes del primer render (CSP estricta sin inline script)
+applyAppearanceToDocument(loadAppearance());
 
 if (import.meta.env.DEV && typeof PerformanceObserver !== 'undefined') {
   try {

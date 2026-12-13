@@ -4,10 +4,12 @@ import {
   HandHeart,
   Heart,
   MapPin,
+  Palette,
   SlidersHorizontal,
   Users,
 } from 'lucide-react';
 import { AdoptTab } from './components/AdoptTab';
+import { AppearanceModal } from './components/AppearancePopover';
 import { BrandMark } from './components/BrandMark';
 import { CommunityTab } from './components/CommunityTab';
 import { FundsTab } from './components/FundsTab';
@@ -16,10 +18,17 @@ import { ShareCardModal } from './components/ShareCardModal';
 import { StudioInfoTab } from './components/StudioInfoTab';
 import { UrgencyModal } from './components/UrgencyModal';
 import { useToast } from './components/ui/ToastProvider';
-import { FEATURES } from './config/features';
+import {
+  applyAppearanceToDocument,
+  loadAppearance,
+  resolveEffectiveScheme,
+  saveAppearance,
+  type AppearanceState,
+} from './lib/appearance';
 import { sanitizeRefHandle, sanitizeSlug } from './lib/sanitize';
 import { buildVoucherPledge, useDemoStore } from './state/demoStore';
 import type { AppTab, Pet, VaccineCardEntry } from './types/domain';
+import { runViewTransition } from './vendor/devand-ui/js/motion-engine.js';
 
 const NAV_ITEMS: ReadonlyArray<{
   id: AppTab;
@@ -38,13 +47,13 @@ const NAV_ITEMS: ReadonlyArray<{
 const VALID_TABS = new Set<AppTab>(NAV_ITEMS.map((item) => item.id));
 
 /**
- * Unión discriminada para el modal global (filosofía Lauren Tan):
- * hace matemáticamente imposible abrir dos modales globales al mismo tiempo
- * y guarda `petId` para derivar siempre la ficha actualizada desde el store.
+ * Unión discriminada para modales globales (filosofía Lauren Tan):
+ * hace matemáticamente imposible abrir dos modales globales al mismo tiempo.
  */
 type GlobalModalState =
   | { kind: 'closed' }
   | { kind: 'urgency' }
+  | { kind: 'appearance' }
   | { kind: 'share_pet'; petId: number; previewOverride?: Pet };
 
 function readUrlState(): { tab: AppTab; refHandle?: string; petSlug?: string } {
@@ -66,6 +75,36 @@ export function App() {
   const [modal, setModal] = useState<GlobalModalState>({ kind: 'closed' });
   const [activeRefHandle] = useState<string | undefined>(initialUrl.refHandle);
   const [initialPetSlug, setInitialPetSlug] = useState<string | undefined>(initialUrl.petSlug);
+
+  const [appearance, setAppearance] = useState<AppearanceState>(() => loadAppearance());
+  const [resolvedScheme, setResolvedScheme] = useState<'light' | 'dark'>(() =>
+    resolveEffectiveScheme(loadAppearance().scheme),
+  );
+
+  // Sincronizar esquema, paleta y media query prefers-color-scheme (Modern Web Guidance)
+  useEffect(() => {
+    setResolvedScheme(applyAppearanceToDocument(appearance));
+    saveAppearance(appearance);
+  }, [appearance]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => {
+      if (appearance.scheme === 'system') {
+        setResolvedScheme(applyAppearanceToDocument(appearance));
+      }
+    };
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, [appearance]);
+
+  const updateAppearance = useCallback((patch: Partial<AppearanceState>) => {
+    const commit = () => {
+      setAppearance((prev) => ({ ...prev, ...patch }));
+    };
+    runViewTransition(commit);
+  }, []);
 
   // Sincronización limpia de pestaña con URL (`?tab=`) y título del documento (WCAG 2.4.2)
   const navigateTab = useCallback((nextTab: AppTab) => {
@@ -142,272 +181,368 @@ export function App() {
     [dispatch, showToast],
   );
 
-  // Estado derivado durante render (cero copias desfasadas)
   const sharePet: Pet | null =
     modal.kind === 'share_pet'
       ? (state.pets.find((p) => p.id === modal.petId) ?? modal.previewOverride ?? null)
       : null;
 
+  const isClassicNav = appearance.navStyle === 'classic';
+
   return (
-    <div className="flex min-h-dvh flex-col bg-paper text-ink">
+    <div className="devand-shell">
       {/* Enlace accesible para saltar directamente al contenido principal (WCAG 2.4.1) */}
       <a href="#contenido-principal" className="skip-link">
         Saltar al contenido principal
       </a>
 
-      {/* Cinta discreta de 1 línea para transparencia del Modo Demo (ADR-008) */}
-      {FEATURES.FF_DEMO_BANNER && (
-        <div className="border-b border-peach-200/80 bg-peach-100/70 px-3 py-1 text-center text-[11px] leading-tight text-ink-secondary">
-          <span className="font-medium text-ink">Demo Fase 0</span> · Propuesta para{' '}
-          <span translate="no" className="font-medium text-brand-ink">
-            @adoptaunamascotita_th
-          </span>
-          <span className="hidden sm:inline"> · Casos ilustrativos y directorio público de Tehuacán</span>
-        </div>
-      )}
-
-      {/* Cabecera compacta mobile-first (52px en móvil, 60px en escritorio) */}
-      <header className="safe-top sticky top-0 z-30 border-b border-black/8 bg-paper/95 backdrop-blur-xs">
-        <div className="mx-auto flex h-[52px] max-w-6xl items-center justify-between gap-2 px-3.5 sm:h-[60px] sm:px-6">
+      {/* Riel de Orbes devand-ui (80px Tasks por defecto o Sidebar clásica de 244px en escritorio) */}
+      <aside
+        aria-label="Navegación principal"
+        className={`devand-rail ${isClassicNav ? 'devand-rail--classic' : ''}`}
+      >
+        {/* Identidad de marca en mosaico monocromo 52x52 */}
+        <div className={isClassicNav ? 'mb-5 flex items-center gap-2.5 px-1' : 'mb-5'}>
           <button
             type="button"
             onClick={() => navigateTab('adoptar')}
             aria-label="Adopta una Mascotita Tehuacán — Ir a inicio"
-            className="flex min-w-0 items-center gap-2 rounded-lg text-left"
+            className="devand-brand-tile"
           >
-            <BrandMark size={32} className="shrink-0" />
-            <div className="min-w-0 leading-tight">
-              <span translate="no" className="block truncate text-sm font-medium tracking-[-0.01em] text-ink sm:text-[15px]">
-                Adopta una Mascotita
-              </span>
-              <span className="hidden text-[11px] text-ink-muted sm:block">
-                Tehuacán, Puebla
-              </span>
-            </div>
+            <BrandMark size={30} />
           </button>
+          {isClassicNav && (
+            <div className="min-w-0 leading-tight">
+              <span translate="no" className="block truncate text-[14px] font-semibold tracking-[-0.02em] text-ink">
+                Adopta Mascotita
+              </span>
+              <span className="block text-[11px] text-ink-muted">Tehuacán, Puebla</span>
+            </div>
+          )}
+        </div>
 
-          {/* Navegación principal escritorio — semántica <nav> con aria-current="page" */}
-          <nav aria-label="Navegación principal" className="hidden items-center gap-1 md:flex">
-            {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
-              const current = activeTab === id;
+        {/* Enlaces principales */}
+        <nav aria-label="Secciones principales" className={isClassicNav ? 'flex flex-col gap-1' : 'flex flex-col items-center gap-2'}>
+          {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+            const current = activeTab === id;
+            if (isClassicNav) {
               return (
                 <button
                   key={id}
                   type="button"
                   aria-current={current ? 'page' : undefined}
                   onClick={() => navigateTab(id)}
-                  className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium transition-colors duration-150 ${
-                    current
-                      ? 'bg-peach-100 text-ink ring-1 ring-peach-200/90'
-                      : 'text-ink-secondary hover:bg-peach-50 hover:text-ink'
-                  }`}
+                  className="devand-classic-row"
                 >
-                  <Icon
-                    className={`h-4 w-4 shrink-0 ${current ? 'text-brand-ink' : 'text-ink-muted'}`}
-                    strokeWidth={current ? 1.85 : 1.5}
-                    aria-hidden="true"
-                  />
-                  <span>{label}</span>
+                  <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={current ? 1.9 : 1.5} aria-hidden="true" />
+                  <span className="truncate">{label}</span>
                 </button>
               );
-            })}
-          </nav>
+            }
 
-          {/* Acceso directo de Urgencias en 1 toque (FR-26) */}
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-label={label}
+                aria-current={current ? 'page' : undefined}
+                onClick={() => navigateTab(id)}
+                className="devand-orb-btn"
+              >
+                <Icon className="h-[20px] w-[20px] shrink-0" strokeWidth={current ? 1.9 : 1.5} aria-hidden="true" />
+                <span className="devand-orb-tooltip" aria-hidden="true">
+                  {label}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Utilidades inferiores: Urgencia en 1 toque + Apariencia devand-ui */}
+        <div
+          className={
+            isClassicNav
+              ? 'mt-auto flex flex-col gap-1 border-t border-line-pane pt-3'
+              : 'mt-auto flex flex-col items-center gap-2'
+          }
+        >
+          {isClassicNav ? (
+            <>
+              <button
+                type="button"
+                onClick={() => setModal({ kind: 'urgency' })}
+                className="devand-classic-row text-status-danger"
+              >
+                <AlertTriangle className="h-[18px] w-[18px] shrink-0 text-status-danger" strokeWidth={1.6} aria-hidden="true" />
+                <span>Urgencia</span>
+              </button>
+              <button
+                type="button"
+                aria-expanded={modal.kind === 'appearance'}
+                onClick={() => setModal({ kind: 'appearance' })}
+                className="devand-classic-row"
+              >
+                <Palette className="h-[18px] w-[18px] shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                <span>Apariencia</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                aria-label="Ruta de urgencia animal"
+                onClick={() => setModal({ kind: 'urgency' })}
+                className="devand-orb-btn devand-orb-btn--sm text-status-danger"
+              >
+                <AlertTriangle className="h-[18px] w-[18px] shrink-0 text-status-danger" strokeWidth={1.6} aria-hidden="true" />
+                <span className="devand-orb-tooltip" aria-hidden="true">
+                  Urgencia
+                </span>
+              </button>
+              <button
+                type="button"
+                aria-label="Apariencia y tema"
+                aria-expanded={modal.kind === 'appearance'}
+                onClick={() => setModal({ kind: 'appearance' })}
+                className="devand-orb-btn devand-orb-btn--sm"
+              >
+                <Palette className="h-[18px] w-[18px] shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                <span className="devand-orb-tooltip" aria-hidden="true">
+                  Apariencia
+                </span>
+              </button>
+            </>
+          )}
+        </div>
+      </aside>
+
+      {/* Lienzo principal fluido estilo workspace devand-ui */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Cabecera mínima móvil (solo marca discreta en 1 fila limpia, sin chrome pesado) */}
+        <header className="safe-top flex items-center justify-between gap-2 px-4 pt-3 pb-1 md:hidden">
           <button
             type="button"
-            onClick={() => setModal({ kind: 'urgency' })}
-            className="style-6 shrink-0 border-red-200/80 bg-red-50/90 px-3 py-1.5 text-xs font-medium text-red-900"
+            onClick={() => navigateTab('adoptar')}
+            aria-label="Adopta una Mascotita Tehuacán — Ir a inicio"
+            className="flex min-w-0 items-center gap-2.5 text-left"
           >
-            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-red-700" strokeWidth={1.5} aria-hidden="true" />
-            <span>Urgencia</span>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-action text-on-action">
+              <BrandMark size={20} />
+            </span>
+            <span translate="no" className="truncate text-[14px] font-semibold tracking-[-0.02em] text-ink">
+              Adopta una Mascotita
+            </span>
           </button>
-        </div>
-      </header>
+          <span className="devand-chip font-mono text-[11px]">
+            <span className="devand-dot devand-dot--success" aria-hidden="true" />
+            <span>Demo</span>
+          </span>
+        </header>
 
-      {/* Contenido principal con respiro compacto arriba en móvil */}
-      <main
-        id="contenido-principal"
-        tabIndex={-1}
-        className="mx-auto w-full max-w-6xl flex-1 px-3.5 pb-24 pt-3.5 outline-none sm:px-6 sm:pt-6 md:pb-14"
-      >
-        {activeTab === 'adoptar' && (
-          <AdoptTab
-            pets={state.pets}
-            activeRefHandle={activeRefHandle}
-            initialPetSlug={initialPetSlug}
-            onInitialPetHandled={() => setInitialPetSlug(undefined)}
-            onSharePet={openShareForPet}
-            onGoToSleepover={() => navigateTab('red')}
-          />
-        )}
+        <main
+          id="contenido-principal"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[1320px] flex-1 px-4 pb-28 pt-2 outline-none sm:px-6 md:px-8 md:pb-16 md:pt-7"
+        >
+          {activeTab === 'adoptar' && (
+            <AdoptTab
+              pets={state.pets}
+              activeRefHandle={activeRefHandle}
+              initialPetSlug={initialPetSlug}
+              onInitialPetHandled={() => setInitialPetSlug(undefined)}
+              onSharePet={openShareForPet}
+              onGoToSleepover={() => navigateTab('red')}
+            />
+          )}
 
-        {activeTab === 'fondos' && (
-          <FundsTab
-            causes={state.causes}
-            organizations={state.organizations}
-            pledges={state.pledges}
-            ally={state.ally}
-            onDeclareVoucher={(causeId, amountMxn) => {
-              const pledge = buildVoucherPledge(state, { causeId, amountMxn });
-              dispatch({ type: 'declare_voucher', pledge });
-              return pledge;
-            }}
-            onSimulateVerifyVoucher={(pledgeId) => {
-              dispatch({
-                type: 'verify_voucher',
-                pledgeId,
-                nowIso: new Date().toISOString(),
-              });
-              showToast('Vale confirmado — meta pública y perfil actualizados', 'success');
-            }}
-            onRegisterPartner={(businessName, kind) => {
-              dispatch({
-                type: 'register_partner',
-                id: Date.now(),
-                businessName,
-                kind,
-                createdAt: new Date().toISOString(),
-              });
-              showToast('Solicitud de alianza guardada en demo', 'success');
-            }}
-          />
-        )}
+          {activeTab === 'fondos' && (
+            <FundsTab
+              causes={state.causes}
+              organizations={state.organizations}
+              pledges={state.pledges}
+              ally={state.ally}
+              onDeclareVoucher={(causeId, amountMxn) => {
+                const pledge = buildVoucherPledge(state, { causeId, amountMxn });
+                dispatch({ type: 'declare_voucher', pledge });
+                return pledge;
+              }}
+              onSimulateVerifyVoucher={(pledgeId) => {
+                dispatch({
+                  type: 'verify_voucher',
+                  pledgeId,
+                  nowIso: new Date().toISOString(),
+                });
+                showToast('Vale confirmado — meta pública y perfil actualizados', 'success');
+              }}
+              onRegisterPartner={(businessName, kind) => {
+                dispatch({
+                  type: 'register_partner',
+                  id: Date.now(),
+                  businessName,
+                  kind,
+                  createdAt: new Date().toISOString(),
+                });
+                showToast('Solicitud de alianza guardada en demo', 'success');
+              }}
+            />
+          )}
 
-        {activeTab === 'red' && (
-          <NetworkTab
-            organizations={state.organizations}
-            campaigns={state.campaigns}
-            onUpdateShelterCapacity={(orgId, capacityStatus) => {
-              dispatch({ type: 'update_shelter_capacity', orgId, capacityStatus });
-              showToast('Semáforo de cupo actualizado', 'info');
-            }}
-            onSubmitFoster={(name, mode, zone) => {
-              dispatch({
-                type: 'submit_foster',
-                id: Date.now(),
-                name,
-                mode,
-                zone,
-                createdAt: new Date().toISOString(),
-              });
-              showToast('Registro de acogida guardado en demo', 'success');
-            }}
-            onGoToFunds={() => navigateTab('fondos')}
-            onGoToAdopt={() => navigateTab('adoptar')}
-          />
-        )}
+          {activeTab === 'red' && (
+            <NetworkTab
+              organizations={state.organizations}
+              campaigns={state.campaigns}
+              resolvedScheme={resolvedScheme}
+              onUpdateShelterCapacity={(orgId, capacityStatus) => {
+                dispatch({ type: 'update_shelter_capacity', orgId, capacityStatus });
+                showToast('Semáforo de cupo actualizado', 'info');
+              }}
+              onSubmitFoster={(name, mode, zone) => {
+                dispatch({
+                  type: 'submit_foster',
+                  id: Date.now(),
+                  name,
+                  mode,
+                  zone,
+                  createdAt: new Date().toISOString(),
+                });
+                showToast('Registro de acogida guardado en demo', 'success');
+              }}
+              onGoToFunds={() => navigateTab('fondos')}
+              onGoToAdopt={() => navigateTab('adoptar')}
+            />
+          )}
 
-        {activeTab === 'comunidad' && (
-          <CommunityTab
-            ally={state.ally}
-            pets={state.pets}
-            adoptedStories={state.adoptedStories}
-            refVisits={state.refVisits}
-            vaccineCard={state.vaccineCard}
-            onUpdateAlly={(patch) => dispatch({ type: 'update_ally', patch })}
-            onSharePet={openShareForPet}
-            onAddVaccineEntry={(entry) => {
-              dispatch({
-                type: 'add_vaccine_entry',
-                entry: { ...entry, id: `vac-${Date.now()}` },
-              });
-              showToast('Recordatorio agregado a tu cartilla local', 'success');
-            }}
-            onRemoveVaccineEntry={handleRemoveVaccineEntry}
-          />
-        )}
+          {activeTab === 'comunidad' && (
+            <CommunityTab
+              ally={state.ally}
+              pets={state.pets}
+              adoptedStories={state.adoptedStories}
+              refVisits={state.refVisits}
+              vaccineCard={state.vaccineCard}
+              onUpdateAlly={(patch) => dispatch({ type: 'update_ally', patch })}
+              onSharePet={openShareForPet}
+              onAddVaccineEntry={(entry) => {
+                dispatch({
+                  type: 'add_vaccine_entry',
+                  entry: { ...entry, id: `vac-${Date.now()}` },
+                });
+                showToast('Recordatorio agregado a tu cartilla local', 'success');
+              }}
+              onRemoveVaccineEntry={handleRemoveVaccineEntry}
+            />
+          )}
 
-        {activeTab === 'estudio' && (
-          <StudioInfoTab
-            pets={state.pets}
-            onPublishDemoPet={(pet) => {
-              dispatch({
-                type: 'publish_demo_pet',
-                pet,
-                id: Date.now(),
-                listedAt: new Date().toISOString(),
-              });
-              showToast(`${pet.name} se publicó en el catálogo demo`, 'success');
-            }}
-            onUpdatePetStatus={(petId, status) => {
-              dispatch({
-                type: 'update_pet_status',
-                petId,
-                status,
-                nowIso: new Date().toISOString(),
-              });
-              showToast('Estatus actualizado al instante', 'info');
-            }}
-            onSharePet={openShareForPet}
-            onSubmitCitizenPet={(petName, zone) => {
-              dispatch({
-                type: 'submit_citizen_pet',
-                id: Date.now(),
-                petName,
-                zone,
-                createdAt: new Date().toISOString(),
-              });
-              showToast('Caso enviado a bandeja de revisión demo', 'success');
-            }}
-            onResetDemo={() => {
-              dispatch({ type: 'reset_demo' });
-              showToast('Datos de demostración restablecidos', 'info');
-            }}
-          />
-        )}
-      </main>
+          {activeTab === 'estudio' && (
+            <StudioInfoTab
+              pets={state.pets}
+              onPublishDemoPet={(pet) => {
+                dispatch({
+                  type: 'publish_demo_pet',
+                  pet,
+                  id: Date.now(),
+                  listedAt: new Date().toISOString(),
+                });
+                showToast(`${pet.name} se publicó en el catálogo demo`, 'success');
+              }}
+              onUpdatePetStatus={(petId, status) => {
+                dispatch({
+                  type: 'update_pet_status',
+                  petId,
+                  status,
+                  nowIso: new Date().toISOString(),
+                });
+                showToast('Estatus actualizado al instante', 'info');
+              }}
+              onSharePet={openShareForPet}
+              onSubmitCitizenPet={(petName, zone) => {
+                dispatch({
+                  type: 'submit_citizen_pet',
+                  id: Date.now(),
+                  petName,
+                  zone,
+                  createdAt: new Date().toISOString(),
+                });
+                showToast('Caso enviado a bandeja de revisión demo', 'success');
+              }}
+              onResetDemo={() => {
+                dispatch({ type: 'reset_demo' });
+                showToast('Datos de demostración restablecidos', 'info');
+              }}
+            />
+          )}
+        </main>
 
-      {/* Pie sobrio en escritorio */}
-      <footer className="hidden border-t border-black/8 bg-white py-5 text-xs text-ink-muted md:block">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-6">
-          <span>Adopta una Mascotita · Tehuacán — Proyecto ciudadano independiente y apartidista</span>
-          <span>Cero custodia en cuenta personal (SAT) · Sin subida de INE (LFPDPPP 2025 / SABG)</span>
-        </div>
-      </footer>
+        {/* Pie silencioso en escritorio con indicador discreto de estado Demo Fase 0 (sin tapar contenido) */}
+        <footer className="hidden border-t border-line-pane px-8 py-4 text-xs text-ink-muted md:block">
+          <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="devand-chip font-mono text-[11px]">
+                <span className="devand-dot devand-dot--success" aria-hidden="true" />
+                <span>Demo Fase 0 · </span>
+                <span translate="no" className="text-ink">
+                  @adoptaunamascotita_th
+                </span>
+              </span>
+              <span>Proyecto ciudadano independiente y apartidista</span>
+            </div>
+            <span>Cero custodia en cuenta personal (SAT) · Sin subida de INE (LFPDPPP 2025 / SABG)</span>
+          </div>
+        </footer>
+      </div>
 
-      {/* Barra inferior móvil con safe-area-inset-bottom */}
-      <nav
-        aria-label="Navegación móvil"
-        className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-black/10 bg-white/95 backdrop-blur-xs md:hidden"
-      >
-        <div className="grid grid-cols-5">
-          {NAV_ITEMS.map(({ id, shortLabel, icon: Icon }) => {
+      {/* Dock Píldora Flotante Móvil + Orbes de Acción (1:1 tasks.devand.net) */}
+      <div className="devand-mobile-dock-bar">
+        <nav aria-label="Navegación móvil" className="devand-mobile-dock">
+          {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
             const current = activeTab === id;
             return (
               <button
                 key={id}
                 type="button"
+                aria-label={label}
                 aria-current={current ? 'page' : undefined}
                 onClick={() => navigateTab(id)}
-                className={`mobile-nav-btn relative flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 py-2 text-[11px] font-medium transition-colors duration-150 ${
-                  current ? 'text-ink' : 'text-ink-muted'
-                }`}
+                className="devand-dock-item"
               >
-                {current && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-brand-ink"
-                  />
-                )}
-                <Icon
-                  className={`h-[18px] w-[18px] ${current ? 'text-brand-ink' : 'text-ink-muted'}`}
-                  strokeWidth={current ? 1.9 : 1.5}
-                  aria-hidden="true"
-                />
-                <span>{shortLabel}</span>
+                <Icon className="h-[19px] w-[19px] shrink-0" strokeWidth={current ? 2 : 1.6} aria-hidden="true" />
               </button>
             );
           })}
-        </div>
-      </nav>
+        </nav>
 
-      {/* Modales globales nativos (<dialog> + hoja inferior móvil en devand-ui) */}
+        <button
+          type="button"
+          aria-label="Ruta de urgencia animal"
+          onClick={() => setModal({ kind: 'urgency' })}
+          className="devand-dock-fab devand-dock-fab--glass"
+        >
+          <AlertTriangle className="h-[18px] w-[18px]" strokeWidth={1.7} aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          aria-label="Apariencia y tema"
+          aria-expanded={modal.kind === 'appearance'}
+          onClick={() => setModal({ kind: 'appearance' })}
+          className="devand-dock-fab devand-dock-fab--primary"
+        >
+          <Palette className="h-[19px] w-[19px]" strokeWidth={1.7} aria-hidden="true" />
+        </button>
+      </div>
+
+      {/* Modales globales nativos (<dialog> + hoja inferior móvil devand-ui) */}
       <UrgencyModal
         open={modal.kind === 'urgency'}
         onClose={() => setModal({ kind: 'closed' })}
         organizations={state.organizations}
         onNavigateTab={navigateTab}
+      />
+
+      <AppearanceModal
+        open={modal.kind === 'appearance'}
+        onClose={() => setModal({ kind: 'closed' })}
+        appearance={appearance}
+        resolvedScheme={resolvedScheme}
+        onChangeAppearance={updateAppearance}
       />
 
       <ShareCardModal

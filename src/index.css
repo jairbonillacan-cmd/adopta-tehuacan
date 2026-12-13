@@ -1,11 +1,12 @@
-/* Deterministic CSS Cascade Layers: Tailwind utilities always compose cleanly over devand-ui */
+/* Deterministic CSS Cascade Layers: Tailwind utilities compose cleanly over devand-ui */
 @layer reset, theme, base, tokens, themes, atomic, presets, motion, nav, components, showcase, utilities;
 
-@import "@fontsource/plus-jakarta-sans/400.css";
-@import "@fontsource/plus-jakarta-sans/500.css";
-@import "@fontsource/plus-jakarta-sans/600.css";
-@import "@fontsource/caveat/600.css";
-@import "@fontsource/caveat/700.css";
+@import "@fontsource/dm-sans/latin-400.css";
+@import "@fontsource/dm-sans/latin-500.css";
+@import "@fontsource/dm-sans/latin-600.css";
+@import "@fontsource/geist-mono/latin-400.css";
+@import "@fontsource/geist-mono/latin-500.css";
+@import "@fontsource/caveat/latin-700.css";
 @import "tailwindcss";
 
 /* devand-ui modular layers (without reset.css because Tailwind v4 Preflight is active) */
@@ -16,113 +17,257 @@
 @import "./vendor/devand-ui/css/07-components-audited.css";
 @import "./vendor/devand-ui/css/08-components-new.css";
 
-@theme {
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+@theme inline {
+  --font-sans: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-display: "Caveat", cursive;
-  --color-paper: #FFF9F5;
-  --color-surface: #FFFFFF;
-  --color-peach-50: #FFF3E8;
-  --color-peach-100: #FCEADB;
-  --color-peach-200: #F4D2B5;
-  --color-brand: #F58220;
-  --color-brand-ink: #B54F00;
-  --color-ink: #1C1917;
-  --color-ink-secondary: #4C4641;
-  --color-ink-muted: #6E6660;
-  --color-hairline: rgba(28, 25, 23, 0.08);
+
+  /* Semantic tokens mapped live to devand-ui Light / OLED Dark + Palettes */
+  --color-canvas: var(--bg-canvas);
+  --color-pane: var(--bg-surface-lowest);
+  --color-surface-low: var(--bg-surface-low);
+  --color-surface: var(--bg-surface);
+  --color-surface-subtle: var(--bg-surface-subtle);
+  --color-surface-high: var(--bg-surface-high);
+  --color-surface-highest: var(--bg-surface-highest);
+
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+
+  --color-line-pane: var(--border-pane);
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+
+  --color-action: var(--action-primary);
+  --color-action-hover: var(--action-primary-hover);
+  --color-on-action: var(--on-action-primary);
+
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+
+  --color-status-success: var(--status-success);
+  --color-status-warning: var(--status-warning);
+  --color-status-danger: var(--status-danger);
 }
 
 /* ==========================================================================
-   Brand Theme: Adopta una Mascotita · Tehuacán (Warm Paper Ramp for devand-ui)
-   Overrides devand-ui Material/Stepbro tokens to the real @adoptaunamascotita_th
-   palette while keeping WCAG AA contrast (>= 4.5:1) across every surface.
+   devand-ui / tasks.devand.net Semantic Token Architecture
+   Pure OLED Dark (#000000) + Crisp Paper Light (#fbf9fc) + 6 Curated Palettes
    ========================================================================== */
 @layer themes {
-  :root,
-  :root[data-theme="adopta-tehuacan"] {
+  :root {
+    color-scheme: light dark;
+
+    --app-main-font: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --app-main-font-name: "DM Sans", system-ui, sans-serif;
+    --app-editor-font: "DM Sans", system-ui, sans-serif;
+    --app-mono-font: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* Exact devand-ui / tasks.devand.net radii & motion */
+    --radius-xs: 6px;
+    --radius-sm: 10px;
+    --radius-control: 12px;
+    --radius-input: 16px;
+    --radius-subcard: 16px;
+    --radius-card: 24px;
+    --radius-surface: 28px;
+    --radius-modal: 32px;
+    --radius-pill: 9999px;
+
+    --devand-orb-size: 52px;
+    --ease-orb-morph: cubic-bezier(0.38, 0.49, 0, 1.5);
+    --ease-button-rebound: cubic-bezier(0.37, 1.42, 0.37, 1);
+    --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Neutral surface ramp: Crisp Paper Light <-> Pure OLED Black Dark */
+    --bg-canvas: light-dark(#fbf9fc, #000000);
+    --bg-surface-lowest: light-dark(#ffffff, #0a0a0b);
+    --bg-surface-low: light-dark(#f6f4f8, #101012);
+    --bg-surface: light-dark(#ffffff, #141416);
+    --bg-surface-subtle: light-dark(#efedf2, #17171a);
+    --bg-surface-high: light-dark(#e7e5eb, #202022);
+    --bg-surface-hover: light-dark(#e0dde5, #252528);
+    --bg-surface-highest: light-dark(#d8d5de, #28282b);
+
+    /* Three disciplined text roles (WCAG AA >= 4.5:1 everywhere) */
+    --text-primary: light-dark(#1b1b1e, #e4e2e5);
+    --text-secondary: light-dark(#4a4c54, #a8aab2);
+    --text-muted: light-dark(#5f616a, #84868f);
+
+    /* Whisper hairlines (no loud borders, no heavy dark shadows) */
+    --border-pane: light-dark(#e7e5ea, #17171a);
+    --border-subtle: light-dark(rgba(27, 27, 30, 0.085), rgba(255, 255, 255, 0.08));
+    --border-strong: light-dark(rgba(27, 27, 30, 0.16), rgba(255, 255, 255, 0.15));
+
+    /* Monochrome primary action pill (tasks.devand.net signature) */
+    --action-primary: light-dark(#141416, #ffffff);
+    --action-primary-hover: light-dark(#2a2a2e, #e6e6ea);
+    --on-action-primary: light-dark(#ffffff, #000000);
+
+    /* Shadows: gentle ambient on light, clean dark elevation on floating elements only */
+    --shadow-card: light-dark(0 1px 2px rgba(20, 20, 22, 0.04), none);
+    --shadow-floating: light-dark(
+      0 14px 36px rgba(20, 20, 22, 0.12),
+      0 16px 40px rgba(0, 0, 0, 0.76)
+    );
+    --shadow-pill: light-dark(
+      0 10px 28px rgba(20, 20, 22, 0.12),
+      0 10px 32px rgba(0, 0, 0, 0.72)
+    );
+
+    /* Semantic status roles (used for 6px dots & subtle semantics, never neon washes) */
+    --status-success: light-dark(#15803d, #4ade80);
+    --status-warning: light-dark(#a16207, #facc15);
+    --status-danger: light-dark(#b91c1c, #f87171);
+
+    /* Default Palette: Cedar / Terracota Tehuacán (matches @adoptaunamascotita_th) */
+    --accent: light-dark(#b8470f, #e07a47);
+    --accent-hover: light-dark(#9a3a0b, #ea8e5f);
+    --on-accent: light-dark(#ffffff, #0a0a0b);
+    --accent-soft: color-mix(in oklab, var(--accent) 14%, transparent);
+    --ambient-a: color-mix(in oklab, var(--accent) 18%, transparent);
+    --ambient-b: color-mix(in oklab, var(--accent) 8%, transparent);
+
+    /* Sync devand-ui native Material/Stepbro tokens with our semantic ramp */
+    --md-sys-color-neutral-background: 251, 249, 252;
+    --md-sys-color-neutral-on-background: 27, 27, 30;
+    --md-sys-color-background: var(--bg-canvas);
+    --md-sys-color-on-background: var(--text-primary);
+    --md-sys-color-surface: var(--bg-canvas);
+    --md-sys-color-surface-dim: var(--bg-surface-high);
+    --md-sys-color-surface-bright: var(--bg-surface-lowest);
+    --md-sys-color-surface-container-lowest: var(--bg-surface-lowest);
+    --md-sys-color-surface-container-low: var(--bg-surface-low);
+    --md-sys-color-surface-container: var(--bg-surface-subtle);
+    --md-sys-color-surface-container-high: var(--bg-surface-high);
+    --md-sys-color-surface-container-highest: var(--bg-surface-highest);
+    --md-sys-color-on-surface: var(--text-primary);
+    --md-sys-color-surface-variant: var(--bg-surface-subtle);
+    --md-sys-color-on-surface-variant: var(--text-secondary);
+    --md-sys-color-inverse-surface: var(--action-primary);
+    --md-sys-color-inverse-on-surface: var(--on-action-primary);
+    --md-sys-color-outline: var(--text-muted);
+    --md-sys-color-outline-variant: var(--border-strong);
+
+    --md-sys-color-primary: var(--accent);
+    --md-sys-color-on-primary: var(--on-accent);
+    --md-sys-color-primary-container: var(--action-primary);
+    --md-sys-color-on-primary-container: var(--on-action-primary);
+    --md-sys-color-secondary: var(--text-secondary);
+    --md-sys-color-on-secondary: var(--on-action-primary);
+    --md-sys-color-secondary-container: var(--bg-surface-subtle);
+    --md-sys-color-on-secondary-container: var(--text-primary);
+    --md-sys-color-tertiary: var(--accent);
+    --md-sys-color-on-tertiary: var(--on-accent);
+    --md-sys-color-tertiary-container: var(--accent);
+    --md-sys-color-on-tertiary-container: var(--on-accent);
+
+    --md-sys-color-error: var(--status-danger);
+    --md-sys-color-on-error: #ffffff;
+    --md-sys-color-error-container: light-dark(#fee2e2, #451014);
+    --md-sys-color-on-error-container: light-dark(#7f1d1d, #fecaca);
+    --md-sys-color-success: var(--status-success);
+    --md-sys-color-alert: var(--status-warning);
+
+    /* PrettyTabs (Segmented Pill Control 1:1 tasks.devand.net) */
+    --pretty-tabs-bg: var(--bg-surface-low);
+    --pretty-tabs-pill: var(--bg-surface);
+    --pretty-tabs-pill-radius: 9999px;
+    --pretty-tabs-color: var(--text-secondary);
+    --pretty-tabs-color-active: var(--text-primary);
+    --pretty-tabs-pill-shadow: 0 0 0 1px var(--border-strong);
+
+    /* ToastHost tokens (adapted for Light + OLED Dark) */
+    --sbt-bg: light-dark(#141416, #17171a);
+    --sbt-fg: light-dark(#fbf9fc, #e4e2e5);
+    --sbt-shadow: var(--shadow-pill), 0 0 0 1px var(--border-subtle) inset;
+    --sbt-success-bg: light-dark(#14532d, #112b1c);
+    --sbt-success-fg: light-dark(#f0fdf4, #bbf7d0);
+    --sbt-error-bg: light-dark(#7f1d1d, #3b1115);
+    --sbt-error-fg: light-dark(#fef2f2, #fecaca);
+    --sbt-warning-bg: light-dark(#713f12, #2e240c);
+    --sbt-warning-fg: light-dark(#fefce8, #fef08a);
+    --sbt-info-bg: light-dark(#141416, #17171a);
+    --sbt-info-fg: light-dark(#fbf9fc, #e4e2e5);
+    --sbt-radius: 18px;
+
+    /* Accessible scrollbar tokens (>= 3:1 contrast) */
+    --sb-scrollbar-thumb: light-dark(#8b8d96, #52545d);
+    --sb-scrollbar-track: transparent;
+    scrollbar-color: var(--sb-scrollbar-thumb) var(--sb-scrollbar-track);
+    accent-color: var(--accent);
+  }
+
+  /* Reflect manual override from <meta name="color-scheme"> or [data-scheme] (Modern Web Guidance) */
+  :root:has(> head > meta[name="color-scheme"][content="dark"]),
+  :root[data-scheme="dark"] {
+    color-scheme: dark;
+    --md-sys-color-neutral-background: 10, 10, 11;
+    --md-sys-color-neutral-on-background: 228, 226, 229;
+  }
+
+  :root:has(> head > meta[name="color-scheme"][content="light"]),
+  :root[data-scheme="light"] {
     color-scheme: light;
-    --app-main-font: var(--font-sans);
-    --app-main-font-name: var(--font-sans);
-    --app-editor-font: var(--font-sans);
+    --md-sys-color-neutral-background: 251, 249, 252;
+    --md-sys-color-neutral-on-background: 27, 27, 30;
+  }
 
-    /* Warm neutral ramp (paper, peach, charcoal) */
-    --md-sys-color-neutral-background: 255, 249, 245;
-    --md-sys-color-neutral-on-background: 28, 25, 23;
-    --md-sys-color-background: #FFF9F5;
-    --md-sys-color-on-background: #1C1917;
-    --md-sys-color-surface: #FFF9F5;
-    --md-sys-color-surface-dim: #F2E6DC;
-    --md-sys-color-surface-bright: #FFFFFF;
-    --md-sys-color-surface-container-lowest: #FFFFFF;
-    --md-sys-color-surface-container-low: #FAF1E8;
-    --md-sys-color-surface-container: #F4E7DA;
-    --md-sys-color-surface-container-high: #ECDAC9;
-    --md-sys-color-surface-container-highest: #E4CEB9;
-    --md-sys-color-on-surface: #1C1917;
-    --md-sys-color-surface-variant: #FCEADB;
-    --md-sys-color-on-surface-variant: #4C4641;
-    --md-sys-color-inverse-surface: #1C1917;
-    --md-sys-color-inverse-on-surface: #FFF9F5;
-    --md-sys-color-outline: #6E6660;
-    --md-sys-color-outline-variant: rgba(28, 25, 23, 0.12);
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-scheme="light"]):not(:has(> head > meta[name="color-scheme"][content="light"])) {
+      --md-sys-color-neutral-background: 10, 10, 11;
+      --md-sys-color-neutral-on-background: 228, 226, 229;
+    }
+  }
 
-    /* Primary = high-contrast warm charcoal for reliable AA buttons; accent = brand orange */
-    --md-sys-color-primary: #B54F00;
-    --md-sys-color-on-primary: #FFFFFF;
-    --md-sys-color-primary-container: #1C1917;
-    --md-sys-color-on-primary-container: #FFFFFF;
-    --md-sys-color-secondary: #B54F00;
-    --md-sys-color-on-secondary: #FFFFFF;
-    --md-sys-color-secondary-container: #FCEADB;
-    --md-sys-color-on-secondary-container: #1C1917;
-    --md-sys-color-tertiary: #F58220;
-    --md-sys-color-on-tertiary: #1C1917;
-    --md-sys-color-tertiary-container: #FFF3E8;
-    --md-sys-color-on-tertiary-container: #7C3400;
-
-    --md-sys-color-error: #B91C1C;
-    --md-sys-color-on-error: #FFFFFF;
-    --md-sys-color-error-container: #FEF2F2;
-    --md-sys-color-on-error-container: #7F1D1D;
-    --md-sys-color-success: #15803D;
-    --md-sys-color-alert: #9A5500;
-
-    /* PrettyTabs brand mapping */
-    --pretty-tabs-bg: #F4E7DA;
-    --pretty-tabs-pill: #FFFFFF;
-    --pretty-tabs-pill-radius: 999px;
-    --pretty-tabs-color: #57504A;
-    --pretty-tabs-color-active: #1C1917;
-    --pretty-tabs-pill-shadow: 0 0 0 1px rgba(28, 25, 23, 0.06), 0 1px 2px rgba(28, 25, 23, 0.06);
-
-    /* devand-ui ToastHost tokens (warm light contrast) */
-    --sbt-bg: #1C1917;
-    --sbt-fg: #FFF9F5;
-    --sbt-shadow: 0 10px 28px rgba(28, 25, 23, 0.18), 0 0 0 1px rgba(28, 25, 23, 0.08);
-    --sbt-success-bg: #14532D;
-    --sbt-success-fg: #F0FDF4;
-    --sbt-error-bg: #991B1B;
-    --sbt-error-fg: #FEF2F2;
-    --sbt-warning-bg: #78350F;
-    --sbt-warning-fg: #FFFBEB;
-    --sbt-radius: 16px;
+  /* Curated devand-ui Accent Palettes (all verified >= 4.5:1 AA contrast) */
+  :root[data-palette="cedar"] {
+    --accent: light-dark(#b8470f, #e07a47);
+    --accent-hover: light-dark(#9a3a0b, #ea8e5f);
+    --on-accent: light-dark(#ffffff, #0a0a0b);
+  }
+  :root[data-palette="oled"] {
+    --accent: light-dark(#7c32ba, #b46df0);
+    --accent-hover: light-dark(#67279e, #c58af5);
+    --on-accent: light-dark(#ffffff, #0a0a0b);
+  }
+  :root[data-palette="graphite"] {
+    --accent: light-dark(#27272a, #d4d6dc);
+    --accent-hover: light-dark(#18181b, #e4e6ec);
+    --on-accent: light-dark(#ffffff, #0a0a0b);
+  }
+  :root[data-palette="emerald"] {
+    --accent: light-dark(#0e7440, #43c77a);
+    --accent-hover: light-dark(#0b5d33, #5fd68f);
+    --on-accent: light-dark(#ffffff, #0a0a0b);
+  }
+  :root[data-palette="cobalt"] {
+    --accent: light-dark(#1d56c4, #609bff);
+    --accent-hover: light-dark(#16449e, #7eb0ff);
+    --on-accent: light-dark(#ffffff, #0a0a0b);
+  }
+  :root[data-palette="rose"] {
+    --accent: light-dark(#b8286b, #ee7db5);
+    --accent-hover: light-dark(#991f58, #f395c4);
+    --on-accent: light-dark(#ffffff, #0a0a0b);
   }
 }
 
 /* ==========================================================================
-   Mobile-Native + Typography + Accessibility + Emil Kowalski Motion Craft
+   Base Typography, Accessibility, Mobile-Native Hygiene
    ========================================================================== */
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
-    background-color: var(--color-paper);
-    color: var(--color-ink);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
     font-family: var(--font-sans);
-    scroll-padding-top: 76px;
+    scroll-padding-top: 24px;
   }
 
-  /* Keep pull-to-refresh natural on touch phones; suppress overscroll bounce on desktop fine pointers */
   @media (pointer: fine) {
     html {
       overscroll-behavior-y: none;
@@ -132,17 +277,17 @@
   body {
     margin: 0;
     min-height: 100dvh;
-    background-color: var(--color-paper);
-    color: var(--color-ink);
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-size: 15px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
   }
 
-  /* Modern Web Guidance: improve-text-layout-and-legibility */
   h1, h2, h3 {
     text-wrap: balance;
-    scroll-margin-top: 76px;
+    scroll-margin-top: 24px;
   }
 
   p, li {
@@ -156,17 +301,15 @@
     font-size: max(1rem, 1em);
   }
 
-  /* Explicit surface/ink on native selects (prevents Windows dark-mode glitches) */
   select {
-    background-color: var(--md-sys-color-surface-container-lowest);
-    color: var(--color-ink);
+    background-color: var(--bg-surface-low);
+    color: var(--text-primary);
   }
 
-  /* Non-intrusive post-interaction validation highlight (Modern Web Guidance: forms) */
   :is(input, textarea, select):user-invalid,
   :is(input, textarea, select)[aria-invalid="true"] {
-    border-color: var(--md-sys-color-error);
-    box-shadow: 0 0 0 1px var(--md-sys-color-error);
+    border-color: var(--status-danger);
+    box-shadow: 0 0 0 1.5px var(--status-danger) inset;
   }
 
   button,
@@ -188,54 +331,47 @@
   }
 
   :is(button, a, summary, input, textarea, select, [tabindex]):focus-visible {
-    outline: 2px solid var(--color-brand-ink);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 }
 
+/* ==========================================================================
+   devand-ui / tasks.devand.net Shell, Surfaces, Controls & Motion
+   ========================================================================== */
 @layer components {
-  /* WCAG 2.4.1 Skip Link for keyboard & screen reader users */
+  /* WCAG 2.4.1 Skip Link */
   .skip-link {
     position: fixed;
     inset-block-start: -100%;
-    inset-inline-start: 12px;
-    z-index: 60;
-    border-radius: 12px;
-    background: var(--color-ink);
-    color: #FFFFFF;
-    padding: 10px 14px;
+    inset-inline-start: 16px;
+    z-index: 80;
+    border-radius: 9999px;
+    background: var(--action-primary);
+    color: var(--on-action-primary);
+    padding: 10px 16px;
     font-size: 13px;
     font-weight: 500;
     text-decoration: none;
-    box-shadow: 0 8px 24px rgba(28, 25, 23, 0.24);
+    box-shadow: var(--shadow-pill);
   }
   .skip-link:focus-visible {
-    inset-block-start: 12px;
+    inset-block-start: 16px;
   }
 
-  /* Keep focus ring completely inside full-bleed fixed bottom mobile navigation */
-  .mobile-nav-btn:focus-visible {
-    outline-offset: -3px;
-    border-radius: 8px;
-  }
-
-  /* Safe areas for installed PWA & mobile notch/home bar */
   .safe-top {
     padding-top: env(safe-area-inset-top, 0px);
   }
-
   .safe-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
-  /* WebView IG/FB long-press save image helper (ADR-006) */
   .webview-save-img {
     -webkit-touch-callout: default;
     user-select: auto;
     -webkit-user-select: auto;
   }
 
-  /* Horizontal native snap carousel with edge breathing room */
   .snap-track {
     scroll-snap-type: x proximity;
     -webkit-overflow-scrolling: touch;
@@ -248,10 +384,624 @@
     scroll-snap-align: start;
   }
 
-  /* Tactile choice card / pressable control (Emil Kowalski: composite-only press + fine-pointer hover) */
+  /* ---------- App Shell: Desktop Orb Rail / Classic Sidebar + Main Canvas ---------- */
+  .devand-shell {
+    display: flex;
+    min-height: 100dvh;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  .devand-rail {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .devand-rail {
+      position: sticky;
+      inset-block-start: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      inline-size: 80px;
+      block-size: 100dvh;
+      padding: 16px 10px;
+      background: var(--bg-surface-lowest);
+      border-inline-end: 1px solid var(--border-pane);
+      z-index: 30;
+    }
+
+    .devand-rail--classic {
+      inline-size: 244px;
+      align-items: stretch;
+      padding: 16px 14px;
+    }
+  }
+
+  /* Brand tile (52x52px high-contrast squircle, 1:1 tasks.devand.net) */
+  .devand-brand-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--devand-orb-size);
+    block-size: var(--devand-orb-size);
+    border-radius: 14px;
+    background: var(--action-primary);
+    color: var(--on-action-primary);
+    border: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+      transform calc(150ms * var(--motion-scale, 1)) var(--ease-ui),
+      opacity calc(150ms * var(--motion-scale, 1)) ease;
+  }
+  .devand-brand-tile:active {
+    transform: scale(0.95);
+  }
+
+  /* Morphing Nav Orbs (52x52 circle -> 18px hover -> 14px active squircle) */
+  .devand-orb-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--devand-orb-size);
+    block-size: var(--devand-orb-size);
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    background: var(--bg-surface-low);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition:
+      border-radius calc(280ms * var(--motion-scale, 1)) var(--ease-orb-morph),
+      background-color calc(180ms * var(--motion-scale, 1)) ease,
+      color calc(150ms * var(--motion-scale, 1)) ease,
+      border-color calc(180ms * var(--motion-scale, 1)) ease,
+      transform calc(150ms * var(--motion-scale, 1)) var(--ease-ui);
+  }
+
+  .devand-orb-btn--sm {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+
+  .devand-orb-btn:active {
+    transform: scale(0.94);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .devand-orb-btn:hover {
+      border-radius: 18px;
+      background: var(--bg-surface-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+  }
+
+  .devand-orb-btn[aria-current="page"],
+  .devand-orb-btn[aria-expanded="true"] {
+    border-radius: 14px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: color-mix(in oklab, var(--accent) 28%, transparent);
+  }
+
+  /* Floating tooltip pill on desktop Orb Rail hover/focus */
+  .devand-orb-tooltip {
+    position: absolute;
+    inset-inline-start: calc(100% + 12px);
+    inset-block-start: 50%;
+    transform: translateY(-50%) translateX(-4px);
+    padding: 6px 12px;
+    border-radius: 9999px;
+    background: var(--action-primary);
+    color: var(--on-action-primary);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 60;
+    box-shadow: var(--shadow-pill);
+    transition:
+      opacity calc(140ms * var(--motion-scale, 1)) ease,
+      transform calc(180ms * var(--motion-scale, 1)) var(--ease-ui);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .devand-orb-btn:hover .devand-orb-tooltip,
+    .devand-orb-btn:focus-visible .devand-orb-tooltip {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+  }
+
+  /* Classic sidebar nav row (devand-ui style-1 option) */
+  .devand-classic-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    block-size: 40px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: start;
+    transition:
+      background-color calc(150ms * var(--motion-scale, 1)) ease,
+      color calc(150ms * var(--motion-scale, 1)) ease,
+      border-color calc(150ms * var(--motion-scale, 1)) ease,
+      transform calc(140ms * var(--motion-scale, 1)) var(--ease-ui);
+  }
+  .devand-classic-row:active {
+    transform: scale(0.98);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .devand-classic-row:hover {
+      background: var(--bg-surface-low);
+      color: var(--text-primary);
+    }
+  }
+  .devand-classic-row[aria-current="page"],
+  .devand-classic-row[aria-expanded="true"] {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: color-mix(in oklab, var(--accent) 24%, transparent);
+  }
+
+  /* ---------- Mobile Floating Translucent Pill Dock (1:1 tasks.devand.net) ---------- */
+  .devand-mobile-dock-bar {
+    position: fixed;
+    inset-inline: 12px;
+    inset-block-end: max(12px, env(safe-area-inset-bottom, 12px));
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  @media (min-width: 768px) {
+    .devand-mobile-dock-bar {
+      display: none;
+    }
+  }
+
+  .devand-mobile-dock {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px;
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--bg-surface) 88%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.7);
+    backdrop-filter: blur(20px) saturate(1.7);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-pill);
+  }
+
+  .devand-dock-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 44px;
+    block-size: 44px;
+    padding: 0 10px;
+    border-radius: 9999px;
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition:
+      background-color calc(180ms * var(--motion-scale, 1)) ease,
+      color calc(150ms * var(--motion-scale, 1)) ease,
+      transform calc(150ms * var(--motion-scale, 1)) var(--ease-ui),
+      padding calc(240ms * var(--motion-scale, 1)) var(--ease-ui);
+  }
+
+  .devand-dock-item:active {
+    transform: scale(0.94);
+  }
+
+  .devand-dock-item[aria-current="page"] {
+    background: var(--accent);
+    color: var(--on-accent);
+    padding: 0 16px;
+  }
+
+  .devand-dock-fab {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 46px;
+    block-size: 46px;
+    border-radius: 9999px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+      transform calc(150ms * var(--motion-scale, 1)) var(--ease-ui),
+      background-color calc(150ms * var(--motion-scale, 1)) ease;
+  }
+
+  .devand-dock-fab:active {
+    transform: scale(0.93);
+  }
+
+  .devand-dock-fab--glass {
+    background: color-mix(in oklab, var(--bg-surface) 88%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.7);
+    backdrop-filter: blur(20px) saturate(1.7);
+    border: 1px solid var(--border-strong);
+    color: var(--status-danger);
+    box-shadow: var(--shadow-pill);
+  }
+
+  .devand-dock-fab--primary {
+    inline-size: 50px;
+    block-size: 50px;
+    border: 0;
+    background: var(--action-primary);
+    color: var(--on-action-primary);
+    box-shadow: var(--shadow-pill);
+  }
+
+  /* ---------- Surface Hierarchy (Panes, Cards, Subcards, Ambient Hero) ---------- */
+  .devand-pane {
+    background: var(--bg-surface-lowest);
+    border: 1px solid var(--border-pane);
+    border-radius: var(--radius-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .devand-card {
+    background: var(--bg-surface-low);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  :root[data-theme="light"] .devand-card {
+    background: var(--bg-surface);
+    border-color: var(--border-pane);
+  }
+
+  .devand-subcard {
+    background: var(--bg-surface-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-subcard);
+  }
+
+  .devand-ambient-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--bg-surface-lowest);
+    border: 1px solid var(--border-pane);
+    border-radius: var(--radius-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .devand-ambient-card::before {
+    content: "";
+    position: absolute;
+    inset-block-start: -45%;
+    inset-inline-end: -15%;
+    inline-size: 360px;
+    block-size: 280px;
+    border-radius: 9999px;
+    background: radial-gradient(circle, var(--ambient-a) 0%, var(--ambient-b) 45%, transparent 72%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .devand-ambient-card > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---------- Signature Pill Buttons & Icon Orbs ---------- */
+  .devand-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-block-size: 40px;
+    padding: 0 18px;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition:
+      transform calc(140ms * var(--motion-scale, 1)) var(--ease-ui),
+      background-color calc(150ms * var(--motion-scale, 1)) ease,
+      border-color calc(150ms * var(--motion-scale, 1)) ease,
+      color calc(150ms * var(--motion-scale, 1)) ease;
+  }
+
+  .devand-btn:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  .devand-btn--sm {
+    min-block-size: 36px;
+    padding: 0 14px;
+    font-size: 13px;
+    gap: 6px;
+  }
+
+  .devand-btn--primary {
+    background: var(--action-primary);
+    color: var(--on-action-primary);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .devand-btn--primary:hover:not(:disabled) {
+      background: var(--action-primary-hover);
+    }
+  }
+
+  .devand-btn--secondary {
+    background: var(--bg-surface-low);
+    color: var(--text-primary);
+    border-color: var(--border-subtle);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .devand-btn--secondary:hover:not(:disabled) {
+      background: var(--bg-surface-subtle);
+      border-color: var(--border-strong);
+    }
+  }
+
+  .devand-btn--accent {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .devand-btn--accent:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+  }
+
+  .devand-btn--danger {
+    background: color-mix(in oklab, var(--status-danger) 14%, var(--bg-surface-low));
+    color: var(--status-danger);
+    border-color: color-mix(in oklab, var(--status-danger) 28%, transparent);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .devand-btn--danger:hover:not(:disabled) {
+      background: color-mix(in oklab, var(--status-danger) 22%, var(--bg-surface-low));
+    }
+  }
+
+  .devand-btn--danger-solid {
+    background: var(--status-danger);
+    color: #ffffff;
+  }
+
+  .devand-btn--icon {
+    inline-size: 40px;
+    block-size: 40px;
+    min-block-size: 40px;
+    padding: 0;
+  }
+
+  .devand-btn--icon-sm {
+    inline-size: 36px;
+    block-size: 36px;
+    min-block-size: 36px;
+    padding: 0;
+  }
+
+  /* ---------- Quiet Status Chips & Filter Pills ---------- */
+  .devand-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    background: var(--bg-surface-subtle);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .devand-chip--overlay {
+    background: color-mix(in oklab, var(--bg-surface-lowest) 86%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+  }
+
+  .devand-dot {
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 9999px;
+    flex-shrink: 0;
+  }
+  .devand-dot--success { background: var(--status-success); }
+  .devand-dot--warning { background: var(--status-warning); }
+  .devand-dot--danger { background: var(--status-danger); }
+  .devand-dot--accent { background: var(--accent); }
+
+  /* Filter pill button (tasks.devand.net style, composite-only transitions) */
+  .devand-filter-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-block-size: 34px;
+    padding: 0 13px;
+    border-radius: 9999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-low);
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform calc(140ms * var(--motion-scale, 1)) var(--ease-ui),
+      background-color calc(150ms * var(--motion-scale, 1)) ease,
+      border-color calc(150ms * var(--motion-scale, 1)) ease,
+      color calc(150ms * var(--motion-scale, 1)) ease;
+  }
+
+  .devand-filter-pill:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .devand-filter-pill:hover:not([aria-pressed="true"]) {
+      background: var(--bg-surface-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+  }
+
+  .devand-filter-pill[aria-pressed="true"] {
+    background: var(--action-primary);
+    color: var(--on-action-primary);
+    border-color: transparent;
+  }
+
+  /* ---------- Inputs (16px radius, whisper hairline, tasks.devand.net style) ---------- */
+  .devand-input {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 42px;
+    padding: 9px 14px;
+    border-radius: var(--radius-input);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-low);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.4;
+    transition:
+      border-color calc(150ms * var(--motion-scale, 1)) ease,
+      background-color calc(150ms * var(--motion-scale, 1)) ease;
+  }
+
+  @media (pointer: coarse) {
+    .devand-input {
+      min-block-size: 46px;
+      font-size: 16px;
+    }
+  }
+
+  .devand-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .devand-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--bg-surface-lowest);
+  }
+
+  /* Single-line native <select> aligned pixel-for-pixel with <input> across Chromium/Safari/Firefox */
+  select.devand-input {
+    display: inline-flex;
+    align-items: center;
+    inline-size: 100%;
+    block-size: 42px;
+    appearance: none;
+    -webkit-appearance: none;
+    padding-block: 0;
+    padding-inline-end: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2384868f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 15px 15px;
+    cursor: pointer;
+  }
+  select.devand-input::picker-icon {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    select.devand-input {
+      block-size: 46px;
+    }
+  }
+
+  /* Styled native file input button (Modern Web Guidance: ::file-selector-button) */
+  input[type="file"].devand-input {
+    display: flex;
+    align-items: center;
+    padding: 5px 10px 5px 6px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  input[type="file"].devand-input::file-selector-button {
+    margin-inline-end: 10px;
+    padding: 6px 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 9999px;
+    background: var(--bg-surface-subtle);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color calc(150ms * var(--motion-scale, 1)) ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    input[type="file"].devand-input::file-selector-button:hover {
+      background: var(--bg-surface-high);
+    }
+  }
+
+  /* MapLibre GL dark & light control theming */
+  .maplibregl-ctrl-group {
+    background: var(--bg-surface-lowest) !important;
+    border: 1px solid var(--border-strong) !important;
+    border-radius: 14px !important;
+    box-shadow: var(--shadow-card) !important;
+    overflow: hidden;
+  }
+  .maplibregl-ctrl-group button + button {
+    border-top-color: var(--border-subtle) !important;
+  }
+  :root[data-theme="dark"] .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+    filter: invert(0.92);
+  }
+  .maplibregl-ctrl-attrib {
+    background: color-mix(in oklab, var(--bg-surface-lowest) 88%, transparent) !important;
+    color: var(--text-muted) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 9999px !important;
+  }
+  .maplibregl-ctrl-attrib a {
+    color: var(--text-secondary) !important;
+  }
+  :root[data-theme="dark"] .maplibregl-ctrl-attrib-button {
+    filter: invert(0.9);
+  }
+
+  /* Tactile choice card (Match Quiz, Visibility selector, Voucher amounts) */
   .press-card {
     transition:
-      transform calc(140ms * var(--motion-scale, 1)) var(--ease-out),
+      transform calc(140ms * var(--motion-scale, 1)) var(--ease-ui),
       background-color calc(150ms * var(--motion-scale, 1)) ease,
       border-color calc(150ms * var(--motion-scale, 1)) ease,
       color calc(150ms * var(--motion-scale, 1)) ease;
@@ -261,28 +1011,28 @@
   }
   @media (hover: hover) and (pointer: fine) {
     .press-card:hover:not(:disabled):not([data-selected="true"]) {
-      border-color: rgba(28, 25, 23, 0.22);
-      background-color: var(--color-peach-50);
+      border-color: var(--border-strong);
+      background-color: var(--bg-surface-subtle);
     }
   }
 
-  /* Pet photo trigger button with subtle composite zoom on fine pointers */
+  /* Pet photo trigger button with nested radius (outer 24px - 10px pad = 14px) */
   .photo-trigger {
     display: block;
     width: 100%;
     padding: 0;
     border: 0;
-    background: var(--color-peach-50);
+    background: var(--bg-surface-subtle);
     cursor: pointer;
     overflow: hidden;
-    border-radius: 12px;
-    transition: transform calc(140ms * var(--motion-scale, 1)) var(--ease-out);
+    border-radius: 15px;
+    transition: transform calc(140ms * var(--motion-scale, 1)) var(--ease-ui);
   }
   .photo-trigger:active {
     transform: scale(0.985);
   }
   .photo-trigger img {
-    transition: transform calc(240ms * var(--motion-scale, 1)) var(--ease-out);
+    transition: transform calc(260ms * var(--motion-scale, 1)) var(--ease-ui);
   }
   @media (hover: hover) and (pointer: fine) {
     .photo-trigger:hover img {
@@ -290,75 +1040,63 @@
     }
   }
 
-  /* Emil Kowalski: composite-only press & hover gating for devand-ui buttons */
-  :is(button, a).style-7,
-  :is(button, a).style-6,
-  :is(button, a).style-2 {
-    min-block-size: 40px;
-    transition:
-      transform calc(140ms * var(--motion-scale, 1)) var(--ease-out),
-      background-color calc(150ms * var(--motion-scale, 1)) ease,
-      color calc(140ms * var(--motion-scale, 1)) ease,
-      border-color calc(150ms * var(--motion-scale, 1)) ease;
+  /* Progress track (4px sleek devand-ui bar) */
+  .devand-progress {
+    position: relative;
+    inline-size: 100%;
+    block-size: 5px;
+    border-radius: 9999px;
+    background: var(--bg-surface-high);
+    overflow: hidden;
+  }
+  .devand-progress__bar {
+    block-size: 100%;
+    border-radius: 9999px;
+    background: var(--accent);
+    transition: inline-size calc(320ms * var(--motion-scale, 1)) var(--ease-ui);
   }
 
-  /* Never animate padding (layout!) on style-2 pills — composite-only */
-  button.style-2.rounded-full,
-  button.style-2.rounded {
-    padding: 8px 14px;
-    border-radius: 999px;
-    transition:
-      transform calc(140ms * var(--motion-scale, 1)) var(--ease-out),
-      background-color calc(150ms * var(--motion-scale, 1)) ease,
-      color calc(140ms * var(--motion-scale, 1)) ease;
+  /* PrettyTabs refinement for tasks.devand.net segmented look */
+  .pretty-tabs {
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-low);
+    padding: 3px;
   }
-  button.style-2.rounded-full:hover:not(:disabled),
-  button.style-2.rounded-full[active],
-  button.style-2.rounded:hover:not(:disabled),
-  button.style-2.rounded[active] {
-    padding: 8px 14px;
-    border-radius: 999px;
+  .pretty-tabs__indicator {
+    background: var(--bg-surface-subtle);
+    box-shadow: 0 0 0 1px var(--border-strong);
   }
-  button.style-2.rounded-full:active:not(:disabled),
-  button.style-2.rounded:active:not(:disabled) {
-    transform: scale(0.97);
+  :root[data-theme="light"] .pretty-tabs__indicator {
+    background: var(--bg-surface-lowest);
+    box-shadow: 0 0 0 1px var(--border-subtle), 0 1px 2px rgba(20, 20, 22, 0.06);
   }
 
-  /* Gate hover states strictly behind hover-capable fine pointers (mobile-native + emil-design-eng) */
-  @media (hover: none), (pointer: coarse) {
-    :is(button, a).style-7:hover:not([active]):not(.primary-container),
-    button.style-6:hover,
-    button.style-2:hover:not([active]),
-    .pretty-tabs__tab:hover,
-    details.pretty-details > summary:hover {
-      background: inherit;
-    }
-    :is(button, a).style-7.surface-container-low:hover:not([active]) {
-      background: var(--md-sys-color-surface-container-low);
-    }
-    :is(button, a).style-7.surface-container:hover:not([active]) {
-      background: var(--md-sys-color-surface-container);
-    }
-    button.style-6:hover {
-      background: var(--md-sys-color-surface-container-lowest);
-    }
+  /* PrettyDetails refinement for Light + OLED Dark */
+  details.pretty-details {
+    border-radius: 20px;
+    background: var(--bg-surface-low);
+    box-shadow: 0 0 0 1px var(--border-subtle) inset;
   }
 
-  /* Brand accent button helper built on devand-ui style-7 */
-  :is(button, a).style-7.brand-accent {
-    background: var(--color-brand-ink);
-    color: #FFFFFF;
+  /* Stepper refinement */
+  .sb-step {
+    border-radius: 9999px;
+    background: var(--bg-surface-low);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
   }
-  @media (hover: hover) and (pointer: fine) {
-    :is(button, a).style-7.brand-accent:hover:not(:disabled) {
-      background: #9B4300;
-    }
-    :is(button, a).style-7.primary-container:hover:not(:disabled) {
-      background: #2C2724;
-    }
+  .sb-step.is-current {
+    background: var(--action-primary);
+    color: var(--on-action-primary);
+    border-color: transparent;
+  }
+  .sb-step.is-done {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: color-mix(in oklab, var(--accent) 24%, transparent);
   }
 
-  /* Responsive Modal + Mobile Bottom Sheet built on devand-ui sb-dialog */
+  /* ---------- Modals & Bottom Sheets (32px desktop, 28px mobile sheet) ---------- */
   dialog.adopta-modal {
     position: fixed;
     inset: 0;
@@ -370,8 +1108,14 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--color-ink);
+    color: var(--text-primary);
     overflow: visible;
+  }
+
+  dialog.adopta-modal::backdrop {
+    background: light-dark(rgba(20, 20, 22, 0.38), rgba(0, 0, 0, 0.72));
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
   }
 
   dialog.adopta-modal.adopta-modal--wide {
@@ -380,7 +1124,7 @@
 
   dialog.adopta-modal .modal-window-container {
     inline-size: 100%;
-    border-radius: 20px;
+    border-radius: var(--radius-modal);
     overflow: hidden;
   }
 
@@ -394,11 +1138,12 @@
     gap: 0;
     overflow: hidden;
     scrollbar-gutter: auto;
-    border-radius: 20px;
-    background: var(--md-sys-color-surface-container-lowest);
+    border-radius: var(--radius-modal);
+    background: var(--bg-surface-lowest);
+    color: var(--text-primary);
     box-shadow:
-      0 0 0 1px var(--md-sys-color-outline-variant),
-      0 20px 56px rgba(28, 25, 23, 0.22);
+      0 0 0 1px var(--border-strong),
+      var(--shadow-floating);
   }
 
   @media (max-width: 639px) {
@@ -422,17 +1167,11 @@
     dialog.adopta-modal .modal-window-container,
     dialog.adopta-modal .adopta-modal__surface {
       max-block-size: 90dvh;
-      border-radius: 24px 24px 0 0;
-    }
-
-    dialog.adopta-modal .adopta-modal__surface {
-      box-shadow:
-        0 0 0 1px var(--md-sys-color-outline-variant),
-        0 -10px 36px rgba(28, 25, 23, 0.2);
+      border-radius: 28px 28px 0 0;
     }
   }
 
-  /* Choreography: subtle non-uniform entrance ONLY for initial hero cards (shrinking gaps, 0-105ms) */
+  /* Subtle non-uniform entrance ONLY for initial hero cards (shrinking gaps 0-105ms) */
   @keyframes adopta-card-rise {
     from {
       opacity: 0;
@@ -445,29 +1184,37 @@
   }
 
   .choreo-enter {
-    animation: adopta-card-rise calc(280ms * var(--motion-scale, 1)) var(--ease-out) var(--enter-delay, 0ms) both;
+    animation: adopta-card-rise calc(280ms * var(--motion-scale, 1)) var(--ease-ui) var(--enter-delay, 0ms) both;
   }
 
-  /* Quiet surface card primitive (unslop warm surface step + subtle hairline) */
-  .adopta-card {
-    background: var(--md-sys-color-surface-container-lowest);
-    border: 1px solid var(--color-hairline);
-    border-radius: 16px;
-    box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
-  }
-
-  /* Position devand-ui toast stack neatly above mobile bottom nav */
+  /* Position devand-ui toast stack neatly above mobile floating dock */
   @media (max-width: 767px) {
     .sbt-stack {
       inset-inline-start: 12px;
       inset-inline-end: 12px;
-      inset-block-end: calc(76px + env(safe-area-inset-bottom, 0px));
+      inset-block-end: calc(82px + env(safe-area-inset-bottom, 0px));
       align-items: stretch;
       max-inline-size: none;
     }
     .sbt-shell {
       max-inline-size: none;
       inline-size: 100%;
+    }
+  }
+
+  /* Windows High Contrast / Forced Colors fallback (Modern Web Guidance: color) */
+  @media (forced-colors: active) {
+    .devand-pane,
+    .devand-card,
+    .devand-subcard,
+    .devand-btn,
+    .devand-orb-btn,
+    .devand-mobile-dock {
+      border: 1px solid CanvasText;
+    }
+    .devand-orb-btn[aria-current="page"],
+    .devand-dock-item[aria-current="page"] {
+      border: 2px solid Highlight;
     }
   }
 }
@@ -479,9 +1226,11 @@
   .press-card:active,
   .photo-trigger:active,
   .photo-trigger:hover img,
-  :is(button, a).style-7:active,
-  :is(button, a).style-6:active,
-  button.style-2:active {
+  .devand-btn:active,
+  .devand-orb-btn:active,
+  .devand-dock-item:active,
+  .devand-dock-fab:active,
+  .devand-filter-pill:active {
     transform: none !important;
   }
 }

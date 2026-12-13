@@ -11,8 +11,11 @@ importers:
       '@fontsource/caveat':
         specifier: ^5.2.5
         version: 5.3.1
-      '@fontsource/plus-jakarta-sans':
-        specifier: ^5.2.5
+      '@fontsource/dm-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/geist-mono':
+        specifier: ^5.3.1
         version: 5.3.1
       lucide-react:
         specifier: ^0.511.0
@@ -559,8 +562,11 @@ packages:
   '@fontsource/caveat@5.3.1':
     resolution: {integrity: sha512-iLWolDy4/kxYfQBOOfiTDNqTCKuGon5sU29GDXPyYJbR3FZABOpjQf+FTnEFhv7yCIY6klQZ1ex6oBi3umnSsQ==}
 
-  '@fontsource/plus-jakarta-sans@5.3.1':
-    resolution: {integrity: sha512-69CJHuzGRXTqjLASkPMomwWcv/DBC34jMnQulLyag+2hjfFtcCg8MwRcCgquIVRPx99AZq3rqvKBDOu8a/WCaQ==}
+  '@fontsource/dm-sans@5.3.1':
+    resolution: {integrity: sha512-qe5M3z4+aqz7XsfqUCCNnLDnjb1K/NbejQMdgtEECgT2skQLzFpStZrJFPkNRUoNhZaejt6xba57uA+FRyEzJg==}
+
+  '@fontsource/geist-mono@5.3.1':
+    resolution: {integrity: sha512-Zln23k+Zpo++dJfjTYZ0rJ9fBmWoNBP2b2F60kkeViwTzx1J0EmpEvSMpP4IBrpxJvNTnp3AVCCjgZA4hffS5g==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2163,7 +2169,9 @@ snapshots:
 
   '@fontsource/caveat@5.3.1': {}
 
-  '@fontsource/plus-jakarta-sans@5.3.1': {}
+  '@fontsource/dm-sans@5.3.1': {}
+
+  '@fontsource/geist-mono@5.3.1': {}
 
   '@img/colour@1.1.0': {}
 

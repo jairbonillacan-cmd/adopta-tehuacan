@@ -13,16 +13,17 @@ import { SegmentedTabs } from './ui/SegmentedTabs';
 interface TehuacanMapProps {
   campaigns: MapCampaign[];
   organizations: Organization[];
+  resolvedScheme: 'light' | 'dark';
 }
 
 type LayerFilter = 'all' | 'upcoming' | 'history' | 'health';
 
 const VIEW_OPTIONS = [
-  { value: 'map', label: 'Mapa', icon: <MapIcon className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> },
-  { value: 'list', label: 'Localidades', icon: <List className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> },
+  { value: 'map', label: 'Mapa', icon: <MapIcon className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" /> },
+  { value: 'list', label: 'Localidades', icon: <List className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" /> },
 ] as const;
 
-export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
+export function TehuacanMap({ campaigns, organizations, resolvedScheme }: TehuacanMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
@@ -30,7 +31,6 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
   const [layer, setLayer] = useState<LayerFilter>('all');
   const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
   const [mapError, setMapError] = useState(false);
-  // Guardar solo la llave seleccionada y derivar el objeto completo durante el render (filosofía Lauren Tan)
   const [selectedKey, setSelectedKey] = useState<string>(
     campaigns[0] ? `camp-${campaigns[0].id}` : '',
   );
@@ -76,13 +76,19 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
     return campaigns[0] ?? null;
   })();
 
+  const mapStyleUrl =
+    resolvedScheme === 'dark'
+      ? 'https://tiles.openfreemap.org/styles/dark'
+      : 'https://tiles.openfreemap.org/styles/positron';
+
   useEffect(() => {
     if (viewMode !== 'map' || !containerRef.current) return undefined;
+    setMapError(false);
 
     try {
       const map = new maplibregl.Map({
         container: containerRef.current,
-        style: 'https://tiles.openfreemap.org/styles/positron',
+        style: mapStyleUrl,
         center: [TEHUACAN_CENTER.lng, TEHUACAN_CENTER.lat],
         zoom: 11.7,
         attributionControl: { compact: true },
@@ -104,7 +110,7 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
       setMapError(true);
       return undefined;
     }
-  }, [viewMode]);
+  }, [viewMode, mapStyleUrl]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -117,16 +123,21 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
 
+    const ringColor = resolvedScheme === 'dark' ? '#0a0a0b' : '#ffffff';
+    const upcomingColor = resolvedScheme === 'dark' ? '#4ade80' : '#15803d';
+    const historyColor = resolvedScheme === 'dark' ? '#e07a47' : '#b8470f';
+    const healthColor = resolvedScheme === 'dark' ? '#e4e2e5' : '#141416';
+
     const addPin = (lng: number, lat: number, color: string, label: string, onClick: () => void) => {
       const el = document.createElement('button');
       el.type = 'button';
       el.setAttribute('aria-label', label);
-      el.style.width = '24px';
-      el.style.height = '24px';
+      el.style.width = '22px';
+      el.style.height = '22px';
       el.style.borderRadius = '9999px';
       el.style.backgroundColor = color;
-      el.style.border = '3px solid #FFFFFF';
-      el.style.boxShadow = '0 2px 6px rgba(28,25,23,0.32)';
+      el.style.border = `3px solid ${ringColor}`;
+      el.style.boxShadow = '0 2px 8px rgba(0,0,0,0.36)';
       el.style.cursor = 'pointer';
       el.addEventListener('click', onClick);
 
@@ -135,7 +146,7 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
     };
 
     visibleCampaigns.forEach((c) => {
-      const color = c.status === 'upcoming' ? '#15803D' : '#F58220';
+      const color = c.status === 'upcoming' ? upcomingColor : historyColor;
       addPin(c.lng, c.lat, color, `${c.title} en ${c.localityName}`, () => {
         setSelectedKey(`camp-${c.id}`);
         map.flyTo({ center: [c.lng, c.lat], zoom: 13.2, duration: flyDuration });
@@ -145,19 +156,19 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
     if (layer === 'all' || layer === 'health') {
       publicGeoOrgs.forEach((org) => {
         if (typeof org.publicLat !== 'number' || typeof org.publicLng !== 'number') return;
-        addPin(org.publicLng, org.publicLat, '#1C1917', org.name, () => {
+        addPin(org.publicLng, org.publicLat, healthColor, org.name, () => {
           setSelectedKey(`org-${org.id}`);
           map.flyTo({ center: [org.publicLng!, org.publicLat!], zoom: 13.2, duration: flyDuration });
         });
       });
     }
-  }, [campaigns, organizations, layer, viewMode]);
+  }, [campaigns, organizations, layer, viewMode, resolvedScheme]);
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-4">
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div
-          className="snap-track -mx-3.5 flex items-center gap-1.5 overflow-x-auto px-3.5 pb-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+          className="snap-track -mx-4 flex items-center gap-1.5 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
           role="group"
           aria-label="Capas del mapa de Tehuacán"
         >
@@ -173,9 +184,8 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
               key={id}
               type="button"
               aria-pressed={layer === id}
-              {...(layer === id ? { active: '' } : {})}
               onClick={() => setLayer(id)}
-              className="style-2 rounded-full shrink-0 whitespace-nowrap text-xs"
+              className="devand-filter-pill shrink-0"
             >
               {label}
             </button>
@@ -193,14 +203,14 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
 
       {viewMode === 'map' ? (
         <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-3">
-          <div className="relative overflow-hidden rounded-2xl border border-black/8 bg-peach-50 lg:col-span-2">
+          <div className="relative overflow-hidden rounded-[24px] border border-line bg-surface-low lg:col-span-2">
             <div
               ref={containerRef}
               aria-label="Mapa interactivo de campañas y salud animal en Tehuacán"
               className="h-[300px] w-full sm:h-[400px]"
             />
             {mapError && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-paper/95 p-5 text-center">
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-pane/95 p-5 text-center">
                 <p className="text-sm font-medium text-ink">
                   Vista de mapa no disponible sin conexión a teselas
                 </p>
@@ -210,48 +220,48 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
                 <button
                   type="button"
                   onClick={() => setViewMode('list')}
-                  className="style-7 primary-container on-primary-container-text slim mt-3 rounded-xl"
+                  className="devand-btn devand-btn--primary devand-btn--sm mt-3"
                 >
                   Abrir vista por localidad
                 </button>
               </div>
             )}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-black/8 bg-white px-3.5 py-2 text-[11px] text-ink-muted">
+            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 border-t border-line bg-pane px-4 py-2.5 text-[11.5px] text-ink-muted">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-700" aria-hidden="true" /> Próxima
+                <span className="devand-dot devand-dot--success" aria-hidden="true" /> Próxima
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-brand" aria-hidden="true" /> Histórica
+                <span className="devand-dot devand-dot--accent" aria-hidden="true" /> Histórica
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-ink" aria-hidden="true" /> Salud / Acopio
+                <span className="h-1.5 w-1.5 rounded-full bg-ink" aria-hidden="true" /> Salud / Acopio
               </span>
-              <span className="ml-auto font-medium text-ink">Sin pines de refugios</span>
+              <span className="ml-auto font-mono text-[11px] text-ink-secondary">Sin pines de refugios</span>
             </div>
           </div>
 
-          <div className="adopta-card flex min-w-0 flex-col justify-between p-4">
+          <div className="devand-card flex min-w-0 flex-col justify-between p-4 sm:p-5">
             {selectedCampaign ? (
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span
-                    className={`shrink-0 whitespace-nowrap rounded-md px-2 py-0.5 font-medium ${
-                      selectedCampaign.status === 'upcoming'
-                        ? 'bg-emerald-50 text-emerald-800'
-                        : 'bg-peach-100 text-brand-ink'
-                    }`}
-                  >
-                    {selectedCampaign.status === 'upcoming' ? 'Próxima fecha' : 'Campaña realizada'}
+                  <span className="devand-chip text-[11px]">
+                    <span
+                      className={`devand-dot ${
+                        selectedCampaign.status === 'upcoming' ? 'devand-dot--success' : 'devand-dot--accent'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>{selectedCampaign.status === 'upcoming' ? 'Próxima fecha' : 'Campaña realizada'}</span>
                   </span>
                   <span className="min-w-0 truncate text-ink-muted">{selectedCampaign.localityName}</span>
                 </div>
-                <h3 className="break-words text-[15px] font-medium text-ink">{selectedCampaign.title}</h3>
+                <h3 className="break-words text-[16px] font-semibold text-ink">{selectedCampaign.title}</h3>
                 <p className="text-xs text-ink-muted">{selectedCampaign.organizerName}</p>
-                <p className="tabular-nums text-xs font-medium text-ink">
+                <p className="font-mono tabular-nums text-xs font-medium text-ink">
                   {formatLocalDate(selectedCampaign.startsAt, 'long')}
                 </p>
                 {selectedCampaign.petsServedCount && (
-                  <p className="tabular-nums rounded-lg bg-peach-50 px-3 py-1.5 text-xs font-medium text-brand-ink">
+                  <p className="devand-subcard font-mono tabular-nums px-3 py-2 text-xs font-medium text-accent">
                     {formatCountLabel(selectedCampaign.petsServedCount, 'mascota atendida', 'mascotas atendidas')} en esa jornada
                   </p>
                 )}
@@ -261,7 +271,7 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
                   </p>
                 )}
 
-                <div className="space-y-2 pt-1.5">
+                <div className="space-y-2 pt-2">
                   {selectedCampaign.status === 'upcoming' && (
                     <>
                       <a
@@ -274,9 +284,9 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
                         })}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="style-7 primary-container on-primary-container-text slim w-full rounded-xl"
+                        className="devand-btn devand-btn--primary devand-btn--sm w-full"
                       >
-                        <Calendar className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                        <Calendar className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                         <span>Agregar a Google Calendar</span>
                       </a>
                       <button
@@ -293,9 +303,9 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
                             selectedCampaign.slug,
                           )
                         }
-                        className="style-7 surface-container-low slim w-full rounded-xl text-ink"
+                        className="devand-btn devand-btn--secondary devand-btn--sm w-full"
                       >
-                        <Download className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                        <Download className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                         <span>Descargar .ics (Apple / Outlook)</span>
                       </button>
                     </>
@@ -304,9 +314,9 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
                     href={`https://www.google.com/maps/search/?api=1&query=${selectedCampaign.lat},${selectedCampaign.lng}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="style-6 w-full justify-center"
+                    className="devand-btn devand-btn--secondary devand-btn--sm w-full"
                   >
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                     <span>Cómo llegar en Google Maps</span>
                   </a>
                 </div>
@@ -319,43 +329,48 @@ export function TehuacanMap({ campaigns, organizations }: TehuacanMapProps) {
       ) : (
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {coverage.map((loc) => (
-            <div key={loc.localityName} className="adopta-card flex min-w-0 items-start justify-between gap-2 p-3.5">
+            <div key={loc.localityName} className="devand-card flex min-w-0 items-start justify-between gap-2 p-3.5">
               <div className="min-w-0">
                 <p className="flex items-center gap-1.5 text-sm font-medium text-ink">
-                  <MapPin className="h-3.5 w-3.5 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" strokeWidth={1.6} aria-hidden="true" />
                   <span className="truncate">{loc.localityName}</span>
                 </p>
-                <p className="tabular-nums mt-1 text-xs text-ink-muted">
+                <p className="font-mono tabular-nums mt-1 text-[11.5px] text-ink-muted">
                   {loc.daysSinceLastCampaign !== null
                     ? `Última campaña ${formatRelativeDays(loc.daysSinceLastCampaign)} (${formatCountLabel(loc.totalPetsServed, 'atendida', 'atendidas')})`
                     : 'Sin campaña registrada aún'}
                 </p>
               </div>
-              <span
-                className={`shrink-0 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-medium ${
-                  loc.upcomingCount > 0
-                    ? 'bg-emerald-50 text-emerald-800'
-                    : loc.needsAttention
-                      ? 'bg-amber-50 text-amber-900'
-                      : 'bg-paper text-ink-muted'
-                }`}
-              >
-                {loc.upcomingCount > 0 ? 'Próxima' : loc.needsAttention ? '> 6 meses' : 'Cubierta'}
+              <span className="devand-chip shrink-0 text-[11px]">
+                <span
+                  className={`devand-dot ${
+                    loc.upcomingCount > 0
+                      ? 'devand-dot--success'
+                      : loc.needsAttention
+                        ? 'devand-dot--warning'
+                        : 'devand-dot--accent'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>{loc.upcomingCount > 0 ? 'Próxima' : loc.needsAttention ? '> 6 meses' : 'Cubierta'}</span>
               </span>
             </div>
           ))}
         </div>
       )}
 
-      <div className="rounded-xl border border-peach-200 bg-peach-50 px-3.5 py-2.5 text-xs leading-relaxed text-ink-secondary">
-        <strong className="font-medium text-ink">
-          Brechas de cobertura ({formatCountLabel(gaps.length, 'localidad', 'localidades')} con +6 meses sin campaña):
-        </strong>{' '}
-        {gaps
-          .slice(0, 6)
-          .map((g) => g.localityName)
-          .join(', ')}
-        {gaps.length > 6 ? ` y ${gaps.length - 6} más.` : '.'}
+      <div className="devand-subcard flex items-start gap-2.5 px-4 py-3 text-xs leading-relaxed text-ink-secondary">
+        <span className="devand-dot devand-dot--warning mt-1.5" aria-hidden="true" />
+        <p>
+          <strong className="font-medium text-ink">
+            Brechas de cobertura ({formatCountLabel(gaps.length, 'localidad', 'localidades')} con +6 meses sin campaña):
+          </strong>{' '}
+          {gaps
+            .slice(0, 6)
+            .map((g) => g.localityName)
+            .join(', ')}
+          {gaps.length > 6 ? ` y ${gaps.length - 6} más.` : '.'}
+        </p>
       </div>
     </div>
   );

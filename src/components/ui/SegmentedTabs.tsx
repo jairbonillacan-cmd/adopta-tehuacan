@@ -4,6 +4,7 @@ import { initPrettyTabs } from '../../vendor/devand-ui/js/motion-engine.js';
 export interface SegmentedOption<T extends string> {
   value: T;
   label: string;
+  count?: number;
   icon?: ReactNode;
 }
 
@@ -17,10 +18,9 @@ interface SegmentedTabsProps<T extends string> {
 }
 
 /**
- * Selector segmentado basado en `comp.pretty-tabs` de devand-ui:
- * - Usa CSS Anchor Positioning nativo para la píldora deslizante + fallback JS `translate3d` con ResizeObserver
- * - Accesibilidad de teclado con flechas izquierda/derecha/Home/End (`role="tablist"` / `aria-selected`)
- * - Solo para controles segmentados / filtros de vista, nunca para navegación de página (Modern Web Guidance)
+ * Selector segmentado basado en `comp.pretty-tabs` de devand-ui + `tasks.devand.net`:
+ * - Píldora deslizante con CSS Anchor Positioning + fallback `translate3d`
+ * - Soporta contadores mono opcionales (como `Todas 6`, `Perros 4`, `Gatos 2`)
  */
 export function SegmentedTabs<T extends string>({
   ariaLabel,
@@ -46,7 +46,6 @@ export function SegmentedTabs<T extends string>({
     return () => cleanup();
   }, [options.length]);
 
-  // Sync fallback indicator position when controlled `value` updates externally
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -84,6 +83,17 @@ export function SegmentedTabs<T extends string>({
           >
             {opt.icon}
             <span>{opt.label}</span>
+            {typeof opt.count === 'number' && (
+              <span
+                className={`font-mono tabular-nums inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] leading-none ${
+                  selected
+                    ? 'bg-accent-soft text-accent'
+                    : 'bg-surface-high/70 text-ink-muted'
+                }`}
+              >
+                {opt.count}
+              </span>
+            )}
           </button>
         );
       })}

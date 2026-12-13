@@ -47,7 +47,6 @@ export function FundsTab({
   const [partnerName, setPartnerName] = useState('');
   const [partnerKind, setPartnerKind] = useState('Veterinaria patrocinadora en especie');
 
-  // Derivación pura durante render
   const activeCauses = causes.filter((c) => c.status === 'active');
   const completedCauses = causes.filter((c) => c.status === 'completed');
   const vets = organizations.filter((o) => o.orgType === 'vet_clinic');
@@ -75,47 +74,47 @@ export function FundsTab({
   };
 
   return (
-    <div className="space-y-6 sm:space-y-8">
-      {/* Encabezado compacto mobile-first */}
-      <section className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="max-w-2xl space-y-1">
-          <p className="text-xs font-medium text-brand-ink">
-            Modelo Cero Custodia · $0 en cuentas bancarias personales
-          </p>
-          <h1 className="text-[22px] font-medium leading-[1.15] tracking-[-0.02em] text-ink sm:text-[28px]">
-            Apoya alimento y esterilizaciones con folio directo
+    <div className="space-y-5 sm:space-y-6">
+      {/* Cabecera directa de vista */}
+      <section className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-[24px] font-semibold leading-[1.15] tracking-[-0.025em] text-ink sm:text-[28px]">
+            Fondos y vales directos
           </h1>
-          <p className="text-xs leading-relaxed text-ink-secondary sm:text-sm">
-            Cada apoyo va directo a una veterinaria aliada, en especie en punto de acopio o a una A.C. formal. Toda meta cerrada publica recibo.
+          <p className="mt-0.5 text-[13px] text-ink-muted sm:text-sm">
+            Modelo cero custodia ($0 en cuentas personales) · Pago directo en clínica, en especie o A.C. formal
           </p>
         </div>
         <button
           type="button"
           onClick={() => setModal({ kind: 'partner', saved: false })}
-          className="style-7 primary-container on-primary-container-text rounded-xl slim self-start sm:shrink-0"
+          className="devand-btn devand-btn--primary devand-btn--sm self-start sm:shrink-0"
         >
-          <Building2 className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+          <Building2 className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
           <span>Sumar clínica o negocio</span>
         </button>
       </section>
 
       {/* Cola de confirmación demo (Doble Estado Anti-Fraude) */}
       {pendingDemoPledges.length > 0 && (
-        <section className="rounded-2xl border border-amber-200 bg-amber-50/75 p-4" aria-live="polite">
-          <h2 className="text-sm font-medium text-amber-950">
-            Vales pendientes de confirmación (Doble estado anti-fraude)
-          </h2>
-          <p className="mt-0.5 text-xs text-amber-900">
+        <section className="devand-pane space-y-3 p-4 sm:p-5" aria-live="polite">
+          <div className="flex items-center gap-2">
+            <span className="devand-dot devand-dot--warning" aria-hidden="true" />
+            <h2 className="text-sm font-semibold text-ink">
+              Vales pendientes de confirmación (Doble estado anti-fraude)
+            </h2>
+          </div>
+          <p className="text-xs text-ink-secondary">
             La barra pública solo avanza cuando la veterinaria o administradora confirma el folio.
           </p>
-          <div className="mt-3 space-y-2">
+          <div className="space-y-2">
             {pendingDemoPledges.map((p) => (
               <div
                 key={p.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs"
+                className="devand-subcard flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 text-xs"
               >
-                <div className="tabular-nums min-w-0 break-words">
-                  <strong className="font-medium text-ink" translate="no">
+                <div className="font-mono tabular-nums min-w-0 break-words text-ink-secondary">
+                  <strong className="font-semibold text-ink" translate="no">
                     {p.folio}
                   </strong>{' '}
                   · {formatMxn(p.amountMxn)} MXN · Pendiente
@@ -123,7 +122,7 @@ export function FundsTab({
                 <button
                   type="button"
                   onClick={() => onSimulateVerifyVoucher(p.id)}
-                  className="style-7 slim shrink-0 rounded-lg bg-emerald-700 text-white"
+                  className="devand-btn devand-btn--primary devand-btn--sm shrink-0"
                 >
                   Simular confirmación
                 </button>
@@ -133,69 +132,71 @@ export function FundsTab({
         </section>
       )}
 
-      {/* Causas activas */}
-      <section aria-labelledby="active-causes-title" className="space-y-3">
+      {/* Panel 1: Causas activas */}
+      <section aria-labelledby="active-causes-title" className="devand-pane space-y-4 p-4 sm:p-5">
         <div className="flex items-baseline justify-between gap-2">
-          <h2 id="active-causes-title" className="text-base font-medium text-ink sm:text-lg">
+          <h2 id="active-causes-title" className="text-[16px] font-semibold tracking-[-0.015em] text-ink sm:text-[18px]">
             Causas activas en Tehuacán
           </h2>
-          <span className="tabular-nums shrink-0 whitespace-nowrap text-xs text-ink-muted">
+          <span className="devand-chip font-mono tabular-nums shrink-0 text-[11.5px]">
             {formatCountLabel(activeCauses.length, 'meta', 'metas')}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-3">
           {activeCauses.map((cause) => {
             const pct = Math.min(100, Math.round((cause.coveredAmountMxn / Math.max(1, cause.targetAmountMxn)) * 100));
             const remaining = Math.max(0, cause.targetAmountMxn - cause.coveredAmountMxn);
             const isInKind = cause.fundingChannel === 'in_kind_store';
 
             return (
-              <article key={cause.id} className="adopta-card flex min-w-0 flex-col p-4 sm:p-5">
+              <article key={cause.id} className="devand-card flex min-w-0 flex-col p-4">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="shrink-0 whitespace-nowrap rounded-md bg-peach-100 px-2 py-0.5 font-medium text-ink">
-                    {cause.causeType === 'community_cer'
-                      ? 'Vaquita de Colonia'
-                      : isInKind
-                        ? 'Entrega en especie'
-                        : 'Vale en Veterinaria'}
+                  <span className="devand-chip text-[11px]">
+                    <span className="devand-dot devand-dot--accent" aria-hidden="true" />
+                    <span>
+                      {cause.causeType === 'community_cer'
+                        ? 'Vaquita de colonia'
+                        : isInKind
+                          ? 'Entrega en especie'
+                          : 'Vale en veterinaria'}
+                    </span>
                   </span>
                   <span className="min-w-0 truncate text-ink-muted">{cause.localityName}</span>
                 </div>
 
-                <h3 className="mt-2.5 break-words text-[15px] font-medium leading-snug text-ink">
+                <h3 className="mt-3 break-words text-[15px] font-semibold leading-snug text-ink">
                   {cause.title}
                 </h3>
                 <p className="mt-0.5 truncate text-xs text-ink-muted" title={cause.providerName}>
                   Destino: {cause.providerName}
                 </p>
 
-                <div className="mt-3.5 space-y-1.5">
-                  <div className="flex items-baseline justify-between gap-2 text-sm tabular-nums">
-                    <span className="font-medium text-ink">{formatMxn(cause.coveredAmountMxn)} MXN</span>
+                <div className="mt-4 space-y-2">
+                  <div className="flex items-baseline justify-between gap-2 font-mono tabular-nums">
+                    <span className="text-[15px] font-medium text-ink">{formatMxn(cause.coveredAmountMxn)} MXN</span>
                     <span className="shrink-0 whitespace-nowrap text-xs text-ink-muted">
                       de {formatMxn(cause.targetAmountMxn)} ({pct}%)
                     </span>
                   </div>
-                  {/* devand-ui linear progress con aria-label descriptivo */}
                   <div
-                    className="sb-linear-progress"
+                    className="devand-progress"
                     role="progressbar"
                     aria-label={`Avance de ${cause.title}: ${pct}%`}
                     aria-valuenow={pct}
                     aria-valuemin={0}
                     aria-valuemax={100}
                   >
-                    <div className="sb-linear-progress__bar" style={{ inlineSize: `${pct}%` }} />
+                    <div className="devand-progress__bar" style={{ inlineSize: `${pct}%` }} />
                   </div>
-                  <p className="tabular-nums text-xs text-ink-muted">
+                  <p className="font-mono tabular-nums text-[11.5px] text-ink-muted">
                     {remaining > 0
                       ? `Faltan ${formatMxn(remaining)} MXN · ${formatCountLabel(cause.verifiedSupportersCount, 'persona sumada', 'personas sumadas')}`
                       : 'Meta cubierta — pendiente de recibo'}
                   </p>
                 </div>
 
-                <div className="mt-3.5 space-y-1 rounded-xl bg-paper p-2.5">
+                <div className="devand-subcard mt-3.5 space-y-1 p-3">
                   <p className="text-[11px] font-medium text-ink-muted">Actividad verificada</p>
                   {cause.recentPositiveActivity.slice(0, 2).map((act, i) => (
                     <p key={i} className="break-words text-xs text-ink-secondary">
@@ -209,48 +210,52 @@ export function FundsTab({
                 <button
                   type="button"
                   onClick={() => openCauseModal(cause)}
-                  className="style-7 primary-container on-primary-container-text slim mt-auto w-full rounded-xl mt-4"
+                  className="devand-btn devand-btn--primary devand-btn--sm mt-auto w-full mt-4"
                 >
-                  <HandHeart className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                  <HandHeart className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                   <span>{isInKind ? 'Apoyar en especie' : 'Generar folio de vale'}</span>
                 </button>
               </article>
             );
           })}
         </div>
+
+        {/* Canales explicados sin ruido */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="devand-subcard p-3.5 text-xs leading-relaxed text-ink-secondary">
+            <strong className="block text-[13px] font-medium text-ink">Aportes desde $30–$100 MXN</strong>
+            En especie (1–3 kg de croquetas en punto de acopio local) o mediante “Consumo con Causa” en negocios amigos.
+          </div>
+          <div className="devand-subcard p-3.5 text-xs leading-relaxed text-ink-secondary">
+            <strong className="block text-[13px] font-medium text-ink">Vales directos a veterinaria ($150+ MXN)</strong>
+            Montos consolidados por servicio (vacuna, esterilización o Vaquita de Colonia) abonados directo a la clínica con folio.
+          </div>
+        </div>
       </section>
 
-      {/* Explicación compacta de canales sin saturación contable */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl border border-black/8 bg-white p-3.5 text-xs leading-relaxed text-ink-secondary">
-          <strong className="block text-[13px] font-medium text-ink">Aportes desde $30–$100 MXN</strong>
-          En especie (1–3 kg de croquetas en punto de acopio local) o mediante “Consumo con Causa” en negocios amigos.
+      {/* Panel 2: Metas cerradas con recibo */}
+      <section aria-labelledby="transparency-title" className="devand-pane space-y-3.5 p-4 sm:p-5">
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="transparency-title" className="text-[16px] font-semibold tracking-[-0.015em] text-ink sm:text-[18px]">
+            Metas cumplidas con recibo
+          </h2>
+          <span className="devand-chip text-[11px]">
+            <span className="devand-dot devand-dot--success" aria-hidden="true" />
+            <span>Verificadas</span>
+          </span>
         </div>
-        <div className="rounded-2xl border border-black/8 bg-white p-3.5 text-xs leading-relaxed text-ink-secondary">
-          <strong className="block text-[13px] font-medium text-ink">Vales Directos a Veterinaria ($150+ MXN)</strong>
-          Montos consolidados por servicio (vacuna, esterilización o Vaquita de Colonia) abonados directo a la clínica con folio.
-        </div>
-      </div>
 
-      {/* Metas cerradas con recibo transparente */}
-      <section aria-labelledby="transparency-title" className="space-y-3">
-        <h2 id="transparency-title" className="text-base font-medium text-ink sm:text-lg">
-          Metas cumplidas con recibo
-        </h2>
         <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
           {completedCauses.map((cause) => (
-            <article
-              key={cause.id}
-              className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-white p-4"
-            >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
-                <FileCheck2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            <article key={cause.id} className="devand-card flex items-start gap-3 p-4">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-subtle text-status-success">
+                <FileCheck2 className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1 space-y-1 text-sm">
-                <h3 className="break-words font-medium text-ink">{cause.title}</h3>
+                <h3 className="break-words font-semibold text-ink">{cause.title}</h3>
                 <p className="text-xs text-ink-muted">{cause.providerName}</p>
-                <p className="flex items-start gap-1.5 pt-0.5 text-xs font-medium text-emerald-800">
-                  <Receipt className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                <p className="flex items-start gap-1.5 pt-0.5 text-xs font-medium text-status-success">
+                  <Receipt className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                   <span className="min-w-0 break-words">{cause.transparencyReceiptNote}</span>
                 </p>
               </div>
@@ -259,43 +264,41 @@ export function FundsTab({
         </div>
       </section>
 
-      {/* Veterinarias en especie y Negocios Amigos */}
-      <section aria-labelledby="sponsors-title" className="space-y-3">
+      {/* Panel 3: Veterinarias en especie y Negocios Amigos */}
+      <section aria-labelledby="sponsors-title" className="devand-pane space-y-4 p-4 sm:p-5">
         <div>
-          <h2 id="sponsors-title" className="text-base font-medium text-ink sm:text-lg">
+          <h2 id="sponsors-title" className="text-[16px] font-semibold tracking-[-0.015em] text-ink sm:text-[18px]">
             Veterinarias en especie y Negocios Amigos
           </h2>
-          <p className="text-xs text-ink-muted sm:text-sm">
+          <p className="mt-0.5 text-xs text-ink-muted sm:text-[13px]">
             Espacios abiertos para clínicas, comercios locales y empresas de la región (ejemplos en demo)
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
           {vets.map((vet) => (
-            <article key={vet.id} className="adopta-card min-w-0 p-4">
+            <article key={vet.id} className="devand-card min-w-0 p-4">
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-brand-ink">
-                  <Stethoscope className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-accent">
+                  <Stethoscope className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                   <span className="truncate">
                     {vet.vetSponsorTier === 'tier3_surgery'
                       ? 'Nivel Quirófano Solidario'
                       : 'Nivel Escudo de Salud'}
                   </span>
                 </span>
-                <span className="shrink-0 whitespace-nowrap rounded-md bg-paper px-2 py-0.5 text-[11px] text-ink-muted ring-1 ring-black/8">
-                  Espacio disponible
-                </span>
+                <span className="devand-chip text-[11px]">Espacio disponible</span>
               </div>
-              <h3 className="mt-2 break-words text-[15px] font-medium text-ink">{vet.name}</h3>
+              <h3 className="mt-2.5 break-words text-[15px] font-semibold text-ink">{vet.name}</h3>
               <p className="mt-1 text-xs leading-relaxed text-ink-secondary">{vet.description}</p>
             </article>
           ))}
 
           {sponsors.map((sp) => (
-            <article key={sp.id} className="adopta-card min-w-0 p-4">
+            <article key={sp.id} className="devand-card min-w-0 p-4">
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-ink-secondary">
-                  <Store className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                  <Store className="h-3.5 w-3.5 shrink-0 text-ink-muted" strokeWidth={1.6} aria-hidden="true" />
                   <span className="truncate">
                     {sp.sponsorTier === 'tier1_corporate'
                       ? 'Empresas ESR / Industria'
@@ -304,11 +307,9 @@ export function FundsTab({
                         : 'Plazas, Cafés y Terrazas'}
                   </span>
                 </span>
-                <span className="shrink-0 whitespace-nowrap rounded-md bg-paper px-2 py-0.5 text-[11px] text-ink-muted ring-1 ring-black/8">
-                  Invitación abierta
-                </span>
+                <span className="devand-chip text-[11px]">Invitación abierta</span>
               </div>
-              <h3 className="mt-2 break-words text-[15px] font-medium text-ink">{sp.name}</h3>
+              <h3 className="mt-2.5 break-words text-[15px] font-semibold text-ink">{sp.name}</h3>
               <p className="mt-1 text-xs leading-relaxed text-ink-secondary">{sp.description}</p>
             </article>
           ))}
@@ -356,18 +357,16 @@ export function FundsTab({
                         aria-checked={selected}
                         data-selected={selected}
                         onClick={() => setModal({ ...modal, selectedAmount: Number(amt) })}
-                        className={`press-card rounded-xl border p-3 text-left ${
+                        className={`press-card rounded-2xl border p-3 text-left ${
                           selected
-                            ? 'border-ink bg-ink text-white'
-                            : 'border-black/10 bg-white text-ink'
+                            ? 'border-transparent bg-action text-on-action'
+                            : 'border-line bg-surface-low text-ink'
                         }`}
                       >
-                        <span className="tabular-nums block text-sm font-medium">{formatMxn(Number(amt))}</span>
-                        <span
-                          className={`block text-[11px] ${
-                            selected ? 'text-white/80' : 'text-ink-muted'
-                          }`}
-                        >
+                        <span className="font-mono tabular-nums block text-sm font-semibold">
+                          {formatMxn(Number(amt))}
+                        </span>
+                        <span className={`block text-[11px] ${selected ? 'opacity-75' : 'text-ink-muted'}`}>
                           {desc}
                         </span>
                       </button>
@@ -375,8 +374,8 @@ export function FundsTab({
                   })}
                 </div>
 
-                <div className="flex items-start gap-2 rounded-xl bg-paper p-3 text-xs text-ink-secondary">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
+                <div className="devand-subcard flex items-start gap-2.5 p-3 text-xs text-ink-secondary">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={1.6} aria-hidden="true" />
                   <span>
                     Tu perfil está en modo{' '}
                     <strong className="font-medium text-ink">
@@ -393,24 +392,25 @@ export function FundsTab({
                 <button
                   type="button"
                   onClick={handleConfirmPledge}
-                  className="style-7 primary-container on-primary-container-text w-full rounded-xl"
+                  className="devand-btn devand-btn--primary w-full"
                 >
                   Generar mi folio ({formatMxn(modal.selectedAmount)} MXN)
                 </button>
               </>
             ) : (
               <div className="space-y-4">
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-center">
-                  <p className="text-xs font-medium text-emerald-800">
-                    Folio generado (pendiente de confirmación)
+                <div className="devand-subcard p-5 text-center">
+                  <p className="inline-flex items-center gap-1.5 text-xs font-medium text-status-success">
+                    <span className="devand-dot devand-dot--success" aria-hidden="true" />
+                    <span>Folio generado (pendiente de confirmación)</span>
                   </p>
                   <p
                     translate="no"
-                    className="tabular-nums mt-1 text-2xl font-semibold tracking-tight text-ink"
+                    className="font-mono tabular-nums mt-2 text-2xl font-semibold tracking-tight text-ink"
                   >
                     {modal.createdPledge.folio}
                   </p>
-                  <p className="mt-1 text-xs text-ink-secondary">
+                  <p className="mt-1.5 text-xs text-ink-secondary">
                     Presenta o incluye este folio al abonar {formatMxn(modal.createdPledge.amountMxn)} MXN directo en{' '}
                     <strong className="font-medium text-ink">{activeCause.providerName}</strong>.
                   </p>
@@ -430,12 +430,12 @@ export function FundsTab({
                         showToast('Copia el folio manualmente', 'info');
                       }
                     }}
-                    className="style-7 primary-container on-primary-container-text slim min-w-[140px] flex-1 rounded-xl"
+                    className="devand-btn devand-btn--primary devand-btn--sm min-w-[140px] flex-1"
                   >
                     {copiedFolio ? (
-                      <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                      <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                     ) : (
-                      <Copy className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                      <Copy className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                     )}
                     <span>{copiedFolio ? 'Copiado' : 'Copiar folio'}</span>
                   </button>
@@ -446,7 +446,7 @@ export function FundsTab({
                       onSimulateVerifyVoucher(modal.createdPledge.id);
                       setModal({ kind: 'closed' });
                     }}
-                    className="style-7 slim rounded-xl border border-emerald-700 bg-white text-emerald-800"
+                    className="devand-btn devand-btn--secondary devand-btn--sm"
                   >
                     Simular confirmación (Demo)
                   </button>
@@ -466,7 +466,7 @@ export function FundsTab({
       >
         {modal.kind === 'partner' && modal.saved ? (
           <div className="space-y-3 py-2 text-center">
-            <CheckCircle2 className="mx-auto h-9 w-9 text-emerald-700" strokeWidth={1.5} aria-hidden="true" />
+            <CheckCircle2 className="mx-auto h-9 w-9 text-status-success" strokeWidth={1.6} aria-hidden="true" />
             <p className="text-base font-medium text-ink">Registro guardado en modo demo</p>
             <p className="text-sm text-ink-secondary">
               En producción este registro llegará directo a <span translate="no">@adoptaunamascotita_th</span> para coordinar la bienvenida y el sello de Negocio Amigo.
@@ -474,7 +474,7 @@ export function FundsTab({
             <button
               type="button"
               onClick={() => setModal({ kind: 'closed' })}
-              className="style-7 primary-container on-primary-container-text slim rounded-xl"
+              className="devand-btn devand-btn--primary devand-btn--sm"
             >
               Entendido
             </button>
@@ -491,7 +491,7 @@ export function FundsTab({
               setPartnerName('');
             }}
           >
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label className="sb-field-label" htmlFor="partner-name">
                 Nombre de la clínica, comercio o empresa
               </label>
@@ -506,10 +506,10 @@ export function FundsTab({
                 value={partnerName}
                 onChange={(e) => setPartnerName(e.target.value)}
                 placeholder="Ej. Veterinaria San Francisco / Café Centro…"
-                className="style-2"
+                className="devand-input"
               />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label className="sb-field-label" htmlFor="partner-kind">
                 ¿Cómo te gustaría sumar?
               </label>
@@ -518,7 +518,7 @@ export function FundsTab({
                 name="partner_kind"
                 value={partnerKind}
                 onChange={(e) => setPartnerKind(e.target.value)}
-                className="style-2"
+                className="devand-input"
               >
                 <option value="Veterinaria patrocinadora en especie">
                   Veterinaria: vacunas, curaciones o 1ª revisión a adultos
@@ -534,10 +534,7 @@ export function FundsTab({
                 </option>
               </select>
             </div>
-            <button
-              type="submit"
-              className="style-7 primary-container on-primary-container-text w-full rounded-xl"
-            >
+            <button type="submit" className="devand-btn devand-btn--primary w-full">
               Enviar interés de alianza
             </button>
           </form>

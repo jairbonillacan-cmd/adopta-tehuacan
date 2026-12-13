@@ -86,52 +86,61 @@ export function CommunityTab({
   const allyLevel = selectAllyLevel(ally);
 
   return (
-    <div className="space-y-6 sm:space-y-8">
-      {/* Pasaporte de Aliado + Prueba Social de 3 niveles */}
+    <div className="space-y-5 sm:space-y-6">
+      <section>
+        <h1 className="text-[24px] font-semibold leading-[1.15] tracking-[-0.025em] text-ink sm:text-[28px]">
+          Comunidad y perfil
+        </h1>
+        <p className="mt-0.5 text-[13px] text-ink-muted sm:text-sm">
+          Pasaporte de aliado, prueba social configurable y cartilla local de vacunas
+        </p>
+      </section>
+
+      {/* Pasaporte de Aliado (ambient hero card 1:1 tasks.devand.net Cuenta) + Muro colectivo */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="adopta-card min-w-0 p-4 sm:p-6 lg:col-span-2">
+        <div className="devand-ambient-card min-w-0 p-5 sm:p-6 lg:col-span-2">
           <div className="flex flex-wrap items-start justify-between gap-2.5">
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-brand-ink">Tu perfil comunitario</p>
-              <h1 className="mt-0.5 break-words text-xl font-medium tracking-[-0.02em] text-ink sm:text-2xl">
+              <p className="text-xs font-medium text-ink-muted">Pasaporte de aliado</p>
+              <h2 className="mt-0.5 break-words text-xl font-semibold tracking-[-0.02em] text-ink sm:text-2xl">
                 {ally.visibilityMode === 'anonymous' ? 'Aliado anónimo de Tehuacán' : ally.displayName}
-              </h1>
-              <p className="truncate text-xs text-ink-muted">
+              </h2>
+              <p className="truncate font-mono text-xs text-ink-muted">
                 {ally.visibilityMode === 'anonymous'
                   ? 'Identidad oculta en el muro público'
                   : `${ally.platform === 'instagram' ? '@' : ''}${cleanHandle} · ${allyLevel}`}
               </p>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-peach-100 px-2.5 py-1 text-xs font-medium text-ink">
-              <Award className="h-4 w-4 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
-              <span>{allyLevel}</span>
+            <span className="devand-chip shrink-0">
+              <Award className="h-3.5 w-3.5 text-accent" strokeWidth={1.6} aria-hidden="true" />
+              <span className="text-ink">{allyLevel}</span>
             </span>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            <div className="rounded-xl border border-black/8 bg-paper p-3">
+          <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div className="devand-subcard p-3.5">
               <p className="text-[11px] text-ink-muted">Difusiones</p>
-              <p className="tabular-nums mt-0.5 text-xl font-medium text-ink">
+              <p className="font-mono tabular-nums mt-1 text-xl font-semibold text-ink">
                 {ally.sharesCount.toLocaleString('es-MX')}
               </p>
             </div>
-            <div className="rounded-xl border border-black/8 bg-paper p-3">
+            <div className="devand-subcard p-3.5">
               <p className="text-[11px] text-ink-muted">Visitas enlace</p>
-              <p className="tabular-nums mt-0.5 text-xl font-medium text-ink">
+              <p className="font-mono tabular-nums mt-1 text-xl font-semibold text-ink">
                 {visitsCount.toLocaleString('es-MX')}
               </p>
             </div>
-            <div className="rounded-xl border border-black/8 bg-paper p-3">
+            <div className="devand-subcard p-3.5">
               <p className="text-[11px] text-ink-muted">Vales verificados</p>
-              <p className="tabular-nums mt-0.5 text-xl font-medium text-ink">
+              <p className="font-mono tabular-nums mt-1 text-xl font-semibold text-ink">
                 {ally.verifiedVouchersCount.toLocaleString('es-MX')}
               </p>
             </div>
-            <div className="rounded-xl border border-black/8 bg-paper p-3">
+            <div className="devand-subcard p-3.5">
               <p className="text-[11px] text-ink-muted">
                 {ally.visibilityMode === 'impact_and_amount' ? 'Monto visible' : 'Monto privado'}
               </p>
-              <p className="tabular-nums mt-0.5 text-xl font-medium text-ink">
+              <p className="font-mono tabular-nums mt-1 text-xl font-semibold text-ink">
                 {ally.visibilityMode === 'impact_and_amount'
                   ? formatMxn(ally.verifiedAmountMxn)
                   : 'Oculto'}
@@ -141,19 +150,16 @@ export function CommunityTab({
 
           <div className="mt-3.5 flex flex-wrap gap-1.5">
             {ally.badges.map((badge) => (
-              <span
-                key={badge}
-                className="inline-flex items-center gap-1 rounded-md border border-peach-200 bg-peach-50 px-2.5 py-1 text-xs font-medium text-ink"
-              >
-                <Heart className="h-3.5 w-3.5 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
+              <span key={badge} className="devand-chip text-[11.5px]">
+                <Heart className="h-3.5 w-3.5 shrink-0 text-accent" strokeWidth={1.6} aria-hidden="true" />
                 <span>{badge}</span>
               </span>
             ))}
           </div>
 
-          {/* Edición rápida con inputs style-2 de devand-ui */}
-          <div className="mt-4 grid grid-cols-1 gap-3 border-t border-black/8 pt-4 sm:grid-cols-3">
-            <div className="space-y-1">
+          {/* Edición rápida con inputs devand-ui */}
+          <div className="mt-5 grid grid-cols-1 gap-3 border-t border-line pt-4 sm:grid-cols-3">
+            <div className="space-y-1.5">
               <label className="sb-field-label" htmlFor="ally-name">
                 Nombre visible
               </label>
@@ -165,10 +171,10 @@ export function CommunityTab({
                 maxLength={INPUT_LIMITS.name}
                 value={ally.displayName}
                 onChange={(e) => onUpdateAlly({ displayName: e.target.value.slice(0, INPUT_LIMITS.name) })}
-                className="style-2"
+                className="devand-input"
               />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label className="sb-field-label" htmlFor="ally-handle">
                 Usuario IG o FB
               </label>
@@ -187,10 +193,10 @@ export function CommunityTab({
                     handle: e.target.value.replace(/[^a-zA-Z0-9._@-]/g, '').slice(0, INPUT_LIMITS.handle),
                   })
                 }
-                className="style-2"
+                className="devand-input"
               />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label className="sb-field-label" htmlFor="ally-platform">
                 Red principal
               </label>
@@ -199,7 +205,7 @@ export function CommunityTab({
                 name="ally_platform"
                 value={ally.platform}
                 onChange={(e) => onUpdateAlly({ platform: e.target.value as 'instagram' | 'facebook' })}
-                className="style-2"
+                className="devand-input"
               >
                 <option value="instagram">Instagram</option>
                 <option value="facebook">Facebook</option>
@@ -207,12 +213,12 @@ export function CommunityTab({
             </div>
           </div>
 
-          <div className="mt-4 space-y-2">
+          <div className="mt-5 space-y-2.5">
             <p className="flex items-center gap-1.5 text-xs font-medium text-ink">
               {ally.visibilityMode === 'anonymous' ? (
-                <EyeOff className="h-3.5 w-3.5 shrink-0 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
+                <EyeOff className="h-3.5 w-3.5 shrink-0 text-ink-muted" strokeWidth={1.6} aria-hidden="true" />
               ) : (
-                <Eye className="h-3.5 w-3.5 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
+                <Eye className="h-3.5 w-3.5 shrink-0 text-accent" strokeWidth={1.6} aria-hidden="true" />
               )}
               <span>¿Cómo quieres aparecer en tu perfil y el muro de Tehuacán?</span>
             </p>
@@ -230,16 +236,16 @@ export function CommunityTab({
                       onUpdateAlly({ visibilityMode: opt.id });
                       showToast(`Visibilidad cambiada a: ${opt.title}`, 'info');
                     }}
-                    className={`press-card rounded-xl border p-3 text-left ${
+                    className={`press-card rounded-2xl border p-3 text-left ${
                       selected
-                        ? 'border-ink bg-ink text-white'
-                        : 'border-black/8 bg-paper text-ink'
+                        ? 'border-transparent bg-action text-on-action'
+                        : 'border-line bg-surface-low text-ink'
                     }`}
                   >
                     <span className="block text-xs font-medium">{opt.title}</span>
                     <span
                       className={`mt-1 block text-[11px] leading-snug ${
-                        selected ? 'text-white/80' : 'text-ink-muted'
+                        selected ? 'opacity-75' : 'text-ink-muted'
                       }`}
                     >
                       {opt.desc}
@@ -250,11 +256,11 @@ export function CommunityTab({
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/8 bg-paper px-3 py-2">
+          <div className="devand-subcard mt-4 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5">
             <span
               translate="no"
               title={personalRefUrl}
-              className="min-w-0 flex-1 break-all text-xs text-ink-secondary sm:truncate"
+              className="font-mono min-w-0 flex-1 break-all text-xs text-ink-secondary sm:truncate"
             >
               {personalRefUrl}
             </span>
@@ -268,25 +274,23 @@ export function CommunityTab({
                   showToast('Selecciona y copia tu enlace manualmente', 'info');
                 }
               }}
-              className="style-7 primary-container on-primary-container-text slim shrink-0 rounded-xl"
+              className="devand-btn devand-btn--primary devand-btn--sm shrink-0"
             >
-              <Copy className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+              <Copy className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
               <span>Copiar enlace</span>
             </button>
           </div>
         </div>
 
         {/* Muro colectivo de Tehuacán */}
-        <aside className="adopta-card flex min-w-0 flex-col justify-between p-4 sm:p-5">
+        <aside className="devand-pane flex min-w-0 flex-col justify-between p-5">
           <div className="space-y-3.5">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="flex items-center gap-1.5 text-base font-medium text-ink">
-                <Users className="h-4 w-4 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
+              <h2 className="flex items-center gap-1.5 text-[16px] font-semibold text-ink">
+                <Users className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.6} aria-hidden="true" />
                 <span>Muro de Tehuacán</span>
               </h2>
-              <span className="shrink-0 whitespace-nowrap rounded-md bg-paper px-2 py-0.5 text-[11px] text-ink-muted">
-                Demo
-              </span>
+              <span className="devand-chip font-mono text-[11px]">Demo</span>
             </div>
             <p className="text-xs leading-relaxed text-ink-secondary">
               Entre vecinos y negocios locales logramos este mes{' '}
@@ -295,13 +299,13 @@ export function CommunityTab({
             </p>
             <div className="space-y-2">
               {DEMO_COMMUNITY_ALLIES.map((member) => (
-                <div key={member.handle} className="rounded-xl border border-black/8 bg-paper p-3 text-xs">
+                <div key={member.handle} className="devand-subcard p-3 text-xs">
                   <div className="flex items-center justify-between gap-2">
                     <strong className="min-w-0 truncate font-medium text-ink">
                       {member.visibilityMode === 'anonymous' ? 'Aliado anónimo' : member.displayName}
                     </strong>
                     {member.visibilityMode === 'impact_and_amount' && member.verifiedAmountMxn && (
-                      <span className="tabular-nums shrink-0 whitespace-nowrap rounded-md bg-peach-100 px-2 py-0.5 font-medium text-brand-ink">
+                      <span className="devand-chip font-mono tabular-nums shrink-0 text-[11px] text-accent">
                         {formatMxn(member.verifiedAmountMxn)} MXN
                       </span>
                     )}
@@ -316,18 +320,18 @@ export function CommunityTab({
 
       {/* Difundir en 1 toque */}
       {availablePets.length > 0 && (
-        <section aria-labelledby="quick-share-title" className="space-y-3">
+        <section aria-labelledby="quick-share-title" className="devand-pane space-y-3.5 p-4 sm:p-5">
           <div>
-            <h2 id="quick-share-title" className="text-base font-medium text-ink sm:text-lg">
+            <h2 id="quick-share-title" className="text-[16px] font-semibold tracking-[-0.015em] text-ink sm:text-[18px]">
               Crea tu tarjeta para Instagram Stories o Facebook
             </h2>
-            <p className="text-xs text-ink-muted sm:text-sm">
+            <p className="mt-0.5 text-xs text-ink-muted sm:text-[13px]">
               Elige una mascota en espera y genera tu imagen lista con tu firma
             </p>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {availablePets.slice(0, 3).map((pet) => (
-              <div key={pet.id} className="adopta-card flex min-w-0 items-center justify-between gap-3 p-3">
+              <div key={pet.id} className="devand-card flex min-w-0 items-center justify-between gap-3 p-3">
                 <div className="flex min-w-0 items-center gap-3">
                   <PetPhoto
                     src={pet.photoUrl}
@@ -339,16 +343,16 @@ export function CommunityTab({
                     className="h-13 w-13 shrink-0 rounded-xl object-cover"
                   />
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-ink">{pet.name}</p>
+                    <p className="truncate text-sm font-semibold text-ink">{pet.name}</p>
                     <p className="truncate text-xs text-ink-muted">{pet.publicZone}</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => onSharePet(pet)}
-                  className="style-7 primary-container on-primary-container-text slim shrink-0 rounded-xl"
+                  className="devand-btn devand-btn--primary devand-btn--sm shrink-0"
                 >
-                  <Share2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                  <Share2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                   <span>Generar</span>
                 </button>
               </div>
@@ -359,21 +363,24 @@ export function CommunityTab({
 
       {/* Historias de adopción + Cartilla Digital de Vacunas */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="adopta-card min-w-0 space-y-3 p-4 sm:p-5">
+        <div className="devand-pane min-w-0 space-y-3.5 p-4 sm:p-5">
           <div className="flex items-baseline justify-between gap-2">
             <div className="min-w-0">
-              <h2 className="text-base font-medium text-ink sm:text-lg">Historias de adopción</h2>
-              <p className="text-xs text-ink-muted">
+              <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-ink sm:text-[18px]">
+                Historias de adopción
+              </h2>
+              <p className="mt-0.5 text-xs text-ink-muted">
                 Seguimiento real al mes 1, 3 y 6 de adoptantes responsables
               </p>
             </div>
-            <span className="shrink-0 whitespace-nowrap rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800">
-              Adoptados
+            <span className="devand-chip shrink-0 text-[11px]">
+              <span className="devand-dot devand-dot--success" aria-hidden="true" />
+              <span>Adoptados</span>
             </span>
           </div>
           <div className="space-y-2.5">
             {adoptedStories.map((st) => (
-              <article key={st.id} className="flex items-start gap-3 rounded-xl border border-black/8 bg-paper p-3">
+              <article key={st.id} className="devand-card flex items-start gap-3 p-3.5">
                 <PetPhoto
                   src={st.photoUrl}
                   name={st.petName}
@@ -385,9 +392,10 @@ export function CommunityTab({
                 />
                 <div className="min-w-0 flex-1 space-y-1 text-xs">
                   <div className="flex flex-wrap items-center gap-2">
-                    <strong className="text-sm font-medium text-ink">{st.petName}</strong>
-                    <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-medium text-emerald-800">
-                      {st.milestoneLabel}
+                    <strong className="text-sm font-semibold text-ink">{st.petName}</strong>
+                    <span className="devand-chip text-[11px]">
+                      <span className="devand-dot devand-dot--success" aria-hidden="true" />
+                      <span>{st.milestoneLabel}</span>
                     </span>
                   </div>
                   <p className="leading-relaxed text-ink-secondary">“{st.quote}”</p>
@@ -400,13 +408,13 @@ export function CommunityTab({
           </div>
         </div>
 
-        <div className="adopta-card min-w-0 space-y-3.5 p-4 sm:p-5">
+        <div className="devand-pane min-w-0 space-y-4 p-4 sm:p-5">
           <div>
-            <h2 className="flex items-center gap-1.5 text-base font-medium text-ink sm:text-lg">
-              <Syringe className="h-4 w-4 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
+            <h2 className="flex items-center gap-1.5 text-[16px] font-semibold tracking-[-0.015em] text-ink sm:text-[18px]">
+              <Syringe className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.6} aria-hidden="true" />
               <span>Mi cartilla de vacunas</span>
             </h2>
-            <p className="text-xs text-ink-muted">
+            <p className="mt-0.5 text-xs text-ink-muted">
               Guarda fechas de refuerzo en este dispositivo y agéndalas en tu calendario.
             </p>
           </div>
@@ -428,7 +436,7 @@ export function CommunityTab({
               setNewPetName('');
             }}
           >
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label className="sb-field-label" htmlFor="vac-pet-name">
                 Mascota
               </label>
@@ -442,10 +450,10 @@ export function CommunityTab({
                 value={newPetName}
                 onChange={(e) => setNewPetName(e.target.value)}
                 placeholder="Ej. Canela…"
-                className="style-2"
+                className="devand-input"
               />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label className="sb-field-label" htmlFor="vac-name">
                 Vacuna o cuidado
               </label>
@@ -459,14 +467,14 @@ export function CommunityTab({
                 value={newVacName}
                 onChange={(e) => setNewVacName(e.target.value)}
                 placeholder="Ej. Antirrábica…"
-                className="style-2"
+                className="devand-input"
               />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label className="sb-field-label" htmlFor="vac-date">
                 Fecha objetivo
               </label>
-              <div className="flex gap-1.5">
+              <div className="flex items-center gap-1.5">
                 <input
                   id="vac-date"
                   name="vaccine_due_date"
@@ -474,21 +482,21 @@ export function CommunityTab({
                   required
                   value={newDueDate}
                   onChange={(e) => setNewDueDate(e.target.value)}
-                  className="style-2 tabular-nums min-w-0 flex-1"
+                  className="devand-input font-mono tabular-nums min-w-0 flex-1"
                 />
                 <button
                   type="submit"
                   aria-label="Agregar recordatorio de vacuna"
-                  className="style-7 for-icon primary-container on-primary-container-text shrink-0 rounded-xl"
+                  className="devand-btn devand-btn--primary devand-btn--icon shrink-0"
                 >
-                  <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  <Plus className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
                 </button>
               </div>
             </div>
           </form>
 
           {vaccineCard.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-black/12 bg-paper p-4 text-center text-xs text-ink-muted">
+            <p className="devand-subcard border-dashed p-5 text-center text-xs text-ink-muted">
               Aún no tienes recordatorios en tu cartilla local. Agrega la próxima vacuna o desparasitación arriba.
             </p>
           ) : (
@@ -498,13 +506,13 @@ export function CommunityTab({
                 return (
                   <div
                     key={entry.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/8 bg-paper p-3 text-xs"
+                    className="devand-subcard flex flex-wrap items-center justify-between gap-2 p-3 text-xs"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="break-words font-medium text-ink">
                         {entry.petName} — {entry.vaccineName}
                       </p>
-                      <p className="tabular-nums text-ink-muted">
+                      <p className="font-mono tabular-nums text-[11.5px] text-ink-muted">
                         Fecha objetivo: {formatLocalDate(entry.dueDate, 'short')}
                       </p>
                     </div>
@@ -518,9 +526,9 @@ export function CommunityTab({
                         })}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="style-7 primary-container on-primary-container-text slim rounded-lg px-2.5 py-1.5 text-xs"
+                        className="devand-btn devand-btn--primary devand-btn--sm"
                       >
-                        <Calendar className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                        <Calendar className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                         <span>Google</span>
                       </a>
                       <button
@@ -537,17 +545,17 @@ export function CommunityTab({
                           )
                         }
                         aria-label={`Descargar archivo .ics para ${entry.petName}`}
-                        className="style-7 for-icon small surface-container-lowest rounded-lg ring-1 ring-black/10"
+                        className="devand-btn devand-btn--secondary devand-btn--icon-sm"
                       >
-                        <Download className="h-3.5 w-3.5 text-ink" strokeWidth={1.5} aria-hidden="true" />
+                        <Download className="h-3.5 w-3.5 text-ink-secondary" strokeWidth={1.6} aria-hidden="true" />
                       </button>
                       <button
                         type="button"
                         onClick={() => onRemoveVaccineEntry(entry)}
                         aria-label={`Eliminar recordatorio de ${entry.petName}`}
-                        className="style-7 for-icon small surface-container-lowest rounded-lg ring-1 ring-black/10"
+                        className="devand-btn devand-btn--secondary devand-btn--icon-sm"
                       >
-                        <Trash2 className="h-3.5 w-3.5 text-ink-muted" strokeWidth={1.5} aria-hidden="true" />
+                        <Trash2 className="h-3.5 w-3.5 text-ink-muted" strokeWidth={1.6} aria-hidden="true" />
                       </button>
                     </div>
                   </div>

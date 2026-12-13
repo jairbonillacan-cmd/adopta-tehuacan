@@ -33,9 +33,9 @@ interface StudioInfoTabProps {
 const CITIZEN_DRAFT_KEY = 'adopta_th_submit_pet_draft_v1';
 
 const SUBTAB_OPTIONS = [
-  { value: 'studio', label: 'Estudio', icon: <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> },
-  { value: 'info', label: 'Dudas', icon: <HelpCircle className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> },
-  { value: 'dar', label: 'Dar en adopción', icon: <FilePlus2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> },
+  { value: 'studio', label: 'Estudio', icon: <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" /> },
+  { value: 'info', label: 'Dudas', icon: <HelpCircle className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" /> },
+  { value: 'dar', label: 'Dar en adopción', icon: <FilePlus2 className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" /> },
 ] as const;
 
 export function StudioInfoTab({
@@ -155,40 +155,55 @@ export function StudioInfoTab({
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <SegmentedTabs
-          ariaLabel="Secciones del estudio y guía"
-          options={SUBTAB_OPTIONS}
-          value={subTab}
-          onChange={(next) => {
-            if (next === 'dar') setCitizenSubmitted(false);
-            setSubTab(next);
-          }}
-        />
+      {/* Cabecera estilo tasks.devand.net */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-[24px] font-semibold leading-[1.15] tracking-[-0.025em] text-ink sm:text-[28px]">
+            Estudio y gestión
+          </h1>
+          <p className="mt-0.5 text-[13px] text-ink-muted sm:text-sm">
+            Publicación rápida, guía de requisitos y bandeja ciudadana
+          </p>
+        </div>
 
-        <button type="button" onClick={() => setConfirmResetOpen(true)} className="style-6">
-          <RotateCcw className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+        <button
+          type="button"
+          onClick={() => setConfirmResetOpen(true)}
+          className="devand-btn devand-btn--secondary devand-btn--sm self-start sm:shrink-0"
+        >
+          <RotateCcw className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
           <span>Reiniciar demo</span>
         </button>
       </div>
 
-      {/* Subvista 1: Estudio Express */}
+      <SegmentedTabs
+        ariaLabel="Secciones del estudio y guía"
+        options={SUBTAB_OPTIONS}
+        value={subTab}
+        onChange={(next) => {
+          if (next === 'dar') setCitizenSubmitted(false);
+          setSubTab(next);
+        }}
+        className="w-fit max-w-full"
+      />
+
+      {/* Subvista 1: Estudio Express (2 paneles paralelos estilo tasks.devand.net) */}
       {subTab === 'studio' && (
         <div className="space-y-5">
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div className="adopta-card min-w-0 space-y-4 p-4 sm:p-5">
+            <div className="devand-pane min-w-0 space-y-4 p-5">
               <div>
-                <h1 className="text-lg font-medium text-ink sm:text-xl">
+                <h2 className="text-[17px] font-semibold text-ink">
                   Estudio Express para administradoras
-                </h1>
+                </h2>
                 <p className="mt-0.5 text-xs text-ink-muted">
                   Una sola carga genera tarjeta PNG sin etiqueta de IA, textos con hashtags correctos y ficha en el catálogo.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-peach-200 bg-peach-50 p-3 text-xs text-ink-secondary">
+              <div className="devand-subcard p-3.5 text-xs text-ink-secondary">
                 <p className="flex items-center gap-1.5 font-medium text-ink">
-                  <Camera className="h-3.5 w-3.5 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
+                  <Camera className="h-3.5 w-3.5 shrink-0 text-accent" strokeWidth={1.6} aria-hidden="true" />
                   <span>Tips de foto para adultos y pelaje oscuro</span>
                 </p>
                 <p className="mt-1 leading-relaxed">
@@ -197,7 +212,7 @@ export function StudioInfoTab({
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <label className="sb-field-label" htmlFor="st-name">
                     Nombre
                   </label>
@@ -208,10 +223,10 @@ export function StudioInfoTab({
                     maxLength={INPUT_LIMITS.name}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="style-2"
+                    className="devand-input"
                   />
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <label className="sb-field-label" htmlFor="st-zone">
                     Zona en Tehuacán
                   </label>
@@ -222,10 +237,10 @@ export function StudioInfoTab({
                     maxLength={INPUT_LIMITS.zone}
                     value={publicZone}
                     onChange={(e) => setPublicZone(e.target.value)}
-                    className="style-2"
+                    className="devand-input"
                   />
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <label className="sb-field-label" htmlFor="st-species">
                     Especie (ajusta hashtags)
                   </label>
@@ -234,13 +249,13 @@ export function StudioInfoTab({
                     name="studio_species"
                     value={species}
                     onChange={(e) => setSpecies(e.target.value as PetSpecies)}
-                    className="style-2"
+                    className="devand-input"
                   >
                     <option value="dog">Perro</option>
                     <option value="cat">Gato</option>
                   </select>
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <label className="sb-field-label" htmlFor="st-stage">
                     Etapa
                   </label>
@@ -249,14 +264,14 @@ export function StudioInfoTab({
                     name="studio_life_stage"
                     value={lifeStage}
                     onChange={(e) => setLifeStage(e.target.value as PetLifeStage)}
-                    className="style-2"
+                    className="devand-input"
                   >
                     <option value="adult">Adulto</option>
                     <option value="senior">Senior (+7 años)</option>
                     <option value="young">Joven / cachorro</option>
                   </select>
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <label className="sb-field-label" htmlFor="st-sex">
                     Sexo
                   </label>
@@ -265,14 +280,14 @@ export function StudioInfoTab({
                     name="studio_sex"
                     value={sex}
                     onChange={(e) => setSex(e.target.value as PetSex)}
-                    className="style-2"
+                    className="devand-input"
                   >
                     <option value="female">Hembra</option>
                     <option value="male">Macho</option>
                     <option value="pair">Pareja</option>
                   </select>
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <label className="sb-field-label" htmlFor="st-photo">
                     Foto real (JPG/PNG/WebP)
                   </label>
@@ -283,10 +298,10 @@ export function StudioInfoTab({
                     accept="image/jpeg,image/png,image/webp"
                     aria-describedby={photoError ? 'st-photo-err' : undefined}
                     onChange={handlePhotoUpload}
-                    className="style-2 text-xs"
+                    className="devand-input text-xs"
                   />
                   {photoError && (
-                    <p id="st-photo-err" role="alert" className="text-xs text-red-700">
+                    <p id="st-photo-err" role="alert" className="text-xs text-status-danger">
                       {photoError}
                     </p>
                   )}
@@ -300,7 +315,7 @@ export function StudioInfoTab({
                     name="studio_sterilized"
                     checked={isSterilized}
                     onChange={(e) => setIsSterilized(e.target.checked)}
-                    className="h-4 w-4 accent-brand"
+                    className="h-4 w-4"
                   />
                   <span>Ya esterilizado</span>
                 </label>
@@ -310,13 +325,13 @@ export function StudioInfoTab({
                     name="studio_bonded_pair"
                     checked={isBondedPair}
                     onChange={(e) => setIsBondedPair(e.target.checked)}
-                    className="h-4 w-4 accent-brand"
+                    className="h-4 w-4"
                   />
                   <span>Se van juntos (pareja)</span>
                 </label>
               </div>
 
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label className="sb-field-label" htmlFor="st-story">
                   Historia breve y carácter
                 </label>
@@ -327,7 +342,7 @@ export function StudioInfoTab({
                   maxLength={INPUT_LIMITS.story}
                   value={story}
                   onChange={(e) => setStory(e.target.value)}
-                  className="style-2 sb-autogrow"
+                  className="devand-input sb-autogrow"
                 />
               </div>
 
@@ -335,9 +350,9 @@ export function StudioInfoTab({
                 <button
                   type="button"
                   onClick={() => onSharePet(draftPet)}
-                  className="style-7 surface-container slim rounded-xl text-ink"
+                  className="devand-btn devand-btn--secondary devand-btn--sm"
                 >
-                  <ImageIcon className="h-4 w-4 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden="true" />
+                  <ImageIcon className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.6} aria-hidden="true" />
                   <span>Tarjeta PNG (9:16 / 1:1)</span>
                 </button>
                 <button
@@ -346,58 +361,58 @@ export function StudioInfoTab({
                     const { id: _id, listedAt: _listedAt, ...rest } = draftPet;
                     onPublishDemoPet(rest);
                   }}
-                  className="style-7 primary-container on-primary-container-text slim rounded-xl"
+                  className="devand-btn devand-btn--primary devand-btn--sm"
                 >
                   Publicar en catálogo demo
                 </button>
               </div>
             </div>
 
-            <div className="adopta-card min-w-0 space-y-4 p-4 sm:p-5">
+            <div className="devand-pane min-w-0 space-y-4 p-5">
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-medium text-ink">Texto Instagram (5 hashtags correctos)</h2>
+                  <h2 className="text-sm font-semibold text-ink">Texto Instagram (5 hashtags correctos)</h2>
                   <button
                     type="button"
                     onClick={() => handleCopy('ig', igCopy, 'Texto para Instagram')}
-                    className="style-6 min-w-[96px] justify-center"
+                    className="devand-btn devand-btn--secondary devand-btn--sm min-w-[96px]"
                   >
                     {copiedKey === 'ig' ? (
-                      <Check className="h-3.5 w-3.5 shrink-0 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />
+                      <Check className="h-3.5 w-3.5 shrink-0 text-status-success" strokeWidth={1.8} aria-hidden="true" />
                     ) : (
-                      <Copy className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                      <Copy className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                     )}
                     <span>{copiedKey === 'ig' ? 'Copiado' : 'Copiar'}</span>
                   </button>
                 </div>
-                <pre className="whitespace-pre-wrap break-words rounded-xl bg-paper p-3 font-sans text-xs leading-relaxed text-ink-secondary">
+                <pre className="devand-subcard whitespace-pre-wrap break-words p-3.5 font-sans text-xs leading-relaxed text-ink-secondary">
                   {igCopy}
                 </pre>
               </div>
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-medium text-ink">Texto Grupos de Facebook Tehuacán</h2>
+                  <h2 className="text-sm font-semibold text-ink">Texto Grupos de Facebook Tehuacán</h2>
                   <button
                     type="button"
                     onClick={() => handleCopy('fb', fbCopy, 'Texto para Facebook')}
-                    className="style-6 min-w-[96px] justify-center"
+                    className="devand-btn devand-btn--secondary devand-btn--sm min-w-[96px]"
                   >
                     {copiedKey === 'fb' ? (
-                      <Check className="h-3.5 w-3.5 shrink-0 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />
+                      <Check className="h-3.5 w-3.5 shrink-0 text-status-success" strokeWidth={1.8} aria-hidden="true" />
                     ) : (
-                      <Copy className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                      <Copy className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                     )}
                     <span>{copiedKey === 'fb' ? 'Copiado' : 'Copiar'}</span>
                   </button>
                 </div>
-                <pre className="whitespace-pre-wrap break-words rounded-xl bg-paper p-3 font-sans text-xs leading-relaxed text-ink-secondary">
+                <pre className="devand-subcard whitespace-pre-wrap break-words p-3.5 font-sans text-xs leading-relaxed text-ink-secondary">
                   {fbCopy}
                 </pre>
               </div>
 
-              <div className="space-y-1.5 rounded-xl border border-black/8 bg-paper p-3">
-                <h2 className="text-xs font-medium text-ink">Guion sugerido de Reel (10–12 s)</h2>
+              <div className="devand-subcard space-y-1.5 p-3.5">
+                <h2 className="text-xs font-semibold text-ink">Guion sugerido de Reel (10–12 s)</h2>
                 {reelScript.map((line) => (
                   <p key={line} className="text-xs leading-relaxed text-ink-secondary">
                     {line}
@@ -407,13 +422,13 @@ export function StudioInfoTab({
             </div>
           </div>
 
-          <section className="adopta-card p-4 sm:p-5">
-            <h2 className="text-base font-medium text-ink">
+          <section className="devand-pane p-5">
+            <h2 className="text-[16px] font-semibold text-ink">
               Cambiar estatus en 1 toque (adiós a “¿sigue disponible?”)
             </h2>
-            <div className="mt-3 divide-y divide-black/6">
+            <div className="mt-3 divide-y divide-line">
               {pets.map((p) => (
-                <div key={p.id} className="flex flex-wrap items-center justify-between gap-2.5 py-2.5 text-sm">
+                <div key={p.id} className="flex flex-wrap items-center justify-between gap-2.5 py-3 text-sm">
                   <div className="flex min-w-0 flex-1 items-center gap-3">
                     <PetPhoto
                       src={p.photoUrl}
@@ -422,7 +437,7 @@ export function StudioInfoTab({
                       width={40}
                       height={40}
                       loading="lazy"
-                      className="h-10 w-10 shrink-0 rounded-lg object-cover"
+                      className="h-10 w-10 shrink-0 rounded-xl object-cover"
                     />
                     <div className="min-w-0">
                       <p className="truncate font-medium text-ink">{p.name}</p>
@@ -432,7 +447,7 @@ export function StudioInfoTab({
                   <div
                     role="group"
                     aria-label={`Estatus de ${p.name}`}
-                    className="inline-flex shrink-0 rounded-xl border border-black/8 bg-paper p-0.5 text-xs"
+                    className="inline-flex shrink-0 rounded-full border border-line bg-surface-low p-0.5 text-xs"
                   >
                     {(
                       [
@@ -446,8 +461,8 @@ export function StudioInfoTab({
                         type="button"
                         aria-pressed={p.status === st}
                         onClick={() => onUpdatePetStatus(p.id, st)}
-                        className={`rounded-lg px-2.5 py-1 font-medium transition-colors duration-150 ${
-                          p.status === st ? 'bg-ink text-white' : 'text-ink-secondary'
+                        className={`rounded-full px-3 py-1 font-medium transition-colors duration-150 ${
+                          p.status === st ? 'bg-action text-on-action' : 'text-ink-secondary hover:text-ink'
                         }`}
                       >
                         {label}
@@ -461,30 +476,30 @@ export function StudioInfoTab({
         </div>
       )}
 
-      {/* Subvista 2: Destacadas reales accesibles sin Instagram + Acordeón nativo devand-ui */}
+      {/* Subvista 2: Destacadas reales + Acordeón devand-ui */}
       {subTab === 'info' && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div className="adopta-card space-y-4 p-4 sm:p-5">
-            <h1 className="text-lg font-medium text-ink">Requisitos de adopción responsable</h1>
-            <ul className="space-y-2 text-sm text-ink-secondary">
+          <div className="devand-pane space-y-4 p-5">
+            <h2 className="text-[17px] font-semibold text-ink">Requisitos de adopción responsable</h2>
+            <ul className="space-y-2.5 text-sm text-ink-secondary">
               {OFFICIAL_HIGHLIGHTS.requisitos.map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
                   <CheckCircle2
-                    className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink"
-                    strokeWidth={1.5}
+                    className="mt-0.5 h-4 w-4 shrink-0 text-accent"
+                    strokeWidth={1.6}
                     aria-hidden="true"
                   />
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
-            <div className="border-t border-black/8 pt-4">
-              <h2 className="text-base font-medium text-ink">¿Cómo puedes ayudar hoy?</h2>
-              <p className="mt-1 text-xs font-medium text-brand-ink">{OFFICIAL_HIGHLIGHTS.motto}</p>
+            <div className="border-t border-line pt-4">
+              <h3 className="text-base font-semibold text-ink">¿Cómo puedes ayudar hoy?</h3>
+              <p className="mt-1 text-xs font-medium text-accent">{OFFICIAL_HIGHLIGHTS.motto}</p>
               <ul className="mt-2.5 space-y-2 text-sm text-ink-secondary">
                 {OFFICIAL_HIGHLIGHTS.comoAyudar.map((item) => (
-                  <li key={item} className="flex items-start gap-2">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true" />
+                  <li key={item} className="flex items-start gap-2.5">
+                    <span className="devand-dot devand-dot--accent mt-2" aria-hidden="true" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -492,8 +507,8 @@ export function StudioInfoTab({
             </div>
           </div>
 
-          <div className="adopta-card space-y-3 p-4 sm:p-5">
-            <h2 className="text-lg font-medium text-ink">Dudas frecuentes</h2>
+          <div className="devand-pane space-y-3 p-5">
+            <h2 className="text-[17px] font-semibold text-ink">Dudas frecuentes</h2>
             <div className="space-y-2">
               {OFFICIAL_HIGHLIGHTS.dudas.map((faq, idx) => (
                 <Disclosure
@@ -512,8 +527,8 @@ export function StudioInfoTab({
 
       {/* Subvista 3: Formulario ciudadano Dar en adopción */}
       {subTab === 'dar' && (
-        <div className="adopta-card mx-auto max-w-xl p-4 sm:p-6">
-          <h1 className="text-lg font-medium text-ink sm:text-xl">Quiero dar una mascota en adopción</h1>
+        <div className="devand-pane mx-auto max-w-xl p-5 sm:p-6">
+          <h2 className="text-[18px] font-semibold text-ink">Quiero dar una mascota en adopción</h2>
           <p className="mt-1 text-xs text-ink-secondary sm:text-sm">
             Envía los datos completos en una sola vez. Cada caso pasa por validación de{' '}
             <span translate="no">@adoptaunamascotita_th</span> antes de publicarse.
@@ -523,9 +538,9 @@ export function StudioInfoTab({
             <div
               role="status"
               aria-live="polite"
-              className="mt-5 space-y-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-center"
+              className="devand-subcard mt-5 space-y-2.5 p-5 text-center"
             >
-              <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-700" strokeWidth={1.5} aria-hidden="true" />
+              <CheckCircle2 className="mx-auto h-8 w-8 text-status-success" strokeWidth={1.6} aria-hidden="true" />
               <p className="text-sm font-medium text-ink">Solicitud enviada a revisión (Demo)</p>
               <p className="text-xs text-ink-secondary">
                 Ninguna ficha se publica sin validación previa para garantizar datos reales en Tehuacán.
@@ -545,7 +560,7 @@ export function StudioInfoTab({
                 setCitizenNotes('');
               }}
             >
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label className="sb-field-label" htmlFor="c-name">
                   Nombre o apodo de la mascota
                 </label>
@@ -559,10 +574,10 @@ export function StudioInfoTab({
                   value={citizenName}
                   onChange={(e) => setCitizenName(e.target.value)}
                   placeholder="Ej. Pelusa…"
-                  className="style-2"
+                  className="devand-input"
                 />
               </div>
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label className="sb-field-label" htmlFor="c-zone">
                   Colonia o junta auxiliar en Tehuacán
                 </label>
@@ -575,10 +590,10 @@ export function StudioInfoTab({
                   required
                   value={citizenZone}
                   onChange={(e) => setCitizenZone(e.target.value)}
-                  className="style-2"
+                  className="devand-input"
                 />
               </div>
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label className="sb-field-label" htmlFor="c-notes">
                   Salud, esterilización y carácter
                 </label>
@@ -591,13 +606,10 @@ export function StudioInfoTab({
                   value={citizenNotes}
                   onChange={(e) => setCitizenNotes(e.target.value)}
                   placeholder="Cuenta si ya está esterilizado/vacunado, cómo convive y tu contacto…"
-                  className="style-2 sb-autogrow"
+                  className="devand-input sb-autogrow"
                 />
               </div>
-              <button
-                type="submit"
-                className="style-7 primary-container on-primary-container-text w-full rounded-xl"
-              >
+              <button type="submit" className="devand-btn devand-btn--primary w-full">
                 Enviar a revisión de @adoptaunamascotita_th
               </button>
             </form>
@@ -605,7 +617,7 @@ export function StudioInfoTab({
         </div>
       )}
 
-      {/* Modal de confirmación antes de acción destructiva (web-design-guidelines) */}
+      {/* Modal de confirmación antes de acción destructiva */}
       <ModalDialog
         open={confirmResetOpen}
         onClose={() => setConfirmResetOpen(false)}
@@ -620,7 +632,7 @@ export function StudioInfoTab({
             <button
               type="button"
               onClick={() => setConfirmResetOpen(false)}
-              className="style-6"
+              className="devand-btn devand-btn--secondary devand-btn--sm"
             >
               Cancelar
             </button>
@@ -630,7 +642,7 @@ export function StudioInfoTab({
                 onResetDemo();
                 setConfirmResetOpen(false);
               }}
-              className="style-7 slim rounded-xl bg-red-700 text-white"
+              className="devand-btn devand-btn--danger-solid devand-btn--sm"
             >
               Sí, reiniciar demo
             </button>

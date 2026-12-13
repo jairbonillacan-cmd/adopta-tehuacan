@@ -29,7 +29,6 @@ const FORMAT_OPTIONS = [
 export function ShareCardModal({ pet, ally, onClose, onCardShared }: ShareCardModalProps) {
   const { showToast } = useToast();
   const [format, setFormat] = useState<CardFormat>('story_9_16');
-  // Derivado con override explícito del usuario (cero desincronización con ally.visibilityMode)
   const [creditOverride, setCreditOverride] = useState<boolean | null>(null);
   const [rendered, setRendered] = useState<RenderedCardResult | null>(null);
   const [rendering, setRendering] = useState(false);
@@ -129,21 +128,21 @@ export function ShareCardModal({ pet, ally, onClose, onCardShared }: ShareCardMo
               name="include_ally_credit"
               checked={includeCredit}
               onChange={(e) => setCreditOverride(e.target.checked)}
-              className="h-4 w-4 accent-brand"
+              className="h-4 w-4"
             />
             <span translate="no">Firmar como @{cleanHandle}</span>
           </label>
         </div>
 
         {/* Altura reservada exacta para eliminar CLS durante renderizado en Canvas */}
-        <div className="flex flex-col items-center rounded-xl border border-black/8 bg-paper p-3.5">
+        <div className="devand-subcard flex flex-col items-center p-4">
           <div
             className={`flex items-center justify-center ${
               format === 'story_9_16' ? 'h-[360px] w-[202px]' : 'h-[300px] w-[300px]'
             }`}
           >
             {rendering || !rendered ? (
-              <div className="flex h-full w-full items-center justify-center rounded-xl border border-black/8 bg-peach-50 px-4 text-center text-xs text-ink-muted">
+              <div className="flex h-full w-full items-center justify-center rounded-2xl border border-line bg-surface-low px-4 text-center text-xs text-ink-muted">
                 Generando tarjeta en alta resolución…
               </div>
             ) : (
@@ -152,12 +151,12 @@ export function ShareCardModal({ pet, ally, onClose, onCardShared }: ShareCardMo
                 alt={`Tarjeta de adopción de ${pet.name}`}
                 width={rendered.width}
                 height={rendered.height}
-                className="webview-save-img h-full w-full rounded-xl border border-black/8 object-contain shadow-xs"
+                className="webview-save-img h-full w-full rounded-2xl border border-line object-contain"
               />
             )}
           </div>
-          <p className="mt-2.5 flex items-center gap-1.5 text-center text-xs text-ink-muted">
-            <Smartphone className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+          <p className="mt-3 flex items-center gap-1.5 text-center text-xs text-ink-muted">
+            <Smartphone className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
             <span>
               {inMetaWebView
                 ? 'Mantén presionada la imagen y toca “Guardar en Fotos”.'
@@ -167,7 +166,7 @@ export function ShareCardModal({ pet, ally, onClose, onCardShared }: ShareCardMo
         </div>
 
         {statusMessage && (
-          <p role="status" aria-live="polite" className="rounded-xl bg-peach-50 px-3 py-2 text-xs font-medium text-brand-ink">
+          <p role="status" aria-live="polite" className="devand-subcard px-3.5 py-2.5 text-xs font-medium text-accent">
             {statusMessage}
           </p>
         )}
@@ -177,12 +176,12 @@ export function ShareCardModal({ pet, ally, onClose, onCardShared }: ShareCardMo
             type="button"
             disabled={!rendered}
             onClick={handleExport}
-            className="style-7 primary-container on-primary-container-text slim rounded-xl"
+            className="devand-btn devand-btn--primary devand-btn--sm"
           >
             {'canShare' in navigator ? (
-              <Share2 className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+              <Share2 className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
             ) : (
-              <Download className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+              <Download className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
             )}
             <span>Guardar / Compartir</span>
           </button>
@@ -190,12 +189,12 @@ export function ShareCardModal({ pet, ally, onClose, onCardShared }: ShareCardMo
           <button
             type="button"
             onClick={() => handleCopyText(fbText, 'fb')}
-            className="style-7 surface-container-low slim rounded-xl text-ink"
+            className="devand-btn devand-btn--secondary devand-btn--sm"
           >
             {copiedTarget === 'fb' ? (
-              <Check className="h-4 w-4 shrink-0 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />
+              <Check className="h-4 w-4 shrink-0 text-status-success" strokeWidth={1.8} aria-hidden="true" />
             ) : (
-              <Copy className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+              <Copy className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
             )}
             <span>{copiedTarget === 'fb' ? 'Copiado' : 'Texto Facebook'}</span>
           </button>
@@ -203,12 +202,12 @@ export function ShareCardModal({ pet, ally, onClose, onCardShared }: ShareCardMo
           <button
             type="button"
             onClick={() => handleCopyText(refUrl, 'link')}
-            className="style-7 surface-container slim rounded-xl text-ink"
+            className="devand-btn devand-btn--secondary devand-btn--sm"
           >
             {copiedTarget === 'link' ? (
-              <Check className="h-4 w-4 shrink-0 text-emerald-700" strokeWidth={1.75} aria-hidden="true" />
+              <Check className="h-4 w-4 shrink-0 text-status-success" strokeWidth={1.8} aria-hidden="true" />
             ) : (
-              <Copy className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+              <Copy className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
             )}
             <span>{copiedTarget === 'link' ? 'Copiado' : 'Copiar enlace'}</span>
           </button>
