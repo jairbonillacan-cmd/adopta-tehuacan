@@ -1,0 +1,293 @@
+/* ==========================================================================
+   devandUI2 · 01-tokens.css — Sistema de Tokens, Capas @layer, Tipografía y Curvas
+   ADN 1:1 de Stepbro + transitions-polish + Modern Web Guidance
+   ========================================================================== */
+
+@layer reset, tokens, themes, atomic, presets, motion, nav, components, showcase, utilities;
+
+/* Propiedades tipadas para animaciones scroll-driven de fade en bordes (scrollability-affordance-hints) */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+    interpolate-size: allow-keywords;
+
+    /* Tipografía oficial (corrigiendo weights inválidos "400px"/"500px" -> 400/500 numéricos) */
+    --app-main-font: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --app-main-font-name: "DM Sans", system-ui, sans-serif;
+    --app-editor-font: "Inter Tight", "DM Sans", system-ui, sans-serif;
+    --app-mono-font: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* Multiplicador de velocidad para inspección en playground (1 = real, 2 = 0.5x, 4 = 0.25x) */
+    --motion-scale: 1;
+
+    /* Curvas oficiales de sb Tasks (?v=58) */
+    --spring-pop-easing: linear(
+      0, .026, .098, .202, .327, .464, .602, .735, .857, .963,
+      1.051, 1.12, 1.17, 1.202, 1.218, 1.219, 1.209, 1.19, 1.165, 1.137,
+      1.106, 1.076, 1.048, 1.022, 1, .982, .969, .959, .954, .952,
+      .952, .955, .96, .966, .972, .979, .986, .992, .997, 1.002,
+      1.005, 1.008, 1.009, 1.01, 1.011, 1.01, 1.009, 1.008, 1.007, 1.005,
+      1.004, 1.003, 1.001, 1, .999, .999, .998, .998, .998, .998, 1
+    );
+    /* Curva firma exacta CustomEase M0,0 C0.308,0.19 0.107,0.633 0.288,0.866 0.382,0.987 0.656,1 1,1 */
+    --ease-signature: linear(
+      0 0%, .017 2.5%, .037 5%, .061 7.5%, .091 10%, .13 12.5%, .184 15%,
+      .275 17.5%, .562 20%, .733 22.5%, .803 25%, .848 27.5%, .88 30%,
+      .902 32.5%, .942 40%, .97 50%, .985 60%, .993 70%, .998 80%, 1 90%, 1 100%
+    );
+    --ease-flow-soft: cubic-bezier(0.25, 0.1, 0.25, 1);
+    --ease-spring-pad: cubic-bezier(0.38, 0.49, 0, 2);
+    --ease-spring-radius: cubic-bezier(0.38, 0.49, 0, 1.5);
+    --ease-spring-soft: cubic-bezier(0.38, 0.49, 0, 1.2);
+    --ease-press: cubic-bezier(0.37, 1.42, 0.37, 1);
+    --ease-icon-fill: cubic-bezier(0.48, 0, 0, 1);
+
+    /* Curvas complementarias y escala transitions-polish (entrada/salida asimétrica) */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-bounce-strong: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+    /* Duraciones tokenizadas (escala transitions-polish, modulables con --motion-scale) */
+    --duration-stagger: 40ms;
+    --duration-micro: 80ms;
+    --duration-quick: 150ms;
+    --duration-fast: 240ms;
+    --duration-medium: 340ms;
+    --duration-slow: 420ms;
+
+    /* Escala tipográfica MD3 + alias coherentes */
+    --md-sys-typescale-display-large-font-family-name: var(--app-main-font);
+    --md-sys-typescale-display-large-font-family-style: normal;
+    --md-sys-typescale-display-large-font-weight: 500;
+    --md-sys-typescale-display-large-font-size: 57px;
+    --md-sys-typescale-display-large-line-height: 64px;
+    --md-sys-typescale-display-large-height: 64px;
+    --md-sys-typescale-display-large-letter-spacing: -0.04em;
+    --md-sys-typescale-display-large-tracking: -0.04em;
+
+    --md-sys-typescale-display-medium-font-family-name: var(--app-main-font);
+    --md-sys-typescale-display-medium-font-family-style: normal;
+    --md-sys-typescale-display-medium-font-weight: 500;
+    --md-sys-typescale-display-medium-font-size: 45px;
+    --md-sys-typescale-display-medium-line-height: 52px;
+    --md-sys-typescale-display-medium-height: 52px;
+    --md-sys-typescale-display-medium-letter-spacing: -0.03em;
+    --md-sys-typescale-display-medium-tracking: -0.03em;
+
+    --md-sys-typescale-display-small-font-family-name: var(--app-main-font);
+    --md-sys-typescale-display-small-font-family-style: normal;
+    --md-sys-typescale-display-small-font-weight: 500;
+    --md-sys-typescale-display-small-font-size: 36px;
+    --md-sys-typescale-display-small-line-height: 44px;
+    --md-sys-typescale-display-small-height: 44px;
+    --md-sys-typescale-display-small-letter-spacing: -0.025em;
+    --md-sys-typescale-display-small-tracking: -0.025em;
+
+    --md-sys-typescale-headline-large-font-family-name: var(--app-main-font);
+    --md-sys-typescale-headline-large-font-family-style: normal;
+    --md-sys-typescale-headline-large-font-weight: 500;
+    --md-sys-typescale-headline-large-font-size: 32px;
+    --md-sys-typescale-headline-large-line-height: 40px;
+    --md-sys-typescale-headline-large-height: 40px;
+    --md-sys-typescale-headline-large-letter-spacing: -0.02em;
+    --md-sys-typescale-headline-large-tracking: -0.02em;
+
+    --md-sys-typescale-headline-medium-font-family-name: var(--app-main-font);
+    --md-sys-typescale-headline-medium-font-family-style: normal;
+    --md-sys-typescale-headline-medium-font-weight: 500;
+    --md-sys-typescale-headline-medium-font-size: 28px;
+    --md-sys-typescale-headline-medium-line-height: 36px;
+    --md-sys-typescale-headline-medium-height: 36px;
+    --md-sys-typescale-headline-medium-letter-spacing: -0.015em;
+    --md-sys-typescale-headline-medium-tracking: -0.015em;
+
+    --md-sys-typescale-headline-small-font-family-name: var(--app-main-font);
+    --md-sys-typescale-headline-small-font-family-style: normal;
+    --md-sys-typescale-headline-small-font-weight: 500;
+    --md-sys-typescale-headline-small-font-size: 24px;
+    --md-sys-typescale-headline-small-line-height: 32px;
+    --md-sys-typescale-headline-small-height: 32px;
+    --md-sys-typescale-headline-small-letter-spacing: -0.015em;
+    --md-sys-typescale-headline-small-tracking: -0.015em;
+
+    --md-sys-typescale-title-large-font-family-name: var(--app-main-font);
+    --md-sys-typescale-title-large-font-family-style: normal;
+    --md-sys-typescale-title-large-font-weight: 500;
+    --md-sys-typescale-title-large-font-size: 22px;
+    --md-sys-typescale-title-large-line-height: 28px;
+    --md-sys-typescale-title-large-height: 28px;
+    --md-sys-typescale-title-large-letter-spacing: -0.01em;
+    --md-sys-typescale-title-large-tracking: -0.01em;
+
+    --md-sys-typescale-title-medium-font-family-name: var(--app-main-font);
+    --md-sys-typescale-title-medium-font-family-style: normal;
+    --md-sys-typescale-title-medium-font-weight: 500;
+    --md-sys-typescale-title-medium-font-size: 16px;
+    --md-sys-typescale-title-medium-line-height: 24px;
+    --md-sys-typescale-title-medium-height: 24px;
+    --md-sys-typescale-title-medium-letter-spacing: 0.005em;
+    --md-sys-typescale-title-medium-tracking: 0.005em;
+
+    --md-sys-typescale-title-small-font-family-name: var(--app-main-font);
+    --md-sys-typescale-title-small-font-family-style: normal;
+    --md-sys-typescale-title-small-font-weight: 500;
+    --md-sys-typescale-title-small-font-size: 14px;
+    --md-sys-typescale-title-small-line-height: 20px;
+    --md-sys-typescale-title-small-height: 20px;
+    --md-sys-typescale-title-small-letter-spacing: 0.005em;
+    --md-sys-typescale-title-small-tracking: 0.005em;
+
+    --md-sys-typescale-body-large-font-family-name: var(--app-main-font);
+    --md-sys-typescale-body-large-font-family-style: normal;
+    --md-sys-typescale-body-large-font-weight: 400;
+    --md-sys-typescale-body-large-font-size: 16px;
+    --md-sys-typescale-body-large-line-height: 24px;
+    --md-sys-typescale-body-large-height: 24px;
+    --md-sys-typescale-body-large-letter-spacing: 0.01em;
+    --md-sys-typescale-body-large-tracking: 0.01em;
+
+    --md-sys-typescale-body-medium-font-family-name: var(--app-main-font);
+    --md-sys-typescale-body-medium-font-family-style: normal;
+    --md-sys-typescale-body-medium-font-weight: 400;
+    --md-sys-typescale-body-medium-font-size: 14px;
+    --md-sys-typescale-body-medium-line-height: 20px;
+    --md-sys-typescale-body-medium-height: 20px;
+    --md-sys-typescale-body-medium-letter-spacing: 0.01em;
+    --md-sys-typescale-body-medium-tracking: 0.01em;
+
+    --md-sys-typescale-body-small-font-family-name: var(--app-main-font);
+    --md-sys-typescale-body-small-font-family-style: normal;
+    --md-sys-typescale-body-small-font-weight: 400;
+    --md-sys-typescale-body-small-font-size: 12px;
+    --md-sys-typescale-body-small-line-height: 16px;
+    --md-sys-typescale-body-small-height: 16px;
+    --md-sys-typescale-body-small-letter-spacing: 0.02em;
+    --md-sys-typescale-body-small-tracking: 0.02em;
+
+    --md-sys-typescale-label-large-font-family-name: var(--app-main-font);
+    --md-sys-typescale-label-large-font-family-style: normal;
+    --md-sys-typescale-label-large-font-weight: 500;
+    --md-sys-typescale-label-large-font-size: 14px;
+    --md-sys-typescale-label-large-line-height: 20px;
+    --md-sys-typescale-label-large-height: 20px;
+    --md-sys-typescale-label-large-letter-spacing: 0.005em;
+    --md-sys-typescale-label-large-tracking: 0.005em;
+
+    --md-sys-typescale-label-medium-font-family-name: var(--app-main-font);
+    --md-sys-typescale-label-medium-font-family-style: normal;
+    --md-sys-typescale-label-medium-font-weight: 500;
+    --md-sys-typescale-label-medium-font-size: 12px;
+    --md-sys-typescale-label-medium-line-height: 16px;
+    --md-sys-typescale-label-medium-height: 16px;
+    --md-sys-typescale-label-medium-letter-spacing: 0.025em;
+    --md-sys-typescale-label-medium-tracking: 0.025em;
+
+    --md-sys-typescale-label-small-font-family-name: var(--app-main-font);
+    --md-sys-typescale-label-small-font-family-style: normal;
+    --md-sys-typescale-label-small-font-weight: 500;
+    --md-sys-typescale-label-small-font-size: 11px;
+    --md-sys-typescale-label-small-line-height: 16px;
+    --md-sys-typescale-label-small-height: 16px;
+    --md-sys-typescale-label-small-letter-spacing: 0.03em;
+    --md-sys-typescale-label-small-tracking: 0.03em;
+
+    /* Alias para compatibilidad con clases originales de ?v=58 */
+    --md-sys-color-on-background-text: var(--md-sys-color-on-background);
+    --md-sys-color-on-surface-container-high: var(--md-sys-color-on-surface);
+
+    /* Scrollbar accesible (>= 3:1 contraste thumb vs track, WCAG 1.4.11) */
+    --sb-scrollbar-thumb: light-dark(#6b6b73, #8b8b94);
+    --sb-scrollbar-track: transparent;
+
+    /* Toast Host (sbt-layer) tokens base (usa dvw para evitar overflow con scrollbar) */
+    --sbt-edge-offset: 16px;
+    --sbt-max-width: min(380px, calc(100dvw - 32px));
+    --sbt-radius: 20px;
+    --sbt-padding: 12px 14px;
+    --sbt-gap: 10px;
+    --sbt-font-family: var(--app-main-font);
+    --sbt-font-size: 14px;
+    --sbt-font-weight: 500;
+    --sbt-line-height: 1.35;
+
+    /* Z-index layers */
+    --z-sticky: 10;
+    --z-header: 20;
+    --z-popover: 300;
+    --z-lens: 1500;
+    --z-drag: 9999;
+
+    /* Fallback theme (OLED claro/oscuro) vía light-dark() si aún no carga data-theme */
+    --md-sys-color-neutral-background: 255, 255, 255;
+    --md-sys-color-neutral-on-background: 0, 0, 0;
+    --md-sys-color-background: light-dark(#fbf9fc, #000000);
+    --md-sys-color-on-background: light-dark(#1b1b1e, #ffffff);
+    --md-sys-color-surface: light-dark(#fbf9fc, #000000);
+    --md-sys-color-surface-dim: light-dark(#dbd9dc, #000000);
+    --md-sys-color-surface-bright: light-dark(#fbf9fc, #333336);
+    --md-sys-color-surface-container-lowest: light-dark(#ffffff, #0a0a0a);
+    --md-sys-color-surface-container-low: light-dark(#f5f3f6, #101012);
+    --md-sys-color-surface-container: light-dark(#efedf0, #17171a);
+    --md-sys-color-surface-container-high: light-dark(#e9e7ea, #202022);
+    --md-sys-color-surface-container-highest: light-dark(#e4e2e5, #28282b);
+    --md-sys-color-on-surface: light-dark(#1b1b1e, #ffffff);
+    --md-sys-color-surface-variant: light-dark(#e1e2eb, #2c2c2e);
+    --md-sys-color-on-surface-variant: light-dark(#44474e, #c7c7cc);
+    --md-sys-color-inverse-surface: light-dark(#303033, #ffffff);
+    --md-sys-color-inverse-on-surface: light-dark(#f2f0f3, #000000);
+    --md-sys-color-outline: light-dark(#75777e, #8e8e93);
+    --md-sys-color-outline-variant: light-dark(#c5c6ce, #38383a);
+    --md-sys-color-shadow: #000000;
+    --md-sys-color-scrim: #000000;
+    --md-sys-color-surface-tint: light-dark(#4d5f80, #ffffff);
+    --md-sys-color-primary: light-dark(#000000, #ffffff);
+    --md-sys-color-on-primary: light-dark(#ffffff, #000000);
+    --md-sys-color-primary-container: light-dark(#000000, #ffffff);
+    --md-sys-color-on-primary-container: light-dark(#ffffff, #000000);
+    --md-sys-color-inverse-primary: light-dark(#b4c7ed, #000000);
+    --md-sys-color-secondary: light-dark(#585e6d, #d1d1d6);
+    --md-sys-color-on-secondary: light-dark(#ffffff, #000000);
+    --md-sys-color-secondary-container: light-dark(#e0e6f8, #2c2c2e);
+    --md-sys-color-on-secondary-container: light-dark(#444a58, #ffffff);
+    --md-sys-color-tertiary: light-dark(#000000, #e5e5ea);
+    --md-sys-color-on-tertiary: light-dark(#ffffff, #000000);
+    --md-sys-color-tertiary-container: light-dark(#ab3fcf, #3a3a3c);
+    --md-sys-color-on-tertiary-container: light-dark(#c2a8d1, #ffffff);
+    --md-sys-color-error: light-dark(#ba1a1a, #ffb4ab);
+    --md-sys-color-on-error: light-dark(#ffffff, #690005);
+    --md-sys-color-error-container: light-dark(#ffdad6, #93000a);
+    --md-sys-color-on-error-container: light-dark(#410002, #ffdad6);
+    --md-sys-color-success: light-dark(#146c2e, #6dd58c);
+    --md-sys-color-alert: light-dark(#9a6700, #f0c14b);
+  }
+
+  /* Tokens exactos de papel para Sticky Notes (6 swatches auditados) */
+  [data-sticky-color] {
+    --sticky-note-paper: #fdf3a7;
+    --sticky-note-ink: #3b3410;
+    --sticky-note-ink-muted: color-mix(in oklab, var(--sticky-note-ink) 60%, var(--sticky-note-paper));
+    --sticky-note-shade: color-mix(in oklab, var(--sticky-note-ink) 14%, transparent);
+    --sticky-note-font: var(--app-main-font);
+    --sticky-note-font-size: 15px;
+  }
+  [data-sticky-color="yellow"] { --sticky-note-paper: #fdf3a7; --sticky-note-ink: #3b3410; }
+  [data-sticky-color="green"]  { --sticky-note-paper: #cfeec4; --sticky-note-ink: #1f3a19; }
+  [data-sticky-color="blue"]   { --sticky-note-paper: #cbe4f7; --sticky-note-ink: #13324a; }
+  [data-sticky-color="purple"] { --sticky-note-paper: #e2d4f6; --sticky-note-ink: #301d4d; }
+  [data-sticky-color="pink"]   { --sticky-note-paper: #f9d0e1; --sticky-note-ink: #4a1a2e; }
+  [data-sticky-color="orange"] { --sticky-note-paper: #fdd9b2; --sticky-note-ink: #4a2a0c; }
+}

@@ -1,0 +1,953 @@
+/* ==========================================================================
+   04-presets-buttons-inputs.css — Botones style-1..8, Inputs style-1..6,
+   Customizable <select> (base-select), field-sizing, :user-invalid, :autofill
+   y Nuevos Botones de Extensión (con Anchor Positioning + fallbacks)
+   ========================================================================== */
+
+@layer presets {
+  /* ---------- Formularios con Container Queries ---------- */
+  .sb-form-grid {
+    container: form / inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sb-form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @container form (inline-size < 420px) {
+    .sb-form-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .sb-field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    border-radius: 18px;
+    background: var(--md-sys-color-surface-container-low);
+    box-shadow: 0 0 0 1px var(--md-sys-color-surface-container) inset;
+    transition: box-shadow calc(.18s * var(--motion-scale, 1)) ease,
+                background calc(.18s * var(--motion-scale, 1)) ease;
+  }
+
+  .sb-field-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--md-sys-color-on-surface);
+  }
+
+  /* Hints siempre encima del campo (evita tapado por autofill / teclado móvil) */
+  .sb-field-hint {
+    font-size: 12px;
+    color: var(--md-sys-color-outline);
+  }
+
+  .sb-field-error {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--md-sys-color-error);
+    margin-block-start: 2px;
+  }
+
+  /* Parent styling declarativo con :has(:user-invalid) + fallback .has-error-fallback */
+  .sb-field-group:has(:is(:user-invalid, .user-invalid-fallback)),
+  .sb-field-group.has-error-fallback {
+    background: color-mix(in oklab, var(--md-sys-color-error-container) 22%, var(--md-sys-color-background));
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--md-sys-color-error) 55%, transparent) inset;
+  }
+  .sb-field-group:has(:is(:user-invalid, .user-invalid-fallback)) .sb-field-label,
+  .sb-field-group.has-error-fallback .sb-field-label {
+    color: var(--md-sys-color-error);
+  }
+  .sb-field-group:has(:is(:user-invalid, .user-invalid-fallback)) .sb-field-error,
+  .sb-field-group.has-error-fallback .sb-field-error {
+    display: flex;
+  }
+  .sb-field-group:has(:is(:user-valid, .user-valid-fallback)) {
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--md-sys-color-success) 32%, transparent) inset;
+  }
+
+  /* ---------- INPUTS 1:1 (style-1 .. style-6) ---------- */
+  :is(input, select, textarea):is(.style-1, .style-2, .style-3, .style-4, .style-5, .style-6) {
+    inline-size: 100%;
+    min-block-size: 44px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 16px;
+    font-family: var(--app-main-font);
+    font-size: max(14px, 0.875rem);
+    color: var(--md-sys-color-on-surface);
+    transition: background calc(.15s * var(--motion-scale, 1)) ease,
+                box-shadow calc(.18s * var(--motion-scale, 1)) ease;
+  }
+
+  @media (pointer: coarse) {
+    :is(input, select, textarea):is(.style-1, .style-2, .style-3, .style-5, .style-6) {
+      min-block-size: 48px;
+      font-size: max(1rem, 1em);
+    }
+  }
+
+  :is(input, select, textarea)::placeholder {
+    color: var(--md-sys-color-outline);
+  }
+
+  /* style-1: relleno sólido neutro */
+  :is(input, select, textarea).style-1 {
+    background: var(--md-sys-color-surface-container);
+  }
+  :is(input, select, textarea).style-1:focus {
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--md-sys-color-primary) 55%, transparent) inset;
+  }
+  :is(input, select, textarea).style-1.transparent {
+    background: transparent;
+  }
+
+  /* style-2: elevado hairline + micro-sombra */
+  :is(input, select, textarea).style-2 {
+    background: var(--md-sys-color-background);
+    box-shadow: 0 0 0 1px var(--md-sys-color-surface-container-high) inset,
+                0 .5px 2.5px rgba(0, 0, 0, .08);
+  }
+  :is(input, select, textarea).style-2:focus {
+    box-shadow: 0 0 0 1.5px var(--md-sys-color-primary) inset,
+                0 1px 4px rgba(0, 0, 0, .12);
+  }
+
+  /* style-3: vidrio translúcido pill 24px */
+  :is(input, select, textarea).style-3 {
+    background: rgba(var(--md-sys-color-neutral-background), .5);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 1px 1px 1px rgba(var(--md-sys-color-neutral-on-background), .08) inset,
+                -1px -1px 1px rgba(var(--md-sys-color-neutral-on-background), .08) inset,
+                0 0 16px #00000018;
+    border-radius: 24px;
+  }
+
+  /* style-4: transparente para edición inline de títulos/notas */
+  :is(input, select, textarea).style-4 {
+    background: transparent;
+    padding: 4px 8px;
+    min-block-size: 0;
+    block-size: auto;
+    border-radius: 10px;
+  }
+  :is(input, select, textarea).style-4:focus {
+    background: var(--md-sys-color-surface-container-low);
+    box-shadow: none;
+  }
+
+  /* style-5: transparente con hover/focus hacia low container */
+  :is(input, select, textarea).style-5 {
+    background: transparent;
+    padding: 6px 10px;
+    border-radius: 10px;
+  }
+  :is(input, select, textarea).style-5:hover,
+  :is(input, select, textarea).style-5:focus {
+    background: var(--md-sys-color-surface-container-low);
+  }
+
+  /* style-6: tinte incremental suave 3% -> 6% */
+  :is(input, select, textarea).style-6 {
+    background: rgba(var(--md-sys-color-neutral-on-background), .03);
+  }
+  :is(input, select, textarea).style-6:hover {
+    background: rgba(var(--md-sys-color-neutral-on-background), .06);
+  }
+  :is(input, select, textarea).style-6:focus {
+    background: var(--md-sys-color-surface-container-low);
+    box-shadow: 0 0 0 1px var(--md-sys-color-outline-variant) inset;
+  }
+
+  /* Validación moderna después de interacción (:user-invalid / :user-valid — Baseline Widely Available) */
+  :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) {
+    background: color-mix(in oklab, var(--md-sys-color-error-container) 32%, var(--md-sys-color-background));
+    box-shadow: 0 0 0 1.5px var(--md-sys-color-error) inset;
+  }
+  :is(input, select, textarea)[data-error]:is(:user-valid, .user-valid-fallback):not([type="checkbox"]):not([type="radio"]) {
+    box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--md-sys-color-success) 75%, transparent) inset;
+  }
+
+  /* Estado de error explícito 1:1 + vibración horizontal */
+  :is(input, select, textarea)[error],
+  [data-input-label][error] :is(input, select, textarea) {
+    background: color-mix(in oklab, var(--md-sys-color-error-container) 35%, var(--md-sys-color-background));
+    box-shadow: 0 0 0 1.5px var(--md-sys-color-error) inset;
+    animation: error-vibration calc(.3s * var(--motion-scale, 1)) ease;
+  }
+
+  /* Autofill sin salto de layout y con anillo no-color (Modern Web Guidance: autofill-highlight-inputs) */
+  :is(input, select, textarea):is(:autofill, :-webkit-autofill) {
+    box-shadow:
+      inset 0 0 0 2px var(--md-sys-color-primary),
+      inset 0 0 0 100vmax var(--md-sys-color-surface-container);
+    -webkit-text-fill-color: var(--md-sys-color-on-surface);
+    caret-color: var(--md-sys-color-on-surface);
+  }
+
+  /* Auto-growing inputs & textareas (Modern Web Guidance: form-fields-automatically-fit-contents) */
+  textarea.sb-autogrow {
+    field-sizing: content;
+    inline-size: 100%;
+    block-size: auto;
+    min-block-size: 3lh;
+    max-block-size: 10lh;
+    line-height: 1.45;
+  }
+
+  input.sb-autogrow-input {
+    field-sizing: content;
+    inline-size: auto;
+    min-inline-size: 16ch;
+    max-inline-size: 100%;
+    align-self: start;
+  }
+
+  /* Fallback CSS Grid mirror únicamente cuando field-sizing: content no es soportado */
+  @supports not (field-sizing: content) {
+    .growable-textarea {
+      display: grid;
+    }
+    .growable-textarea::after,
+    .growable-textarea > textarea.sb-autogrow {
+      grid-area: 1 / 1 / 2 / 2;
+      font: inherit;
+      padding: 10px 16px;
+      line-height: 1.45;
+    }
+    .growable-textarea::after {
+      content: attr(data-replicated-value) " ";
+      white-space: pre-wrap;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .growable-textarea > textarea.sb-autogrow {
+      resize: none;
+      overflow: hidden;
+    }
+  }
+
+  /* Label flotante CSS puro [data-input-label] (soporta <label for> accesible real) */
+  [data-input-label] {
+    position: relative;
+    display: block;
+  }
+  [data-input-label] :is(input, select, textarea) {
+    padding-block-start: 24px;
+    min-block-size: 64px;
+  }
+  [data-input-label] textarea {
+    padding-block-start: 30px;
+    min-block-size: 96px;
+    resize: vertical;
+  }
+  [data-input-label]::before {
+    content: attr(data-input-label);
+    position: absolute;
+    inset-inline-start: 16px;
+    inset-block-start: 10px;
+    z-index: 1;
+    pointer-events: none;
+    font-size: 11px;
+    font-weight: 500;
+    font-family: var(--app-main-font);
+    color: var(--md-sys-color-outline);
+  }
+  [data-input-label][error]::before,
+  [data-input-label]:has(:user-invalid)::before {
+    color: var(--md-sys-color-error);
+  }
+
+  /* ---------- Customizable <select> (Modern Web Guidance: base-select + fallback OS nativo) ---------- */
+  select.sb-custom-select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-inline-size: 168px;
+    min-block-size: 38px;
+    padding: 7px 12px;
+    border: none;
+    border-radius: 14px;
+    background: var(--md-sys-color-background);
+    color: var(--md-sys-color-on-surface);
+    box-shadow: 0 0 0 1px var(--md-sys-color-surface-container-high) inset,
+                0 .5px 2.5px rgba(0, 0, 0, .08);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background calc(.16s * var(--motion-scale, 1)) ease,
+                box-shadow calc(.18s * var(--motion-scale, 1)) ease;
+  }
+  select.sb-custom-select:hover {
+    background: var(--md-sys-color-surface-container-low);
+  }
+
+  @supports (appearance: base-select) {
+    select.sb-custom-select,
+    select.sb-custom-select::picker(select) {
+      appearance: base-select;
+    }
+
+    select.sb-custom-select > button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+    }
+
+    select.sb-custom-select selectedcontent {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-inline-size: 0;
+    }
+    select.sb-custom-select selectedcontent .sb-opt-desc {
+      display: none;
+    }
+
+    select.sb-custom-select::picker-icon {
+      color: var(--md-sys-color-outline);
+      transition: transform calc(.24s * var(--motion-scale, 1)) var(--ease-spring-soft);
+    }
+    select.sb-custom-select:open::picker-icon {
+      transform: rotate(180deg);
+    }
+
+    /* NUNCA poner overflow: hidden en ::picker(select) para mantener scroll accesible con zoom */
+    select.sb-custom-select::picker(select) {
+      margin-block-start: 6px;
+      min-inline-size: max(anchor-size(width), 220px);
+      padding: 6px;
+      border: none;
+      border-radius: 20px;
+      background: var(--md-sys-color-surface-container-low);
+      color: var(--md-sys-color-on-surface);
+      box-shadow: 0 0 0 1px var(--md-sys-color-surface-container) inset,
+                  0 14px 36px rgba(0, 0, 0, .24);
+      opacity: 0;
+      transition-property: opacity, transform, display, overlay;
+      transition-duration: calc(.22s * var(--motion-scale, 1));
+      transition-timing-function: var(--ease-out);
+      transition-behavior: allow-discrete;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      select.sb-custom-select::picker(select) {
+        transform: translateY(-6px) scale(0.97);
+      }
+      select.sb-custom-select:open::picker(select) {
+        transform: translateY(0) scale(1);
+        @starting-style {
+          transform: translateY(-6px) scale(0.97);
+        }
+      }
+    }
+
+    select.sb-custom-select:open::picker(select) {
+      opacity: 1;
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    select.sb-custom-select option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      color: var(--md-sys-color-on-surface);
+      cursor: pointer;
+      transition: background calc(.12s * var(--motion-scale, 1)) ease;
+    }
+    select.sb-custom-select option:hover {
+      background: var(--md-sys-color-surface-container-high);
+    }
+    /* Múltiples indicadores visuales para :checked (fondo + negrita + checkmark) */
+    select.sb-custom-select option:checked {
+      background: var(--md-sys-color-surface-container-highest);
+      color: var(--md-sys-color-primary);
+      font-weight: 600;
+    }
+    select.sb-custom-select option::checkmark {
+      order: 2;
+      margin-inline-start: auto;
+      color: var(--md-sys-color-primary);
+    }
+    select.sb-custom-select .sb-opt-dot {
+      inline-size: 9px;
+      block-size: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1px var(--md-sys-color-outline-variant) inset;
+    }
+    select.sb-custom-select .sb-opt-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    select.sb-custom-select .sb-opt-desc {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--md-sys-color-outline);
+    }
+  }
+
+  /* ---------- BOTONES 1:1 (style-1 .. style-8) ---------- */
+  :is(button, a):is(.style-1, .style-2, .style-3, .style-4, .style-5, .style-6, .style-7, .style-8) {
+    position: relative;
+    border: none;
+    text-decoration: none;
+    user-select: none;
+    cursor: pointer;
+  }
+
+  /* Base tonal por defecto si no se combina con .primary/.primary-container */
+  :is(button, a):is(.style-1, .style-3, .style-4, .style-5, .style-7, .style-8):not(.primary):not(.primary-container):not(.secondary-container):not(.tertiary-container):not(.error):not(.error-container):not(.surface-container):not(.surface-container-low):not(.surface-container-high):not(.clear) {
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
+  }
+  :is(button, a).clear {
+    background: transparent;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  :is(button, a).clear:hover {
+    background: color-mix(in oklab, var(--md-sys-color-on-surface) 6%, transparent);
+  }
+
+  /* style-1: Hero Pill CTA (scale 1.06 al hover) */
+  button.style-1 {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--app-main-font);
+    font-size: 20px;
+    font-weight: 500;
+    padding: 16px 32px;
+    border-radius: 64px;
+    transition: transform calc(.3s * var(--motion-scale, 1)) cubic-bezier(.38, .49, 0, 1.16),
+                background calc(.2s * var(--motion-scale, 1)) ease;
+  }
+  button.style-1:hover:not(:disabled) { transform: scale(1.06); }
+  button.style-1:active:not(:disabled) { transform: scale(0.97); }
+
+  /* style-2: Compact / Playful Pill con overshoot de padding */
+  button.style-2 {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: var(--app-main-font);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-background);
+    transition: background calc(.25s * var(--motion-scale, 1)),
+                color calc(125ms * var(--motion-scale, 1));
+  }
+  button.style-2[active] {
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+  button.style-2.rounded {
+    padding: 12px 16px;
+    border-radius: 12px;
+    transition: padding calc(.4s * var(--motion-scale, 1)) var(--ease-spring-pad),
+                background calc(125ms * var(--motion-scale, 1)),
+                color calc(125ms * var(--motion-scale, 1)),
+                border-radius calc(.2s * var(--motion-scale, 1)) var(--ease-spring-radius);
+  }
+  button.style-2.rounded:hover:not(:disabled) { padding: 12px 20px; }
+  button.style-2.rounded[active] { border-radius: 64px; padding: 12px 24px; }
+
+  button.style-2.playful {
+    transition: padding calc(.4s * var(--motion-scale, 1)) var(--ease-spring-pad),
+                background calc(125ms * var(--motion-scale, 1)),
+                color calc(125ms * var(--motion-scale, 1)),
+                border-radius calc(.2s * var(--motion-scale, 1)) var(--ease-spring-radius);
+  }
+  button.style-2.playful:hover:not(:disabled) {
+    padding: 8px 16px;
+    border-radius: 24px;
+  }
+  button.style-2.playful[active] {
+    border-radius: 64px;
+    padding: 8px 20px;
+  }
+
+  /* style-3: Táctil con pulso elástico buttonClickAnimation */
+  button.style-3 {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--app-main-font);
+    font-size: 16px;
+    font-weight: 500;
+    padding: 14px 24px;
+    border-radius: 24px;
+    transition: transform calc(.25s * var(--motion-scale, 1)) cubic-bezier(.38, .49, 0, 1.16);
+  }
+  button.style-3:active:not(:disabled),
+  button.style-3[data-pulse="true"] {
+    animation: buttonClickAnimation calc(.5s * var(--motion-scale, 1)) var(--ease-press);
+  }
+
+  /* style-4: Pill inline compacta */
+  :is(button, a).style-4 {
+    border-radius: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    --md-icon-size: 18px;
+    padding: 8px 16px;
+    transition: transform calc(.16s * var(--motion-scale, 1)) var(--ease-out),
+                background calc(.2s * var(--motion-scale, 1)) ease;
+  }
+  :is(button, a).style-4:active:not(:disabled) { transform: scale(0.97); }
+
+  /* style-5: Círculo de icono sólido / flotante */
+  button.style-5 {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: 64px;
+    transition: transform calc(.2s * var(--motion-scale, 1)) var(--ease-out),
+                background calc(.2s * var(--motion-scale, 1)) ease;
+  }
+  button.style-5:hover:not(:disabled) { transform: scale(1.06); }
+  button.style-5:active:not(:disabled) { transform: scale(0.94); }
+
+  /* style-6: Botón hairline mínimo tipo inline-action (>= 28px altura accesible) */
+  button.style-6 {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-block-size: 28px;
+    padding: 6px 12px;
+    border-radius: 16px;
+    box-shadow: 0 0 0 1px var(--md-sys-color-outline-variant) inset;
+    background: var(--md-sys-color-background);
+    color: var(--md-sys-color-on-background);
+    font-size: 13px;
+    font-weight: 500;
+    transition: background calc(.16s * var(--motion-scale, 1)) ease;
+  }
+  button.style-6:hover:not(:disabled) {
+    background: var(--md-sys-color-surface-container-low);
+  }
+
+  /* style-7: EL caballo de batalla oficial de sb Tasks (?v=58) */
+  :is(button, a).style-7 {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--app-main-font);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 16px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    white-space: nowrap;
+    transition: background calc(.25s * var(--motion-scale, 1)) ease,
+                color calc(125ms * var(--motion-scale, 1)) ease,
+                transform calc(.15s * var(--motion-scale, 1)) var(--ease-out);
+  }
+  :is(button, a).style-7:not(.for-icon) { --md-icon-size: 16px; }
+  :is(button, a).style-7:active:not(:disabled) { transform: scale(0.97); }
+  :is(button, a).style-7:hover:not(:disabled):not(.primary):not(.primary-container):not(.error):not(.error-container):not([active]) {
+    background: var(--md-sys-color-surface-container-high);
+  }
+  :is(button, a).style-7[active] {
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+  :is(button, a).style-7.active-surface-container[active] {
+    background: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-background);
+  }
+  :is(button, a).style-7.rounded { border-radius: 64px; }
+  :is(button, a).style-7.slim { padding: 8px 16px; gap: 4px; font-size: 13px; }
+  :is(button, a).style-7.big { padding: 16px 24px; font-size: 14px; }
+  :is(button, a).style-7.big.rounded { border-radius: 88px; }
+  :is(button, a).style-7.chunky { padding: 18px 26px; font-size: 15px; border-radius: 16px; }
+  :is(button, a).style-7.chunky.rounded { border-radius: 64px; }
+  :is(button, a).style-7.for-icon { padding: 10px; inline-size: 40px; block-size: 40px; }
+  :is(button, a).style-7.for-icon.small { padding: 8px; inline-size: 32px; block-size: 32px; --md-icon-size: 18px; }
+  :is(button, a).style-7.for-icon.bigger { padding: 16px; inline-size: 52px; block-size: 52px; --md-icon-size: 22px; }
+  :is(button, a).style-7.for-icon.bigger.rounded { border-radius: 88px; }
+
+  /* style-8: Botón circular gigante 1:1 para tiles/acciones héroe */
+  button.style-8 {
+    border-radius: 50%;
+    display: inline-flex;
+    aspect-ratio: 1 / 1;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    min-inline-size: 72px;
+    font-weight: 500;
+    transition: transform calc(.22s * var(--motion-scale, 1)) var(--ease-out);
+  }
+  button.style-8:hover:not(:disabled) { transform: scale(1.06); }
+  button.style-8:active:not(:disabled) { transform: scale(0.95); }
+
+  :is(button, a):disabled {
+    opacity: .48;
+    cursor: default;
+    pointer-events: none;
+  }
+
+  /* Estado error en botones */
+  :is(button, a)[error] {
+    background: var(--md-sys-color-error-container);
+    color: var(--md-sys-color-on-error-container);
+    animation: error-vibration calc(.3s * var(--motion-scale, 1)) ease;
+  }
+
+  /* ---------- Modificadores Visuales de Profundidad (1:1) ---------- */
+  .variant-glass {
+    position: relative;
+    overflow: clip;
+    background: linear-gradient(
+      to bottom,
+      rgba(var(--md-sys-color-neutral-on-background), .04),
+      rgba(var(--md-sys-color-neutral-on-background), .14),
+      rgba(var(--md-sys-color-neutral-on-background), .04)
+    );
+    color: var(--md-sys-color-on-background);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  .variant-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: 1px;
+    border-radius: inherit;
+    background: color-mix(in oklab, var(--md-sys-color-background), transparent 22%);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, .06) inset;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .variant-glass > * { position: relative; z-index: 1; }
+
+  .variant-bright {
+    position: relative;
+    overflow: clip;
+    box-shadow: 0 0 0 .5px color-mix(in oklab, var(--md-sys-color-on-background), transparent 86%),
+                0 1px 3px color-mix(in oklab, var(--md-sys-color-on-background), transparent 76%);
+  }
+  .primary-container.variant-bright {
+    box-shadow: 0 0 0 .5px color-mix(in oklab, var(--md-sys-color-primary-container), transparent 75%),
+                0 2px 6px color-mix(in oklab, var(--md-sys-color-primary-container), transparent 70%);
+  }
+  .variant-bright::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .20) 0%, transparent 100%);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .style-cap {
+    position: relative;
+  }
+  .style-cap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--md-sys-color-primary) 70%, black 30%) inset,
+                inset 0 2.8px rgba(255, 255, 255, .32);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* ==========================================================================
+     NUEVOS TIPOS DE BOTONES (Diseñados en el sistema + Modern Web Guidance)
+     ========================================================================== */
+
+  /* 1. Split Button (commandfor + Anchor Positioning + flip fallbacks) */
+  .btn-split {
+    display: inline-flex;
+    align-items: stretch;
+    border-radius: 64px;
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    position: relative;
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--md-sys-color-on-background) 10%, transparent) inset;
+  }
+  .btn-split__main,
+  .btn-split__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background calc(140ms * var(--motion-scale, 1)) ease,
+                transform calc(120ms * var(--motion-scale, 1)) var(--ease-out);
+  }
+  .btn-split__main {
+    padding: 11px 16px 11px 20px;
+    border-radius: 64px 0 0 64px;
+  }
+  .btn-split__toggle {
+    padding: 11px 14px 11px 12px;
+    border-radius: 0 64px 64px 0;
+    box-shadow: 1px 0 0 0 color-mix(in oklab, currentColor 18%, transparent) inset;
+  }
+  .btn-split__main:hover,
+  .btn-split__toggle:hover {
+    background: color-mix(in oklab, currentColor 10%, transparent);
+  }
+  .btn-split__main:active,
+  .btn-split__toggle:active {
+    transform: scale(0.96);
+  }
+  .btn-split__menu {
+    border: none;
+    padding: 6px;
+    min-inline-size: 204px;
+    border-radius: 20px;
+    background: var(--md-sys-color-surface-container-low);
+    color: var(--md-sys-color-on-surface);
+    box-shadow: 0 0 0 1px var(--md-sys-color-surface-container) inset, 0 10px 30px rgba(0, 0, 0, .2);
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: calc(.15s * var(--motion-scale, 1));
+    transition-timing-function: var(--ease-out);
+    transition-behavior: allow-discrete;
+  }
+  .btn-split__menu:is(:popover-open, .\:popover-open) {
+    display: block;
+    opacity: 1;
+    transition-duration: calc(.11s * var(--motion-scale, 1));
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports selector(:popover-open) {
+      .btn-split__menu { transform: translateY(-4px); }
+      .btn-split__menu:is(:popover-open, .\:popover-open) {
+        transform: translateY(0);
+        @starting-style { transform: translateY(-4px); }
+      }
+    }
+  }
+  @supports (position-area: block-end) {
+    .btn-split__menu {
+      inset: auto;
+      margin: 6px 0 0 0;
+      position-area: block-end span-inline-start;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    }
+  }
+  @supports not (position-area: block-end) {
+    .btn-split__menu {
+      position: fixed;
+      inset: auto;
+      margin: 0;
+    }
+  }
+  .btn-split__menu [focusgroup] {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .btn-split__option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    inline-size: 100%;
+    padding: 9px 12px;
+    border: none;
+    background: transparent;
+    color: var(--md-sys-color-on-surface);
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: start;
+    cursor: pointer;
+    transition: background calc(140ms * var(--motion-scale, 1)) ease,
+                transform calc(120ms * var(--motion-scale, 1)) var(--ease-out);
+  }
+  .btn-split__option:focus-visible {
+    background: var(--md-sys-color-surface-container-high);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-split__option:hover {
+      background: var(--md-sys-color-surface-container-high);
+    }
+  }
+  .btn-split__option:active {
+    transform: scale(0.98);
+  }
+
+  /* 2. Async Morph Button (idle -> loading -> success, ancho mínimo estable cero CLS) */
+  .btn-async {
+    min-inline-size: 176px;
+    position: relative;
+    overflow: clip;
+    transition: background calc(220ms * var(--motion-scale, 1)) ease,
+                color calc(220ms * var(--motion-scale, 1)) ease,
+                transform calc(140ms * var(--motion-scale, 1)) var(--ease-out);
+  }
+  .btn-async__spinner {
+    inline-size: 16px;
+    block-size: 16px;
+    border-radius: 50%;
+    border: 2px solid color-mix(in oklab, currentColor 28%, transparent);
+    border-top-color: currentColor;
+    animation: sb-spin calc(.7s * var(--motion-scale, 1)) linear infinite;
+  }
+  .btn-async[data-state="success"] {
+    background: color-mix(in oklab, var(--md-sys-color-success) 20%, var(--md-sys-color-surface-container));
+    color: color-mix(in oklab, var(--md-sys-color-on-background) 45%, var(--md-sys-color-success));
+  }
+  .btn-async[data-state="loading"] {
+    cursor: progress;
+  }
+
+  /* 3. Hold-to-Confirm Destructivo (clip-path suave + retroceso elástico 200ms + teclado Space/Enter) */
+  .btn-hold-confirm {
+    position: relative;
+    overflow: clip;
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-error);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--md-sys-color-error) 28%, transparent) inset;
+    border: none;
+    border-radius: 64px;
+    padding: 12px 20px;
+    font-weight: 500;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    transition: transform calc(140ms * var(--motion-scale, 1)) var(--ease-out),
+                background calc(180ms * var(--motion-scale, 1)) ease,
+                color calc(180ms * var(--motion-scale, 1)) ease;
+  }
+  .btn-hold-confirm:active {
+    transform: scale(0.97);
+  }
+  .btn-hold-confirm__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--md-sys-color-error-container);
+    clip-path: inset(0 calc(100% - var(--hold-pct, 0%)) 0 0);
+    pointer-events: none;
+    transition: clip-path 200ms var(--ease-out);
+  }
+  .btn-hold-confirm.is-holding .btn-hold-confirm__fill {
+    transition: none;
+  }
+  .btn-hold-confirm.is-confirmed {
+    background: var(--md-sys-color-error);
+    color: var(--md-sys-color-on-error);
+  }
+  .btn-hold-confirm > :not(.btn-hold-confirm__fill) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 4. Icon-Swap Button */
+  .btn-icon-swap { position: relative; }
+  .btn-icon-swap .swap-icon {
+    transition: transform calc(160ms * var(--motion-scale, 1)) var(--ease-out),
+                opacity calc(140ms * var(--motion-scale, 1)) ease,
+                filter calc(140ms * var(--motion-scale, 1)) ease;
+  }
+  .btn-icon-swap.is-swapping .swap-icon {
+    transform: scale(0.6);
+    opacity: 0;
+    filter: blur(2px);
+  }
+
+  /* 5. Plus-to-Menu Morph FAB */
+  .fab-morph {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .fab-morph__trigger {
+    inline-size: 56px;
+    block-size: 56px;
+    border-radius: 28px;
+    border: none;
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+    transition: border-radius calc(260ms * var(--motion-scale, 1)) var(--ease-spring-radius),
+                transform calc(180ms * var(--motion-scale, 1)) var(--ease-out);
+  }
+  .fab-morph__plus {
+    transition: transform calc(240ms * var(--motion-scale, 1)) var(--ease-out);
+  }
+  .fab-morph.is-open .fab-morph__trigger { border-radius: 16px; }
+  .fab-morph.is-open .fab-morph__plus { transform: rotate(45deg); }
+  .fab-morph__items {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .fab-morph.is-open .fab-morph__items { pointer-events: auto; }
+  .fab-morph__item {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+    transition: opacity calc(180ms * var(--motion-scale, 1)) var(--ease-out),
+                transform calc(220ms * var(--motion-scale, 1)) var(--ease-out);
+    transition-delay: 0ms;
+  }
+  .fab-morph.is-open .fab-morph__item {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .fab-morph.is-open .fab-morph__item:nth-child(3) { transition-delay: calc(0ms * var(--motion-scale, 1)); }
+  .fab-morph.is-open .fab-morph__item:nth-child(2) { transition-delay: calc(35ms * var(--motion-scale, 1)); }
+  .fab-morph.is-open .fab-morph__item:nth-child(1) { transition-delay: calc(70ms * var(--motion-scale, 1)); }
+}

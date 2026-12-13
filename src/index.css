@@ -1,0 +1,399 @@
+/* Deterministic CSS Cascade Layers: Tailwind utilities always compose cleanly over devand-ui */
+@layer reset, theme, base, tokens, themes, atomic, presets, motion, nav, components, showcase, utilities;
+
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/caveat/600.css";
+@import "@fontsource/caveat/700.css";
+@import "tailwindcss";
+
+/* devand-ui modular layers (without reset.css because Tailwind v4 Preflight is active) */
+@import "./vendor/devand-ui/css/01-tokens.css";
+@import "./vendor/devand-ui/css/03-atomic.css";
+@import "./vendor/devand-ui/css/04-presets-buttons-inputs.css";
+@import "./vendor/devand-ui/css/05-motion.css";
+@import "./vendor/devand-ui/css/07-components-audited.css";
+@import "./vendor/devand-ui/css/08-components-new.css";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Caveat", cursive;
+  --color-paper: #FFF9F5;
+  --color-surface: #FFFFFF;
+  --color-peach-50: #FFF3E8;
+  --color-peach-100: #FCEADB;
+  --color-peach-200: #F4D2B5;
+  --color-brand: #F58220;
+  --color-brand-ink: #B54F00;
+  --color-ink: #1C1917;
+  --color-ink-secondary: #4C4641;
+  --color-ink-muted: #6E6660;
+  --color-hairline: rgba(28, 25, 23, 0.08);
+}
+
+/* ==========================================================================
+   Brand Theme: Adopta una Mascotita · Tehuacán (Warm Paper Ramp for devand-ui)
+   Overrides devand-ui Material/Stepbro tokens to the real @adoptaunamascotita_th
+   palette while keeping WCAG AA contrast (>= 4.5:1) across every surface.
+   ========================================================================== */
+@layer themes {
+  :root,
+  :root[data-theme="adopta-tehuacan"] {
+    color-scheme: light;
+    --app-main-font: var(--font-sans);
+    --app-main-font-name: var(--font-sans);
+    --app-editor-font: var(--font-sans);
+
+    /* Warm neutral ramp (paper, peach, charcoal) */
+    --md-sys-color-neutral-background: 255, 249, 245;
+    --md-sys-color-neutral-on-background: 28, 25, 23;
+    --md-sys-color-background: #FFF9F5;
+    --md-sys-color-on-background: #1C1917;
+    --md-sys-color-surface: #FFF9F5;
+    --md-sys-color-surface-dim: #F2E6DC;
+    --md-sys-color-surface-bright: #FFFFFF;
+    --md-sys-color-surface-container-lowest: #FFFFFF;
+    --md-sys-color-surface-container-low: #FAF1E8;
+    --md-sys-color-surface-container: #F4E7DA;
+    --md-sys-color-surface-container-high: #ECDAC9;
+    --md-sys-color-surface-container-highest: #E4CEB9;
+    --md-sys-color-on-surface: #1C1917;
+    --md-sys-color-surface-variant: #FCEADB;
+    --md-sys-color-on-surface-variant: #4C4641;
+    --md-sys-color-inverse-surface: #1C1917;
+    --md-sys-color-inverse-on-surface: #FFF9F5;
+    --md-sys-color-outline: #6E6660;
+    --md-sys-color-outline-variant: rgba(28, 25, 23, 0.12);
+
+    /* Primary = high-contrast warm charcoal for reliable AA buttons; accent = brand orange */
+    --md-sys-color-primary: #B54F00;
+    --md-sys-color-on-primary: #FFFFFF;
+    --md-sys-color-primary-container: #1C1917;
+    --md-sys-color-on-primary-container: #FFFFFF;
+    --md-sys-color-secondary: #B54F00;
+    --md-sys-color-on-secondary: #FFFFFF;
+    --md-sys-color-secondary-container: #FCEADB;
+    --md-sys-color-on-secondary-container: #1C1917;
+    --md-sys-color-tertiary: #F58220;
+    --md-sys-color-on-tertiary: #1C1917;
+    --md-sys-color-tertiary-container: #FFF3E8;
+    --md-sys-color-on-tertiary-container: #7C3400;
+
+    --md-sys-color-error: #B91C1C;
+    --md-sys-color-on-error: #FFFFFF;
+    --md-sys-color-error-container: #FEF2F2;
+    --md-sys-color-on-error-container: #7F1D1D;
+    --md-sys-color-success: #15803D;
+    --md-sys-color-alert: #9A5500;
+
+    /* PrettyTabs brand mapping */
+    --pretty-tabs-bg: #F4E7DA;
+    --pretty-tabs-pill: #FFFFFF;
+    --pretty-tabs-pill-radius: 999px;
+    --pretty-tabs-color: #57504A;
+    --pretty-tabs-color-active: #1C1917;
+    --pretty-tabs-pill-shadow: 0 0 0 1px rgba(28, 25, 23, 0.06), 0 1px 2px rgba(28, 25, 23, 0.06);
+
+    /* devand-ui ToastHost tokens (warm light contrast) */
+    --sbt-bg: #1C1917;
+    --sbt-fg: #FFF9F5;
+    --sbt-shadow: 0 10px 28px rgba(28, 25, 23, 0.18), 0 0 0 1px rgba(28, 25, 23, 0.08);
+    --sbt-success-bg: #14532D;
+    --sbt-success-fg: #F0FDF4;
+    --sbt-error-bg: #991B1B;
+    --sbt-error-fg: #FEF2F2;
+    --sbt-warning-bg: #78350F;
+    --sbt-warning-fg: #FFFBEB;
+    --sbt-radius: 16px;
+  }
+}
+
+/* ==========================================================================
+   Mobile-Native + Typography + Emil Kowalski Motion Craft
+   ========================================================================== */
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  /* Modern Web Guidance: improve-text-layout-and-legibility */
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p, li {
+    text-wrap: pretty;
+  }
+
+  /* Prevent iOS Safari input auto-zoom while preserving user pinch-zoom */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+
+  button,
+  a,
+  summary,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  button,
+  summary,
+  [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  button:focus:not(:focus-visible),
+  a:focus:not(:focus-visible),
+  summary:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--color-brand-ink);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Safe areas for installed PWA & mobile notch/home bar */
+  .safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* WebView IG/FB long-press save image helper (ADR-006) */
+  .webview-save-img {
+    -webkit-touch-callout: default;
+    user-select: auto;
+    -webkit-user-select: auto;
+  }
+
+  /* Horizontal native snap carousel with edge breathing room */
+  .snap-track {
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .snap-track::-webkit-scrollbar {
+    display: none;
+  }
+  .snap-item {
+    scroll-snap-align: start;
+  }
+
+  /* Emil Kowalski: composite-only press & hover gating for devand-ui buttons */
+  :is(button, a).style-7,
+  :is(button, a).style-6,
+  :is(button, a).style-2 {
+    min-block-size: 40px;
+    transition:
+      transform calc(140ms * var(--motion-scale, 1)) var(--ease-out),
+      background-color calc(150ms * var(--motion-scale, 1)) ease,
+      color calc(140ms * var(--motion-scale, 1)) ease,
+      border-color calc(150ms * var(--motion-scale, 1)) ease;
+  }
+
+  /* Never animate padding (layout!) on style-2 pills — composite-only */
+  button.style-2.rounded-full,
+  button.style-2.rounded {
+    padding: 8px 14px;
+    border-radius: 999px;
+    transition:
+      transform calc(140ms * var(--motion-scale, 1)) var(--ease-out),
+      background-color calc(150ms * var(--motion-scale, 1)) ease,
+      color calc(140ms * var(--motion-scale, 1)) ease;
+  }
+  button.style-2.rounded-full:hover:not(:disabled),
+  button.style-2.rounded-full[active],
+  button.style-2.rounded:hover:not(:disabled),
+  button.style-2.rounded[active] {
+    padding: 8px 14px;
+    border-radius: 999px;
+  }
+  button.style-2.rounded-full:active:not(:disabled),
+  button.style-2.rounded:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  /* Gate hover states strictly behind hover-capable fine pointers (mobile-native + emil-design-eng) */
+  @media (hover: none), (pointer: coarse) {
+    :is(button, a).style-7:hover:not([active]):not(.primary-container),
+    button.style-6:hover,
+    button.style-2:hover:not([active]),
+    .pretty-tabs__tab:hover,
+    details.pretty-details > summary:hover {
+      background: inherit;
+    }
+    :is(button, a).style-7.surface-container-low:hover:not([active]) {
+      background: var(--md-sys-color-surface-container-low);
+    }
+    :is(button, a).style-7.surface-container:hover:not([active]) {
+      background: var(--md-sys-color-surface-container);
+    }
+    button.style-6:hover {
+      background: var(--md-sys-color-surface-container-lowest);
+    }
+  }
+
+  /* Brand accent button helper built on devand-ui style-7 */
+  :is(button, a).style-7.brand-accent {
+    background: var(--color-brand-ink);
+    color: #FFFFFF;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is(button, a).style-7.brand-accent:hover:not(:disabled) {
+      background: #9B4300;
+    }
+    :is(button, a).style-7.primary-container:hover:not(:disabled) {
+      background: #2C2724;
+    }
+  }
+
+  /* Responsive Modal + Mobile Bottom Sheet built on devand-ui sb-dialog */
+  dialog.adopta-modal {
+    position: fixed;
+    inset: 0;
+    inline-size: 100%;
+    block-size: fit-content;
+    max-inline-size: min(94dvw, 40rem);
+    max-block-size: min(88dvh, 48rem);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+    overflow: visible;
+  }
+
+  dialog.adopta-modal.adopta-modal--wide {
+    max-inline-size: min(94dvw, 44rem);
+  }
+
+  dialog.adopta-modal .modal-window-container {
+    inline-size: 100%;
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  dialog.adopta-modal .adopta-modal__surface {
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    max-inline-size: none;
+    max-block-size: min(88dvh, 48rem);
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+    scrollbar-gutter: auto;
+    border-radius: 20px;
+    background: var(--md-sys-color-surface-container-lowest);
+    box-shadow:
+      0 0 0 1px var(--md-sys-color-outline-variant),
+      0 20px 56px rgba(28, 25, 23, 0.22);
+  }
+
+  @media (max-width: 639px) {
+    dialog.adopta-modal {
+      position: fixed;
+      top: auto;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      inset-block-start: auto;
+      inset-block-end: 0;
+      inset-inline: 0;
+      margin: 0;
+      inline-size: 100%;
+      block-size: fit-content;
+      max-inline-size: 100%;
+      max-block-size: 90dvh;
+      transform: none !important;
+    }
+
+    dialog.adopta-modal .modal-window-container,
+    dialog.adopta-modal .adopta-modal__surface {
+      max-block-size: 90dvh;
+      border-radius: 24px 24px 0 0;
+    }
+
+    dialog.adopta-modal .adopta-modal__surface {
+      box-shadow:
+        0 0 0 1px var(--md-sys-color-outline-variant),
+        0 -10px 36px rgba(28, 25, 23, 0.2);
+    }
+  }
+
+  /* Choreography: subtle non-uniform entrance ONLY for initial hero cards (shrinking gaps, 0-105ms) */
+  @keyframes adopta-card-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .choreo-enter {
+    animation: adopta-card-rise calc(280ms * var(--motion-scale, 1)) var(--ease-out) var(--enter-delay, 0ms) both;
+  }
+
+  /* Quiet surface card primitive (unslop warm surface step + subtle hairline) */
+  .adopta-card {
+    background: var(--md-sys-color-surface-container-lowest);
+    border: 1px solid var(--color-hairline);
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+  }
+
+  /* Position devand-ui toast stack neatly above mobile bottom nav */
+  @media (max-width: 767px) {
+    .sbt-stack {
+      inset-inline-start: 12px;
+      inset-inline-end: 12px;
+      inset-block-end: calc(76px + env(safe-area-inset-bottom, 0px));
+      align-items: stretch;
+      max-inline-size: none;
+    }
+    .sbt-shell {
+      max-inline-size: none;
+      inline-size: 100%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choreo-enter {
+    animation: none !important;
+  }
+  :is(button, a).style-7:active,
+  :is(button, a).style-6:active,
+  button.style-2:active {
+    transform: none !important;
+  }
+}

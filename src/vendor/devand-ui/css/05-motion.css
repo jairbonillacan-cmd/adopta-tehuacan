@@ -1,0 +1,419 @@
+/* ==========================================================================
+   devandUI2 · 05-motion.css — Keyframes 1:1, Top-Layer @starting-style,
+   View Transitions, Scroll-Driven Progress y Reduced Motion
+   ========================================================================== */
+
+@layer motion {
+  @keyframes iconAnimation {
+    0% { font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24; }
+    to { font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24; }
+  }
+
+  @keyframes error-vibration {
+    0%   { transform: translateX(0); }
+    20%  { transform: translateX(-5px); }
+    40%  { transform: translateX(5px); }
+    60%  { transform: translateX(-5px); }
+    80%  { transform: translateX(5px); }
+    100% { transform: translateX(0); }
+  }
+
+  @keyframes buttonClickAnimation {
+    0%   { transform: scaleX(1) scaleY(1); }
+    50%  { transform: scaleX(.95) scaleY(.9); }
+    100% { transform: scaleX(1) scaleY(1); }
+  }
+
+  @keyframes animation-highlight-2 {
+    0%   { transform: scale(1); box-shadow: 0 0 0 0 var(--md-sys-color-primary-container) inset; }
+    50%  { box-shadow: 0 0 0 4px var(--md-sys-color-primary-container) inset; }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 var(--md-sys-color-primary-container) inset; }
+  }
+
+  @keyframes text-pretty-flow {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes spring-pop-scale {
+    0%   { transform: scale(.5); }
+    100% { transform: none; }
+  }
+
+  @keyframes spring-pop-fade {
+    0%   { opacity: 0; filter: blur(8px); }
+    100% { opacity: 1; filter: none; }
+  }
+
+  .animation-spring-pop {
+    animation:
+      spring-pop-scale calc(.88s * var(--motion-scale, 1)) var(--spring-pop-easing) var(--spring-pop-delay, 0ms) backwards,
+      spring-pop-fade calc(.38s * var(--motion-scale, 1)) var(--ease-drawer) var(--spring-pop-delay, 0ms) backwards;
+  }
+
+  @keyframes animation-loading-1 {
+    0%   { opacity: .85; transform: scale(1); }
+    50%  { opacity: .38; transform: scale(.985); }
+    100% { opacity: .85; transform: scale(1); }
+  }
+
+  @keyframes entry-animation-1 {
+    0%   { transform: scaleX(1.4) translateX(0); }
+    100% { transform: scaleX(1.4) translateX(100%); }
+  }
+
+  @keyframes loading-glow-sweep {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(200%); }
+  }
+
+  @keyframes blob-move-1 {
+    0%   { transform: rotate(0deg) translate(150px) rotate(0deg); }
+    100% { transform: rotate(360deg) translate(150px) rotate(-360deg); }
+  }
+
+  @keyframes blob-move-2 {
+    0%   { transform: rotate(180deg) translateY(120px) rotate(-180deg); }
+    100% { transform: rotate(-180deg) translateY(120px) rotate(180deg); }
+  }
+
+  @keyframes source-quote-in {
+    0% { background: transparent; }
+  }
+
+  @keyframes card-enter {
+    0%   { opacity: 0; transform: translateY(8px) scale(.985); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes backdrop-tint-in {
+    0%   { opacity: 0; }
+    100% { opacity: 1; }
+  }
+
+  @keyframes recording-pulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: .55; }
+  }
+
+  @keyframes sb-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes sb-skeleton-shimmer {
+    0%   { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+  }
+
+  @keyframes sb-matrix-pulse {
+    0%, 100% { opacity: .18; transform: scale(.82); }
+    45%      { opacity: 1; transform: scale(1.05); }
+  }
+
+  /* Scroll-driven edge fades & shadows (scrollability-affordance-hints) */
+  @keyframes sb-reveal-fade-start {
+    to { --fade-start: var(--fade-size, 2rem); }
+  }
+  @keyframes sb-hide-fade-end {
+    from { --fade-end: var(--fade-size, 2rem); }
+  }
+  @keyframes sb-show-scroll-shadow {
+    to { opacity: 1; }
+  }
+
+  /* Scroll-driven reading progress bar (scroll-progress-indicator) */
+  @keyframes sb-grow-progress {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+
+  .sb-scroll-progress {
+    position: sticky;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: 2px;
+    margin-block-end: -2px;
+    z-index: calc(var(--z-header) + 2);
+    background: var(--md-sys-color-primary);
+    transform-origin: left center;
+    transform: scaleX(var(--scroll-progress, 0));
+    pointer-events: none;
+    opacity: .85;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .sb-scroll-progress {
+        animation: sb-grow-progress auto linear;
+        animation-timeline: scroll(nearest block);
+      }
+    }
+  }
+
+  .animation-loading-1 {
+    animation: animation-loading-1 calc(1.4s * var(--motion-scale, 1)) ease-in-out infinite;
+  }
+
+  .animation-highlight-2 {
+    animation: animation-highlight-2 calc(.7s * var(--motion-scale, 1)) var(--ease-out);
+  }
+
+  /* Micro-animaciones componibles del catálogo Devand UI (anim.*) */
+  .anim-error-shake,
+  .anim-error-shake:active {
+    animation: error-vibration calc(.32s * var(--motion-scale, 1)) ease;
+  }
+
+  .anim-ripple {
+    position: relative;
+    overflow: clip;
+  }
+  .anim-ripple::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle at var(--rx, 50%) var(--ry, 50%), color-mix(in oklab, currentColor 28%, transparent) 0%, transparent 68%);
+    opacity: 0;
+    transform: scale(0.35);
+    pointer-events: none;
+    transition: opacity calc(.36s * var(--motion-scale, 1)) var(--ease-out),
+                transform calc(.36s * var(--motion-scale, 1)) var(--ease-out);
+  }
+  .anim-ripple:active::after,
+  .anim-ripple.is-rippling::after {
+    opacity: 1;
+    transform: scale(1.25);
+    transition-duration: calc(.16s * var(--motion-scale, 1));
+  }
+
+  .anim-shimmer-sweep {
+    position: relative;
+    overflow: clip;
+  }
+  .anim-shimmer-sweep::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 25%, rgba(255, 255, 255, .28) 50%, transparent 75%);
+    transform: translateX(-120%);
+    pointer-events: none;
+    animation: loading-glow-sweep calc(2.4s * var(--motion-scale, 1)) var(--ease-out) infinite;
+  }
+
+  .anim-icon-fill .sb-icon .sb-fill {
+    transition: fill-opacity calc(.24s * var(--motion-scale, 1)) var(--ease-out),
+                transform calc(.24s * var(--motion-scale, 1)) var(--ease-spring-soft);
+    fill: currentColor;
+    fill-opacity: 0;
+  }
+  .anim-icon-fill:is(:hover, :focus-visible, [active], .is-active) .sb-icon .sb-fill {
+    fill-opacity: 1;
+  }
+
+  /* ==========================================================================
+     Modern Web Guidance: Top-layer <dialog> & [popover] transitions
+     - Separate transition-behavior: allow-discrete after transition-property
+     - Mandatory overflow: hidden + overscroll-behavior: contain on ::backdrop
+     - :where(:not([data-closing])) supports Firefox/Safari programmatic exit
+     ========================================================================== */
+  dialog.sb-dialog {
+    margin: auto;
+    border: none;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    max-inline-size: min(92dvw, 620px);
+    max-block-size: min(88dvh, 800px);
+    overflow: visible;
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    /* Asimétrica (transitions-polish): salida más ágil (150ms) que entrada (240ms) */
+    transition-duration: calc(var(--duration-quick, 150ms) * var(--motion-scale, 1));
+    transition-timing-function: var(--ease-out);
+    transition-behavior: allow-discrete;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.sb-dialog {
+      transform: scale(0.95) translateY(8px);
+    }
+  }
+
+  dialog.sb-dialog[open]:where(:not([data-closing])) {
+    opacity: 1;
+    transition-duration: calc(var(--duration-fast, 240ms) * var(--motion-scale, 1));
+    transition-timing-function: var(--ease-smooth-out);
+
+    @starting-style {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: scale(1) translateY(0);
+
+      @starting-style {
+        transform: scale(0.95) translateY(8px);
+      }
+    }
+  }
+
+  /* MANDATORY (prevent-page-scroll-under-modal-dialog): ambas reglas para evitar scroll bajo el modal */
+  dialog.sb-dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog.sb-dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0);
+    backdrop-filter: blur(0px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    transition-property: background-color, backdrop-filter, display, overlay;
+    transition-duration: calc(.28s * var(--motion-scale, 1));
+    transition-timing-function: var(--ease-signature);
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.sb-dialog[open]:where(:not([data-closing]))::backdrop {
+    background-color: rgba(0, 0, 0, .42);
+    backdrop-filter: blur(6px);
+
+    @starting-style {
+      background-color: rgba(0, 0, 0, 0);
+      backdrop-filter: blur(0px);
+    }
+  }
+
+  /* Escenario top-layer de pantalla completa para #liquidModalGoo 1:1 y NavMenu anclado (sin clipping) */
+  dialog.sb-dialog.sb-dialog--stage {
+    inset: 0;
+    margin: 0;
+    padding: 24px;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    overflow: hidden;
+    transform: none;
+    transition-duration: 0ms;
+  }
+  dialog.sb-dialog.sb-dialog--stage[open]:where(:not([data-closing])) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: none;
+  }
+  dialog.sb-dialog.sb-dialog--no-backdrop::backdrop,
+  dialog.sb-dialog.sb-dialog--no-backdrop[open]:where(:not([data-closing]))::backdrop {
+    background-color: transparent;
+    backdrop-filter: none;
+  }
+  @media only screen and (max-width: 680px) {
+    dialog.sb-dialog.sb-dialog--settings-stage {
+      padding: 0;
+    }
+  }
+
+  /* Command Palette dialog: INSTANTÁNEO cuando se abre con teclado (alta frecuencia) */
+  dialog.sb-dialog.sb-cmdk[data-trigger="keyboard"] {
+    transition-duration: 0ms;
+  }
+  dialog.sb-dialog.sb-cmdk[data-trigger="keyboard"]::backdrop {
+    transition-duration: 90ms;
+  }
+
+  /* Popover polyfill hiding guard */
+  @supports not selector(:popover-open) {
+    [popover]:not(.\:popover-open) {
+      display: none;
+    }
+  }
+
+  /* ==========================================================================
+     Same-Document & Scoped View Transitions (Modern Web Guidance)
+     ========================================================================== */
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  ::view-transition-group(.sb-task-item) {
+    animation-duration: calc(.38s * var(--motion-scale, 1));
+    animation-timing-function: var(--ease-signature);
+  }
+
+  ::view-transition-group(sb-shell-nav) {
+    animation-duration: calc(.34s * var(--motion-scale, 1));
+    animation-timing-function: var(--ease-signature);
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: calc(.24s * var(--motion-scale, 1));
+    animation-timing-function: var(--ease-out);
+  }
+}
+
+/* ==========================================================================
+   Accesibilidad: prefers-reduced-motion real y toggle simulado en playground
+   ========================================================================== */
+@layer utilities {
+  @media (prefers-reduced-motion: reduce) {
+    :root { --motion-reduced: 1; }
+
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+    }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
+
+    .text-gradient-pretty-animated,
+    .pretty-bg::before,
+    .pretty-bg::after,
+    .saving-dot--processing,
+    .sb-matrix-dot,
+    .sb-scroll-progress,
+    .anim-shimmer-sweep::after {
+      animation: none !important;
+    }
+
+    .animation-spring-pop {
+      animation: spring-pop-fade .25s ease-out backwards !important;
+    }
+
+    .source-quote.is-lit,
+    .sbt-shell,
+    .sbt-close,
+    dialog.sb-dialog,
+    dialog.sb-dialog::backdrop,
+    dialog.sb-sheet,
+    dialog.sb-sheet::backdrop {
+      transition-duration: 100ms !important;
+      animation: none !important;
+      transform: none !important;
+    }
+
+    select.sb-custom-select::picker(select),
+    select.sb-custom-select::picker-icon {
+      transition: none !important;
+    }
+  }
+
+  :root[data-reduced-motion="true"] ::view-transition-group(*),
+  :root[data-reduced-motion="true"] ::view-transition-old(*),
+  :root[data-reduced-motion="true"] ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  :root[data-reduced-motion="true"] *,
+  :root[data-reduced-motion="true"] *::before,
+  :root[data-reduced-motion="true"] *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

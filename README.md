@@ -4,7 +4,20 @@
 
 > *"No necesitas adoptar para cambiar una vida. Un simple compartido puede cambiar una vida. ♡"*
 
-Este repositorio concentra la **propuesta integral, especificación de producto (PRD v1.3), decisiones de arquitectura (ADRs), esquema de base de datos, contratos de dominio y playbook de lanzamiento en Tehuacán** antes de iniciar la construcción de la Fase 0 (Demo Interactiva).
+* **Demo Interactiva Fase 0 en vivo (Cloudflare Workers):** [adopta-tehuacan.jairbonillacan.workers.dev](https://adopta-tehuacan.jairbonillacan.workers.dev)
+* **Salud del Worker:** [`/api/health`](https://adopta-tehuacan.jairbonillacan.workers.dev/api/health)
+
+Este repositorio contiene tanto la **aplicación web progresiva mobile-first de Fase 0** (React 19, TypeScript estricto, Tailwind v4, primitivas atómicas y motor de movimiento `devand-ui`, MapLibre GL JS + OpenFreeMap y Cloudflare Workers Static Assets) como la **propuesta integral, PRD v1.3, ADRs (`ADR-001`–`ADR-010`), esquema SQL/RLS y playbook de lanzamiento en Tehuacán**.
+
+### Desarrollo local
+
+```bash
+pnpm install
+pnpm dev          # Servidor local Vite + Cloudflare Worker en http://localhost:5173
+pnpm test         # Suite unitaria Vitest (matching anti-sesgo, reducer puro, privacidad, vales, calendario)
+pnpm build        # Verificación tsc -b + build cliente y Worker
+pnpm cf:deploy    # Build + despliegue a Cloudflare Workers
+```
 
 ---
 

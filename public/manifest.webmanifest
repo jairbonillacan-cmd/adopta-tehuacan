@@ -1,0 +1,18 @@
+{
+  "name": "Adopta una Mascotita · Tehuacán",
+  "short_name": "Adopta Th.",
+  "description": "Hub ciudadano de adopción y bienestar animal en Tehuacán, Puebla y alrededores.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF9F5",
+  "theme_color": "#FFF9F5",
+  "lang": "es-MX",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
